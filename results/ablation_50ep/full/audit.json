@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "test_opened": false,
+  "u_labels_read": false,
+  "snr_used_in_fit": false,
+  "arm": "full",
+  "pred_exact": true,
+  "max_prob_diff": 0.0,
+  "accuracy": 0.7713636363636364,
+  "gt_m6": 0.9361176470588235,
+  "le_m6": 0.6340686274509804,
+  "low_accuracy": 0.5754705882352941,
+  "very_low_accuracy": 0.4961029411764706,
+  "skipped_total": 16
+}

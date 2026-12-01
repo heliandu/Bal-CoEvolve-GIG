@@ -1,0 +1,28 @@
+# Datasets, checkpoints, and large binary archives
+*.mat
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.zip
+*.tar
+*.tar.gz
+*.h5
+*.hdf5
+
+# Python & IDE caches
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.vscode/
+.idea/
+Temp/
+*.log
+*.tmp
+
+# Local data/output working directories
+datasets/
+radar17_direct_1pct_s2_s3_20261128/
+bal_coevolve_gig_ablation_50ep_results/
+work_results/

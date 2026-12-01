@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bal-CoEvolve-GIG：基于内层拓扑熵门控与类均衡外层图协同进化的雷达信号半监督调制识别方法</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --primary: #1a4b84;
+      --primary-deep: #0f294a;
+      --accent: #0f766e;
+      --amber: #b45309;
+      --crimson: #b91c1c;
+      --purple: #6d28d9;
+      --ink: #1f2937;
+      --muted: #5b6472;
+      --border: #d5dce6;
+      --bg-page: #f3f5f9;
+      --bg-soft: #f8fafd;
+    }
+    body {
+      margin: 0;
+      padding: 24px 14px 56px;
+      background: var(--bg-page);
+      color: var(--ink);
+      font-family: "SimSun", "Songti SC", "Noto Serif SC", "Times New Roman", Georgia, serif;
+      line-height: 1.84;
+      font-size: 15px;
+    }
+    .page {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(15, 41, 74, 0.08);
+      padding: 40px 48px 54px;
+    }
+    /* Header */
+    .doc-header {
+      text-align: center;
+      border-bottom: 2.5px solid var(--primary);
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+    }
+    .doc-kicker {
+      display: inline-block;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      background: #eef4fb;
+      border: 1px solid #c7d9ee;
+      border-radius: 999px;
+      padding: 2px 12px;
+      margin-bottom: 10px;
+    }
+    .doc-title {
+      margin: 0 0 8px;
+      font-family: "Microsoft YaHei", "SimHei", sans-serif;
+      font-size: 22.5px;
+      font-weight: 700;
+      color: var(--primary-deep);
+      line-height: 1.42;
+    }
+    .doc-subtitle {
+      margin: 0 0 12px;
+      font-family: "Times New Roman", "KaiTi", serif;
+      font-size: 14.2px;
+      color: #475569;
+      font-style: italic;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 14px;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .meta-pill {
+      background: var(--bg-soft);
+      border: 1px solid #dde4ee;
+      border-radius: 4px;
+      padding: 2px 9px;
+    }
+    .meta-pill strong { color: var(--primary-deep); }
+
+    /* Abstract / Highlights box */
+    .abstract-box {
+      background: #f9fbfe;
+      border: 1px solid #d7e3f2;
+      border-left: 4px solid var(--primary);
+      border-radius: 6px;
+      padding: 14px 18px;
+      margin: 0 0 24px;
+    }
+    .abstract-title {
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .abstract-box p {
+      text-indent: 0;
+      font-size: 14px;
+      line-height: 1.75;
+      margin-bottom: 6px;
+    }
+    .abstract-box p:last-child { margin-bottom: 0; }
+    .kw-line {
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12.5px;
+      color: #334155;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+    }
+
+    /* Section Headings */
+    h1 {
+      font-family: "Microsoft YaHei", "SimHei", sans-serif;
+      font-size: 18.5px;
+      font-weight: 700;
+      color: var(--primary);
+      border-bottom: 1.5px solid #dce5f0;
+      padding-bottom: 6px;
+      margin: 30px 0 14px;
+    }
+    h1 .en-sub {
+      font-family: "Times New Roman", serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: #64748b;
+      margin-left: 8px;
+    }
+    h2 {
+      font-family: "Microsoft YaHei", "SimHei", sans-serif;
+      font-size: 15.8px;
+      font-weight: 700;
+      color: var(--primary-deep);
+      margin: 22px 0 10px;
+    }
+    h2 .en-sub {
+      font-family: "Times New Roman", serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #64748b;
+      margin-left: 6px;
+    }
+    p {
+      margin: 0 0 11px;
+      text-indent: 2em;
+      text-align: justify;
+    }
+    p.lead-in {
+      text-indent: 2em;
+    }
+    .lead-title {
+      font-family: "Microsoft YaHei", "SimHei", sans-serif;
+      font-weight: 700;
+      color: #112a46;
+    }
+    .lead-en {
+      font-family: "Times New Roman", serif;
+      font-weight: 700;
+      font-style: italic;
+      color: #334155;
+    }
+
+    /* Offline Math Typography */
+    .math-i {
+      font-style: italic;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    }
+    .math-b {
+      font-weight: 700;
+      font-style: normal;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    }
+    .math-bi {
+      font-weight: 700;
+      font-style: italic;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    }
+    .math-cal {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-style: italic;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+    .math-rm {
+      font-style: normal;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+    }
+    .mbig {
+      font-size: 1.22em;
+      font-weight: 300;
+      vertical-align: -0.04em;
+    }
+    .mBig {
+      font-size: 1.42em;
+      font-weight: 300;
+      vertical-align: -0.06em;
+    }
+    .eq-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 11px 0 13px;
+      padding: 9px 16px;
+      background: #fafbfd;
+      border-left: 3px solid #cbd5e1;
+      border-radius: 0 4px 4px 0;
+      overflow-x: auto;
+      page-break-inside: avoid;
+    }
+    .eq-body {
+      flex: 1;
+      text-align: center;
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 15.6px;
+      color: #111827;
+      white-space: nowrap;
+      line-height: 1.5;
+    }
+    .eq-num {
+      font-family: "Times New Roman", serif;
+      font-size: 14.5px;
+      color: #374151;
+      margin-left: 16px;
+      flex-shrink: 0;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.90em;
+      line-height: 1.15;
+    }
+    .frac .num { border-bottom: 1px solid #111827; padding: 0 4px 2px; }
+    .frac .den { padding: 2px 4px 0; }
+    .sum-op {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.0;
+      margin: 0 3px;
+    }
+    .sum-op .lim { font-size: 0.66em; }
+    .sum-op .sym { font-size: 1.38em; line-height: 0.95; }
+    .cases-wrap {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+    .cases-brace {
+      font-size: 2.35em;
+      font-weight: 300;
+      line-height: 0.95;
+      margin-right: 4px;
+      font-family: "Times New Roman", serif;
+    }
+    .cases-lines {
+      display: inline-flex;
+      flex-direction: column;
+      text-align: left;
+      line-height: 1.55;
+      font-size: 0.94em;
+    }
+    .code-inline {
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13px;
+      background: #f1f5f9;
+      color: #0f294a;
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout Notes */
+    .note-box {
+      background: #f4fbfa;
+      border: 1px solid #b8e3dd;
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      padding: 11px 16px;
+      margin: 12px 0 16px;
+      font-size: 14px;
+      line-height: 1.74;
+    }
+    .note-box p {
+      text-indent: 0;
+      margin: 0;
+    }
+    .note-box strong { color: #0f5132; }
+
+    /* Figures */
+    figure {
+      margin: 18px 0 22px;
+      padding: 14px 14px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    figure svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    figcaption {
+      margin-top: 11px;
+      text-align: justify;
+      font-family: "SimSun", "Microsoft YaHei", serif;
+      font-size: 13.2px;
+      line-height: 1.65;
+      color: #2c3e50;
+      padding: 0 8px;
+    }
+    figcaption strong {
+      font-family: "Microsoft YaHei", sans-serif;
+      color: var(--primary-deep);
+    }
+
+    /* Elsevier-style Algorithm Box */
+    .algo-box {
+      margin: 18px 0 22px;
+      border-top: 2.2px solid #0f294a;
+      border-bottom: 2.2px solid #0f294a;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+    .algo-header {
+      padding: 8px 14px;
+      background: #f3f6fb;
+      border-bottom: 1.2px solid #374151;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f294a;
+    }
+    .algo-io {
+      padding: 8px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13.6px;
+      line-height: 1.66;
+      background: #fafcff;
+    }
+    .algo-io strong {
+      font-family: "Microsoft YaHei", sans-serif;
+      color: #0f294a;
+    }
+    .algo-body {
+      padding: 8px 16px 10px;
+      font-size: 13.6px;
+      line-height: 1.72;
+    }
+    .algo-line {
+      display: flex;
+      align-items: baseline;
+      padding: 1.5px 0;
+    }
+    .algo-ln {
+      width: 26px;
+      flex-shrink: 0;
+      font-family: "Times New Roman", serif;
+      font-size: 12.5px;
+      color: #64748b;
+      user-select: none;
+    }
+    .algo-code { flex: 1; }
+    .algo-indent-1 { padding-left: 18px; }
+    .algo-indent-2 { padding-left: 36px; }
+    .algo-kw {
+      font-family: "Times New Roman", serif;
+      font-weight: 700;
+      color: #0f294a;
+    }
+    .algo-stage {
+      font-family: "Microsoft YaHei", sans-serif;
+      font-weight: 700;
+      color: #1a4b84;
+    }
+    .algo-comment {
+      color: #64748b;
+      font-size: 12.5px;
+      margin-left: 6px;
+    }
+
+    /* Three-line Academic Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0 22px;
+      page-break-inside: avoid;
+    }
+    .table-caption {
+      text-align: left;
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 13.8px;
+      font-weight: 700;
+      color: #0f294a;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    .table-note {
+      font-size: 12.4px;
+      color: var(--muted);
+      margin-top: 6px;
+      line-height: 1.55;
+      font-family: "Microsoft YaHei", "SimSun", sans-serif;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Microsoft YaHei", "SimSun", sans-serif;
+      font-size: 12.8px;
+      border-top: 2px solid #111827;
+      border-bottom: 2px solid #111827;
+    }
+    thead th {
+      background: #f3f6fb;
+      border-bottom: 1.2px solid #374151;
+      padding: 7px 8px;
+      text-align: left;
+      font-weight: 700;
+      color: #0f294a;
+      white-space: nowrap;
+    }
+    thead th.num, tbody td.num { text-align: right; }
+    thead th.cen, tbody td.cen { text-align: center; }
+    tbody td {
+      padding: 6.5px 8px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: middle;
+    }
+    tbody tr.highlight-row {
+      background: #eef7f5;
+      font-weight: 700;
+    }
+    tbody tr.highlight-row td {
+      color: #0f3d37;
+      border-top: 1.2px solid #0f766e;
+      border-bottom: 1.2px solid #0f766e;
+    }
+    tbody tr.group-row td {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--primary);
+      padding-top: 7px;
+      padding-bottom: 5px;
+    }
+
+    /* Footer */
+    .doc-footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-family: "Microsoft YaHei", sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; font-size: 11.5pt; }
+      .page { box-shadow: none; border: none; padding: 14mm 14mm; max-width: none; }
+      figure, .algo-box, .table-wrap, .eq-row { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="doc-header">
+      <div class="doc-kicker">第 3 章 方法论设计文档 · 参照 Pattern Recognition (CNProp, 2026) §3 学术体例撰写</div>
+      <div class="doc-title">Bal-CoEvolve-GIG：基于内层拓扑熵门控与类均衡外层图协同进化的雷达信号半监督调制识别方法</div>
+      <div class="doc-subtitle">Bal-CoEvolve-GIG: Topology-Gated Purified Outer-Graph and Balanced Co-Evolving Nested-Graph Semi-Supervised Learning for Radar Intra-Pulse Modulation Recognition</div>
+      <div class="meta-strip">
+        <span class="meta-pill"><strong>特征约束：</strong>100% 纯融合特征 <span class="code-inline">fused [B, 192, 80]</span></span>
+        <span class="meta-pill"><strong>极低标注基准：</strong>1% 目标域标注（1,122 L / 111,078 U）</span>
+        <span class="meta-pill"><strong>核心模块：</strong>3 个紧耦合轻量模块（零冗余剪枝）</span>
+        <span class="meta-pill"><strong>推理范式：</strong>单脉冲归纳推理（零邻域检索开销）</span>
+      </div>
+    </header>
+
+    <div class="abstract-box">
+      <div class="abstract-title">方法摘要（Method Overview）</div>
+      <p>
+        在极少标注（如 1% 目标域标注，每类仅 66 条脉冲）与宽信噪比（−16 ~ +4 dB）并存的雷达脉内调制半监督识别场景下，将半监督学习（SSL）与嵌套图（Graph-in-Graph, GIG）简单拼接通常面临两大根本瓶颈：一是高置信误判与少数难分调制类（如多相编码 <span class="code-inline">P2</span>）的类别吞噬所导致的<strong>伪标签不可靠问题</strong>；二是硬置信阈值将大量低信噪比无标签脉冲直接丢弃所导致的<strong>无标样本利用不充分问题</strong>。为此，本文在 100% 纯融合特征底座上提出精简紧耦合的协同进化嵌套图半监督框架 <strong>Bal-CoEvolve-GIG</strong>，有机整合三个相互增强的核心组件：（1）<strong>内层拓扑熵门控的语义纯化外层图（TG-POG）</strong>，利用纯真标融合锚点队列与内层图无偏边熵构建无 SNR 依赖的拓扑权威门控，抑制噪声脉冲枢纽并消除历史队列漂移；（2）<strong>类均衡协同伪标签校准（B-CPL）</strong>，联合在线分布对齐（DA）、外层图残差扩散、扩散前 <span class="math-i">L</span><sub>1</sub> 稳定度门控与类自适应动态阈值（CPL），根治极少标注下的类别失衡塌缩；（3）<strong>100% 全池无标外层连边重构一致性（FP-OLC）</strong>，在不施加高风险硬伪标签的前提下，迫使全部强噪无标脉冲在纯化外层图上对齐结构关系。三者构成闭环正反馈协同进化机制，且在推理阶段完全剥离外层图与队列结构，保持标准单脉冲归纳推理。
+      </p>
+      <div class="kw-line">
+        <strong>关键词：</strong>雷达脉内调制识别；半监督学习；嵌套图神经网络（Graph-in-Graph）；拓扑熵门控；分布对齐；外层连边一致性
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- Section 3: Methodology (Strict Mirror of CNProp Section 3)            -->
+    <!-- ===================================================================== -->
+    <section id="sec-method">
+      <h1>3. 方法论 <span class="en-sub">Methodology</span></h1>
+
+      <p>
+        本节首先概述基于纯融合特征与脉冲内层图（<span class="code-inline">InnerFusedGNN</span>）的均值教师（Mean Teacher）半监督基础组件，随后详细阐述本文提出的 <strong>Bal-CoEvolve-GIG</strong> 框架。该框架严格在纯融合特征空间内将三个相互促进的核心模块紧密耦合：内层拓扑熵门控的语义纯化外层图（<strong>TG-POG</strong>）、类均衡协同伪标签校准（<strong>B-CPL</strong>）以及全池无标外层连边重构一致性（<strong>FP-OLC</strong>）。下文依次给出预备知识与各模块的形式化定义与设计权衡，整体架构如图 1 所示。
+      </p>
+
+      <!-- Figure 1: Full Framework Architecture + CNProp-style Comparison Inset -->
+      <figure id="fig-1">
+        <svg viewBox="0 0 960 448" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 1 Bal-CoEvolve-GIG 整体框架示意图">
+          <defs>
+            <marker id="m-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a4b84"/>
+            </marker>
+            <marker id="m-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+            </marker>
+            <marker id="m-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+            </marker>
+            <marker id="m-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6d28d9"/>
+            </marker>
+            <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#b91c1c"/>
+            </marker>
+            <marker id="m-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+          </defs>
+
+          <!-- Top Legend Bar (Mirroring CNProp Fig. 1 legend) -->
+          <rect x="10" y="8" width="940" height="32" rx="5" fill="#f8fafd" stroke="#d5dce6"/>
+          <circle cx="26" cy="24" r="5" fill="#1a4b84"/>
+          <text x="36" y="28" font-size="10.2" font-family="Microsoft YaHei" fill="#1f2937">真标 B_L / 历史真标锚点 Q_L (r=1.0)</text>
+          <circle cx="256" cy="24" r="5" fill="#0f766e"/>
+          <text x="266" y="28" font-size="10.2" font-family="Microsoft YaHei" fill="#1f2937">清晰无标 B_U (低熵高权)</text>
+          <circle cx="412" cy="24" r="5" fill="#dc2626" opacity="0.72"/>
+          <text x="422" y="28" font-size="10.2" font-family="Microsoft YaHei" fill="#1f2937">强噪无标 B_U (高熵抑权 0.25)</text>
+          <line x1="596" y1="24" x2="624" y2="24" stroke="#1a4b84" stroke-width="1.8" marker-end="url(#m-blue)"/>
+          <text x="630" y="28" font-size="10.2" font-family="Microsoft YaHei" fill="#1f2937">前向特征/图流</text>
+          <line x1="726" y1="24" x2="754" y2="24" stroke="#b45309" stroke-width="1.8" stroke-dasharray="4,2" marker-end="url(#m-amber)"/>
+          <text x="760" y="28" font-size="10.2" font-family="Microsoft YaHei" fill="#1f2937">损失监督 / EMA 反馈</text>
+
+          <!-- COLUMN 1: Dual-View Inputs & Pure-Fused Inner Graph Backbone -->
+          <rect x="10" y="50" width="236" height="386" rx="8" fill="#f7fbff" stroke="#1a4b84" stroke-width="1.4"/>
+          <rect x="10" y="50" width="236" height="25" rx="7" fill="#1a4b84"/>
+          <text x="128" y="67" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Microsoft YaHei" fill="#ffffff">① 双视图输入与纯融合内层图底座</text>
+
+          <!-- Input boxes -->
+          <rect x="22" y="85" width="98" height="44" rx="5" fill="#ffffff" stroke="#1a4b84" stroke-width="1.2"/>
+          <text x="71" y="103" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Microsoft YaHei" fill="#1a4b84">有标 X (B_L=31)</text>
+          <text x="71" y="119" text-anchor="middle" font-size="9.4" font-family="Times New Roman" fill="#475569">弱 α(X), 真标 y_l</text>
+
+          <rect x="134" y="85" width="100" height="44" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+          <text x="184" y="103" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Microsoft YaHei" fill="#0f766e">无标 U (B_U=97)</text>
+          <text x="184" y="119" text-anchor="middle" font-size="9.2" font-family="Times New Roman" fill="#475569">弱 α(U) / 强 A(U)</text>
+
+          <!-- Shared Dual-Branch Fusion Encoder -->
+          <rect x="22" y="146" width="212" height="58" rx="6" fill="#eef5fc" stroke="#1a4b84" stroke-width="1.3"/>
+          <text x="128" y="163" text-anchor="middle" font-size="10.6" font-weight="700" font-family="Microsoft YaHei" fill="#0f294a">学生 θ_s / EMA 教师 θ_t 编码融合器</text>
+          <text x="128" y="179" text-anchor="middle" font-size="9.2" font-family="Microsoft YaHei" fill="#334155">双域主干 (IQ + STFT TFI) → 跨模态融合</text>
+          <text x="128" y="195" text-anchor="middle" font-size="9.6" font-family="Consolas" fill="#1a4b84" font-weight="700">100% 纯融合序列 F ∈ R^{192×80}</text>
+
+          <!-- InnerFusedGNN -->
+          <rect x="22" y="218" width="212" height="84" rx="6" fill="#e6f6f4" stroke="#0f766e" stroke-width="1.4"/>
+          <text x="128" y="235" text-anchor="middle" font-size="10.8" font-weight="700" font-family="Microsoft YaHei" fill="#0f5132">纯融合内层图 InnerFusedGNN</text>
+          <text x="128" y="251" text-anchor="middle" font-size="9.2" font-family="Microsoft YaHei" fill="#1e293b">步长 6 池化(M=32) ｜ Top-6 稀疏传播</text>
+          <text x="128" y="266" text-anchor="middle" font-size="9.2" font-family="Microsoft YaHei" fill="#1e293b">2 层残差 GCN + 注意力读出 + 零衰减 γ</text>
+          <rect x="30" y="274" width="196" height="21" rx="4" fill="#ffffff" stroke="#0f766e" stroke-dasharray="3,2"/>
+          <text x="128" y="288" text-anchor="middle" font-size="9.2" font-weight="700" font-family="Times New Roman" fill="#0f766e">输出: 图特征 h_i (80-D) + 拓扑熵 h_topo</text>
+
+          <!-- Dual Heads Split: Classifier g(.) and Projector h(.) -->
+          <rect x="22" y="318" width="100" height="58" rx="6" fill="#fff7ed" stroke="#b45309" stroke-width="1.3"/>
+          <text x="72" y="335" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Microsoft YaHei" fill="#9a3412">双融合头 g(·)</text>
+          <text x="72" y="351" text-anchor="middle" font-size="9.4" font-family="Times New Roman" fill="#7c2d12">l_cls, l_cons ∈ R^17</text>
+          <text x="72" y="366" text-anchor="middle" font-size="9.2" font-family="Microsoft YaHei" fill="#9a3412">推理唯一保留头</text>
+
+          <rect x="134" y="318" width="100" height="58" rx="6" fill="#f3ecff" stroke="#6d28d9" stroke-width="1.3"/>
+          <text x="184" y="335" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Microsoft YaHei" fill="#5b21b6">度量投影头 h(·)</text>
+          <text x="184" y="351" text-anchor="middle" font-size="9.4" font-family="Times New Roman" fill="#4c1d95">80 → 128 → 64-D</text>
+          <text x="184" y="366" text-anchor="middle" font-size="9.2" font-family="Microsoft YaHei" fill="#5b21b6">输出 z_i (仅训练)</text>
+
+          <!-- Base Mean Teacher Losses Bar -->
+          <rect x="22" y="388" width="212" height="38" rx="5" fill="#fffbeb" stroke="#d97706" stroke-width="1.1"/>
+          <text x="128" y="403" text-anchor="middle" font-size="9.8" font-weight="700" font-family="Microsoft YaHei" fill="#92400e">基础均值教师损失（双头解耦）</text>
+          <text x="128" y="419" text-anchor="middle" font-size="9.2" font-family="Times New Roman" fill="#78350f">L_sup + λ_mt(t)·L_cons + 0.01·L_match</text>
+
+          <!-- Arrows inside Column 1 -->
+          <line x1="71" y1="129" x2="71" y2="144" stroke="#1a4b84" stroke-width="1.5" marker-end="url(#m-blue)"/>
+          <line x1="184" y1="129" x2="184" y2="144" stroke="#0f766e" stroke-width="1.5" marker-end="url(#m-teal)"/>
+          <line x1="128" y1="204" x2="128" y2="216" stroke="#1a4b84" stroke-width="1.6" marker-end="url(#m-blue)"/>
+          <line x1="88" y1="302" x2="72" y2="316" stroke="#b45309" stroke-width="1.5" marker-end="url(#m-amber)"/>
+          <line x1="168" y1="302" x2="184" y2="316" stroke="#6d28d9" stroke-width="1.5" marker-end="url(#m-purple)"/>
+          <line x1="72" y1="376" x2="72" y2="386" stroke="#b45309" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#m-amber)"/>
+
+          <!-- COLUMN 2: Core 3-Module Nested-Graph Coupling (TG-POG + B-CPL + FP-OLC) -->
+          <rect x="262" y="50" width="406" height="386" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.5"/>
+          <rect x="262" y="50" width="406" height="25" rx="7" fill="#0f766e"/>
+          <text x="465" y="67" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Microsoft YaHei" fill="#ffffff">② 三模块紧耦合嵌套图协同进化引擎（仅训练阶段启用）</text>
+
+          <!-- Module 1: TG-POG -->
+          <rect x="274" y="85" width="382" height="114" rx="6" fill="#f3f8ff" stroke="#1a4b84" stroke-width="1.3"/>
+          <text x="284" y="102" font-size="11" font-weight="700" font-family="Microsoft YaHei" fill="#1a4b84">模块 1（TG-POG）：内层拓扑熵门控的语义纯化外层图</text>
+
+          <!-- Compound node pool boxes -->
+          <rect x="284" y="110" width="66" height="34" rx="4" fill="#dbeafe" stroke="#1a4b84"/>
+          <text x="317" y="125" text-anchor="middle" font-size="9.8" font-weight="700" font-family="Microsoft YaHei" fill="#1e3a8a">B_L (31)</text>
+          <text x="317" y="139" text-anchor="middle" font-size="9" font-family="Times New Roman" fill="#1e40af">e_L, r=1.0</text>
+
+          <rect x="358" y="110" width="84" height="34" rx="4" fill="#ccfbf1" stroke="#0f766e"/>
+          <text x="400" y="125" text-anchor="middle" font-size="9.8" font-weight="700" font-family="Microsoft YaHei" fill="#0f5132">B_U (97)</text>
+          <text x="400" y="139" text-anchor="middle" font-size="9" font-family="Times New Roman" fill="#115e59">p_u^da, r_u^topo</text>
+
+          <rect x="450" y="110" width="110" height="34" rx="4" fill="#ede9fe" stroke="#6d28d9"/>
+          <text x="505" y="125" text-anchor="middle" font-size="9.8" font-weight="700" font-family="Microsoft YaHei" fill="#5b21b6">真标锚点队列 Q_L</text>
+          <text x="505" y="139" text-anchor="middle" font-size="9" font-family="Times New Roman" fill="#4c1d95">17×16=272, r=1.0</text>
+
+          <rect x="568" y="110" width="78" height="34" rx="4" fill="#fef3c7" stroke="#b45309"/>
+          <text x="607" y="124" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Microsoft YaHei" fill="#92400e">内层拓扑门控</text>
+          <text x="607" y="138" text-anchor="middle" font-size="8.6" font-family="Times New Roman" fill="#78350f">h_topo→[0.25,0.9]</text>
+
+          <rect x="284" y="152" width="362" height="39" rx="5" fill="#ffffff" stroke="#93b4d8"/>
+          <text x="465" y="168" text-anchor="middle" font-size="8.5" font-family="Times New Roman" font-weight="700" fill="#0f294a">Ω_uj = z_u·z_j/τ_f + ln(&lt;p_u^da, P_g,j&gt;) + ln(r_j^topo) → Top-24 → Ã_out^ssl</text>
+          <text x="465" y="184" text-anchor="middle" font-size="8.8" font-family="Microsoft YaHei" fill="#475569">复合节点 V_out (N_g=400, 掩码自环)；批前快照防重复，零伪标漂移</text>
+
+          <!-- Module 2: B-CPL -->
+          <rect x="274" y="210" width="382" height="114" rx="6" fill="#fffaf3" stroke="#b45309" stroke-width="1.3"/>
+          <text x="284" y="227" font-size="11" font-weight="700" font-family="Microsoft YaHei" fill="#9a3412">模块 2（B-CPL）：类均衡协同伪标签校准与跨视图度量对齐</text>
+
+          <rect x="284" y="236" width="122" height="44" rx="5" fill="#ffffff" stroke="#d97706"/>
+          <text x="345" y="253" text-anchor="middle" font-size="9.6" font-weight="700" font-family="Microsoft YaHei" fill="#92400e">1 步残差扩散 (α=0.5)</text>
+          <text x="345" y="269" text-anchor="middle" font-size="9" font-family="Times New Roman" fill="#78350f">p̃_u^raw + 扩散前 w_u^stab</text>
+
+          <rect x="416" y="236" width="114" height="44" rx="5" fill="#ffffff" stroke="#d97706"/>
+          <text x="473" y="253" text-anchor="middle" font-size="9.6" font-weight="700" font-family="Microsoft YaHei" fill="#92400e">在线 DA + CPL 阈值</text>
+          <text x="473" y="269" text-anchor="middle" font-size="9" font-family="Times New Roman" fill="#78350f">ρ=0.5, τ_c∈[0.78,0.92]</text>
+
+          <rect x="540" y="236" width="106" height="44" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+          <text x="593" y="253" text-anchor="middle" font-size="9.8" font-weight="700" font-family="Times New Roman" fill="#9a3412">L_pl (λ=0.50·ω)</text>
+          <text x="593" y="269" text-anchor="middle" font-size="9" font-family="Microsoft YaHei" fill="#7c2d12">软交叉熵 × w_u^stab</text>
+
+          <rect x="284" y="288" width="362" height="28" rx="5" fill="#f3ecff" stroke="#6d28d9"/>
+          <text x="465" y="306" text-anchor="middle" font-size="9.2" font-weight="700" font-family="Microsoft YaHei" fill="#5b21b6">跨视图 SupCon (L_metric, λ=0.20)：在 B_L ∪ 选入 B_U 上拉紧 64-D 同类簇</text>
+
+          <line x1="406" y1="258" x2="414" y2="258" stroke="#b45309" stroke-width="1.4" marker-end="url(#m-amber)"/>
+          <line x1="530" y1="258" x2="538" y2="258" stroke="#b45309" stroke-width="1.4" marker-end="url(#m-amber)"/>
+
+          <!-- Module 3: FP-OLC -->
+          <rect x="274" y="335" width="382" height="90" rx="6" fill="#f2fbf9" stroke="#0f766e" stroke-width="1.4"/>
+          <text x="284" y="352" font-size="11" font-weight="700" font-family="Microsoft YaHei" fill="#0f5132">模块 3（FP-OLC）：100% 无标全池外层连边重构一致性（低 SNR 引擎）</text>
+
+          <rect x="284" y="361" width="234" height="54" rx="5" fill="#ffffff" stroke="#0f766e"/>
+          <text x="401" y="377" text-anchor="middle" font-size="9" font-weight="700" font-family="Microsoft YaHei" fill="#0f5132">无硬阈值截断 · 覆盖全部 97 条强噪无标脉冲</text>
+          <text x="401" y="393" text-anchor="middle" font-size="8.0" font-family="Times New Roman" fill="#1e293b">Ã_out^S = Softmax(z_u^S · sg(Z_g)^T / τ_s), τ_s=0.20</text>
+          <text x="401" y="408" text-anchor="middle" font-size="8.5" font-family="Microsoft YaHei" fill="#475569">免硬标签风险，以纯化邻域牵引极低 SNR 去噪</text>
+
+          <rect x="528" y="361" width="118" height="54" rx="5" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.3"/>
+          <text x="587" y="381" text-anchor="middle" font-size="10" font-weight="700" font-family="Times New Roman" fill="#0f5132">L_link (λ=0.25·ω)</text>
+          <text x="587" y="396" text-anchor="middle" font-size="9.2" font-family="Times New Roman" fill="#115e59">KL(Ã_out^ssl || Ã_out^S)</text>
+          <text x="587" y="410" text-anchor="middle" font-size="8.8" font-family="Microsoft YaHei" fill="#0f5132">已剪枝死模块 inner_link</text>
+
+          <line x1="518" y1="388" x2="526" y2="388" stroke="#0f766e" stroke-width="1.5" marker-end="url(#m-teal)"/>
+
+          <!-- Connecting arrows between Col 1 and Col 2 -->
+          <path d="M 234 285 L 250 285 L 250 128 L 272 128" fill="none" stroke="#0f766e" stroke-width="1.5" marker-end="url(#m-teal)"/>
+          <path d="M 234 348 L 254 348 L 254 388 L 272 388" fill="none" stroke="#6d28d9" stroke-width="1.5" marker-end="url(#m-purple)"/>
+          <line x1="465" y1="199" x2="465" y2="208" stroke="#1a4b84" stroke-width="1.6" marker-end="url(#m-blue)"/>
+          <path d="M 646 172 L 660 172 L 660 344 L 587 344 L 587 359" fill="none" stroke="#0f766e" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#m-teal)"/>
+
+          <!-- COLUMN 3: CNProp-style Illustrative Comparison Inset ("w/o Topo-Gate & DA" vs "w/ Topo-Gate & DA") -->
+          <rect x="682" y="50" width="268" height="386" rx="8" fill="#fcfdff" stroke="#475569" stroke-width="1.4"/>
+          <rect x="682" y="50" width="268" height="25" rx="7" fill="#334155"/>
+          <text x="816" y="67" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Microsoft YaHei" fill="#ffffff">③ 外层图扩散流形对比机理示意图</text>
+
+          <!-- Vertical dashed split line (Mirroring CNProp Fig. 1 SRLP right panel) -->
+          <line x1="816" y1="84" x2="816" y2="366" stroke="#64748b" stroke-width="1.5" stroke-dasharray="5,4"/>
+
+          <!-- Left sub-panel: w/ Topo-Gate & DA (Correct propagation) -->
+          <rect x="692" y="84" width="116" height="22" rx="4" fill="#e6f6f4" stroke="#0f766e"/>
+          <text x="750" y="99" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Times New Roman" fill="#0f5132">w/ Topo-Gate &amp; DA</text>
+
+          <!-- Crescent/Cluster manifolds on Left (True P2 cluster vs Majority cluster) -->
+          <ellipse cx="748" cy="154" rx="48" ry="30" fill="#dbeafe" fill-opacity="0.6" stroke="#1a4b84" stroke-width="1.2"/>
+          <text x="748" y="135" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Microsoft YaHei" fill="#1e3a8a">难分类 P2 流形</text>
+          <!-- Pure labeled anchors Q_L in P2 -->
+          <circle cx="722" cy="156" r="5.5" fill="#1a4b84"/>
+          <circle cx="739" cy="149" r="5.5" fill="#1a4b84"/>
+          <circle cx="766" cy="153" r="5.5" fill="#1a4b84"/>
+          <text x="744" y="174" text-anchor="middle" font-size="8.6" font-family="Times New Roman" fill="#1a4b84">Q_L 真标锚点 (r=1.0)</text>
+
+          <!-- Target hard P2 unlabeled pulse -->
+          <polygon points="750,214 756,225 744,225" fill="#0f766e" stroke="#0f294a" stroke-width="1"/>
+          <text x="750" y="241" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Microsoft YaHei" fill="#0f5132">无标 P2 脉冲</text>
+
+          <!-- Clean bridge + suppressed noisy node -->
+          <circle cx="716" cy="216" r="4.5" fill="#0f766e"/>
+          <circle cx="786" cy="242" r="4.5" fill="#dc2626" opacity="0.38" stroke="#dc2626" stroke-dasharray="2,1"/>
+          <text x="786" y="256" text-anchor="middle" font-size="8.2" font-family="Microsoft YaHei" fill="#991b1b">噪声抑权 0.25</text>
+
+          <!-- Majority cluster bottom left -->
+          <ellipse cx="748" cy="306" rx="46" ry="26" fill="#fef3c7" fill-opacity="0.55" stroke="#d97706" stroke-width="1.1"/>
+          <text x="748" y="302" text-anchor="middle" font-size="9.2" font-family="Microsoft YaHei" fill="#92400e">优势混淆类</text>
+          <text x="748" y="316" text-anchor="middle" font-size="8.5" font-family="Times New Roman" fill="#92400e">DA 均衡抑制膨胀</text>
+
+          <!-- Strong arrow pulling P2 up to true Q_L anchors -->
+          <line x1="750" y1="212" x2="744" y2="164" stroke="#0f766e" stroke-width="2.2" marker-end="url(#m-teal)"/>
+          <line x1="720" y1="212" x2="723" y2="165" stroke="#0f766e" stroke-width="1.3" stroke-dasharray="3,2" marker-end="url(#m-teal)"/>
+          <!-- Blocked weak link to noisy node -->
+          <line x1="758" y1="224" x2="778" y2="237" stroke="#94a3b8" stroke-width="1" stroke-dasharray="2,2"/>
+          <text x="770" y="227" font-size="10" font-weight="700" fill="#b91c1c">×</text>
+
+          <rect x="694" y="340" width="112" height="24" rx="4" fill="#dcfce7" stroke="#15803d"/>
+          <text x="750" y="356" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Microsoft YaHei" fill="#166534">准确归类 ỹ_u = P2</text>
+
+          <!-- Right sub-panel: w/o Topo-Gate & DA (Collapse / Misclassification) -->
+          <rect x="824" y="84" width="118" height="22" rx="4" fill="#fee2e2" stroke="#b91c1c"/>
+          <text x="883" y="99" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Times New Roman" fill="#991b1b">w/o Topo-Gate &amp; DA</text>
+
+          <!-- Sparse P2 cluster top right -->
+          <ellipse cx="883" cy="148" rx="42" ry="22" fill="#dbeafe" fill-opacity="0.35" stroke="#93c5fd" stroke-dasharray="3,2"/>
+          <text x="883" y="143" text-anchor="middle" font-size="9" font-family="Microsoft YaHei" fill="#475569">稀疏 P2 真标</text>
+          <circle cx="868" cy="156" r="4" fill="#1a4b84" opacity="0.6"/>
+          <circle cx="896" cy="156" r="4" fill="#1a4b84" opacity="0.6"/>
+
+          <!-- Target hard P2 unlabeled pulse -->
+          <polygon points="883,210 889,221 877,221" fill="#f59e0b" stroke="#7c2d12" stroke-width="1"/>
+          <text x="883" y="203" text-anchor="middle" font-size="9.2" font-family="Microsoft YaHei" fill="#9a3412">无标 P2 脉冲</text>
+
+          <!-- Unsuppressed noisy unlabeled hubs -->
+          <circle cx="854" cy="244" r="6" fill="#dc2626" opacity="0.82"/>
+          <circle cx="908" cy="248" r="6" fill="#dc2626" opacity="0.82"/>
+          <text x="883" y="263" text-anchor="middle" font-size="8.4" font-family="Microsoft YaHei" fill="#991b1b">高熵噪声无标枢纽劫持</text>
+
+          <!-- Bloated majority cluster bottom right -->
+          <ellipse cx="883" cy="306" rx="52" ry="30" fill="#fecaca" fill-opacity="0.68" stroke="#b91c1c" stroke-width="1.3"/>
+          <text x="883" y="301" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Microsoft YaHei" fill="#991b1b">膨胀优势类吞噬</text>
+          <text x="883" y="316" text-anchor="middle" font-size="8.6" font-family="Microsoft YaHei" fill="#7f1d1d">边际失衡（无 DA）</text>
+
+          <!-- Wrong arrows pulling P2 down into majority cluster -->
+          <line x1="880" y1="222" x2="860" y2="239" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#m-red)"/>
+          <line x1="886" y1="222" x2="902" y2="241" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#m-red)"/>
+          <line x1="862" y1="252" x2="875" y2="278" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#m-red)"/>
+          <line x1="903" y1="256" x2="891" y2="278" stroke="#b91c1c" stroke-width="1.8" marker-end="url(#m-red)"/>
+
+          <rect x="826" y="340" width="114" height="24" rx="4" fill="#fee2e2" stroke="#b91c1c"/>
+          <text x="883" y="356" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Microsoft YaHei" fill="#991b1b">误标吞噬 ỹ_u ≠ P2</text>
+
+          <!-- Bottom Positive Feedback Summary Box in Col 3 -->
+          <rect x="692" y="374" width="248" height="51" rx="5" fill="#f1f5f9" stroke="#94a3b8"/>
+          <text x="816" y="391" text-anchor="middle" font-size="10.2" font-weight="700" font-family="Microsoft YaHei" fill="#0f294a">闭环协同正反馈（1% 实证：P2 跨类误判 247→0）</text>
+          <text x="816" y="406" text-anchor="middle" font-size="9.4" font-family="Microsoft YaHei" fill="#334155">纯化外层图与类均衡伪标提升簇可分性 → 反哺内层</text>
+          <text x="816" y="419" text-anchor="middle" font-size="9.4" font-family="Microsoft YaHei" fill="#334155">拓扑清晰度与全池连边去噪；测试期仅保留单前向底座</text>
+        </svg>
+        <figcaption>
+          <strong>图 1. Bal-CoEvolve-GIG 整体框架示意图。</strong>框架在 100% 纯融合特征底座（左栏）之上，将内层拓扑熵门控的语义纯化外层图（TG-POG）、类均衡协同伪标签校准（B-CPL）与全池无标外层连边重构一致性（FP-OLC）深度耦合（中栏）。右栏中的竖直虚线对比了两种外层图扩散机理：右侧（“w/o Topo-Gate &amp; DA”）表明在 1% 极少标注下，未门控的高熵强噪无标节点与膨胀优势类会劫持邻域传播，引发难分调制类 <span class="code-inline">P2</span> 发生严重跨类吞噬（<span class="math-i">ỹ<sub>u</sub></span> ≠ <span class="code-inline">P2</span>）；左侧（“w/ Topo-Gate &amp; DA”）则展示了内层拓扑权威门控（压制噪声节点至 0.25、提升纯真标锚点队列 <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub> 至 1.0）与在线分布对齐如何联手阻断噪声劫持，使难分与低信噪比样本沿纯化流形准确收敛至正确类别。三个模块构成互促正反馈闭环，并在推理阶段完全移除外层图与锚点队列以实现轻量单脉冲归纳推理。
+        </figcaption>
+      </figure>
+
+      <!-- =================================================================== -->
+      <!-- 3.1 Preliminaries                                                   -->
+      <!-- =================================================================== -->
+      <h2>3.1 预备知识与纯融合特征内层图底座 <span class="en-sub">Preliminaries</span></h2>
+
+      <p>
+        考虑 <span class="math-i">C</span> 类雷达脉内调制识别任务（本文 <span class="math-i">C</span> = 17）。在每一次半监督迭代中，从目标域训练集分别采样有标签小批次 <span class="math-cal">X</span> = {(<span class="math-i">x<sub>l</sub></span>, <span class="math-i">y<sub>l</sub></span>)}<sub><span class="math-i">l</span>=1</sub><sup><span class="math-i">B<sub>L</sub></span></sup>（<span class="math-i">B<sub>L</sub></span> = 31，其中 <span class="math-i">x<sub>l</sub></span> 为复基带 I/Q 雷达脉冲信号，<span class="math-i">y<sub>l</sub></span> ∈ {0, 1}<sup><span class="math-i">C</span></sup> 为其独热真值标签）与无标签小批次 <span class="math-cal">U</span> = {<span class="math-i">x<sub>u</sub></span>}<sub><span class="math-i">u</span>=1</sub><sup><span class="math-i">B<sub>U</sub></span></sup>（<span class="math-i">B<sub>U</sub></span> = 97），记总批大小为 <span class="math-i">N<sub>b</sub></span> = <span class="math-i">B<sub>L</sub></span> + <span class="math-i">B<sub>U</sub></span> = 128。沿用均值教师（Mean Teacher）双网络范式，系统维护可训练学生网络 <span class="math-i">θ<sub>s</sub></span> 与指数滑动平均（EMA）教师网络 <span class="math-i">θ<sub>t</sub></span>。对输入脉冲施加弱数据扰动 <span class="math-i">α</span>(·) 分别构造教师视图与学生弱视图，并对学生侧无标样本额外施加与脉冲均方根能量（RMS）成比例的强加性高斯扰动 <span class="math-cal">A</span>(·)：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-cal">A</span>(<span class="math-i">x<sub>u</sub></span>) = Norm<span class="mbig">(</span><span class="math-i">α</span>(<span class="math-i">x<sub>u</sub></span>) + <span class="math-i">σ</span><sub>ext</sub> · RMS(<span class="math-i">α</span>(<span class="math-i">x<sub>u</sub></span>)) · <span class="math-bi">ε</span><span class="mbig">)</span>, &nbsp;&nbsp; <span class="math-bi">ε</span> ~ <span class="math-cal">N</span>(<span class="math-b">0</span>, <span class="math-b">I</span>),
+        </div>
+        <div class="eq-num">(1)</div>
+      </div>
+
+      <p>
+        其中强扰动系数 <span class="math-i">σ</span><sub>ext</sub> = 0.50，Norm(·) 表示沿脉冲时域维度进行的均方根能量归一化与去直流均值操作。学生网络与教师网络均采用相同的双域编码与跨模态融合主干 <span class="math-i">f</span><sub>enc</sub>：将复基带 I/Q 序列及其在线生成的短时傅里叶时频图（TFI）经双分支编码并跨模态融合，统一输出纯融合表征序列 <span class="math-b">F</span><sub><span class="math-i">i</span></sub> = <span class="math-i">f</span><sub>enc</sub>(<span class="math-i">x<sub>i</sub></span>) ∈ ℝ<sup><span class="math-i">L</span>×<span class="math-i">D</span></sup>（<span class="math-i">L</span> = 192, <span class="math-i">D</span> = 80）。为避免单模态辅助分支干扰耦合分析，本文全程严格遵循<strong>100% 纯融合特征原则</strong>，不引入任何独立 I/Q 或 TFI 辅助分类头。
+      </p>
+
+      <p>
+        在纯融合序列 <span class="math-b">F</span><sub><span class="math-i">i</span></sub> 之上，本文构建轻量级脉冲内层图网络（<span class="code-inline">InnerFusedGNN</span>）以显式刻画脉冲内部的瞬时相位、频率跳变与时频结构关联。具体而言，先对 <span class="math-b">F</span><sub><span class="math-i">i</span></sub> 执行步长 <span class="math-i">s</span> = <span class="math-i">L</span> / <span class="math-i">M</span> = 6 的一维平均池化，压缩为 <span class="math-i">M</span> = 32 个局部结构节点 <span class="math-b">V</span><sub><span class="math-i">i</span></sub> ∈ ℝ<sup><span class="math-i">M</span>×<span class="math-i">D</span></sup>；随后经层归一化与 <span class="math-i">L</span><sub>2</sub> 归一化得到单位节点表征 <span class="math-b">V̂</span><sub><span class="math-i">i</span></sub>，计算非对角余弦相似度矩阵 <span class="math-b">S</span><sub>in,off</sub><sup>(<span class="math-i">i</span>)</sup> = <span class="math-b">V̂</span><sub><span class="math-i">i</span></sub><span class="math-b">V̂</span><sub><span class="math-i">i</span></sub><sup>⊤</sup> − ∞ · <span class="math-b">I</span><sub><span class="math-i">M</span></sub>，进而同步导出稠密非对角转移概率矩阵 <span class="math-b">A</span><sub>in</sub><sup>(<span class="math-i">i</span>)</sup> 与稀疏 Top-<span class="math-i">k</span>（<span class="math-i">k</span> = 6）消息传递邻接矩阵 <span class="math-b">Ã</span><sub>mp</sub><sup>(<span class="math-i">i</span>)</sup>：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-b">A</span><sub>in</sub><sup>(<span class="math-i">i</span>)</sup> = Softmax<span class="mbig">(</span><span class="frac"><span class="num"><span class="math-b">S</span><sub>in,off</sub><sup>(<span class="math-i">i</span>)</sup></span><span class="den"><span class="math-i">τ<sub>d</sub></span></span></span><span class="mbig">)</span>, &nbsp;&nbsp;&nbsp;
+          <span class="math-b">Ã</span><sub>mp</sub><sup>(<span class="math-i">i</span>)</sup> = <span class="frac"><span class="num">1</span><span class="den">2</span></span> Softmax<span class="mbig">(</span><span class="frac"><span class="num">TopK<sub><span class="math-i">k</span></sub>(<span class="math-b">S</span><sub>in,off</sub><sup>(<span class="math-i">i</span>)</sup>)</span><span class="den"><span class="math-i">τ</span><sub>mp</sub></span></span><span class="mbig">)</span> + <span class="frac"><span class="num">1</span><span class="den">2</span></span> <span class="math-b">I</span><sub><span class="math-i">M</span></sub>,
+        </div>
+        <div class="eq-num">(2)</div>
+      </div>
+
+      <p>
+        其中温度系数 <span class="math-i">τ<sub>d</sub></span> = 0.20、<span class="math-i">τ</span><sub>mp</sub> = 0.25，TopK<sub><span class="math-i">k</span></sub>(·) 仅保留每行相似度最大的 <span class="math-i">k</span> = 6 个邻居（其余位置置为 −∞）。基于 <span class="math-b">Ã</span><sub>mp</sub><sup>(<span class="math-i">i</span>)</sup> 执行两层残差图卷积与注意力池化读出，得到图增强纯融合表征 <span class="math-b">h</span><sub><span class="math-i">i</span></sub> ∈ ℝ<sup>80</sup>：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-b">H</span><sub><span class="math-i">i</span></sub><sup>(1)</sup> = <span class="math-b">V</span><sub><span class="math-i">i</span></sub> + GELU(<span class="math-b">Ã</span><sub>mp</sub><sup>(<span class="math-i">i</span>)</sup> LN<sub>1</sub>(<span class="math-b">V</span><sub><span class="math-i">i</span></sub>)<span class="math-b">W</span><sub>1</sub>), &nbsp;&nbsp;
+          <span class="math-b">H</span><sub><span class="math-i">i</span></sub><sup>(2)</sup> = <span class="math-b">H</span><sub><span class="math-i">i</span></sub><sup>(1)</sup> + GELU(<span class="math-b">Ã</span><sub>mp</sub><sup>(<span class="math-i">i</span>)</sup> LN<sub>2</sub>(<span class="math-b">H</span><sub><span class="math-i">i</span></sub><sup>(1)</sup>)<span class="math-b">W</span><sub>2</sub>), &nbsp;&nbsp;
+          <span class="math-b">h</span><sub><span class="math-i">i</span></sub> = <span class="frac"><span class="num">1</span><span class="den"><span class="math-i">L</span></span></span><span class="sum-op"><span class="lim"><span class="math-i">L</span></span><span class="sym">∑</span><span class="lim"><span class="math-i">l</span>=1</span></span><span class="math-b">F</span><sub><span class="math-i">i,l</span></sub> + <span class="math-i">γ</span> · <span class="math-b">W</span><sub>out</sub> LN<sub>out</sub><span class="mbig">(</span><span class="sum-op"><span class="lim"><span class="math-i">M</span></span><span class="sym">∑</span><span class="lim"><span class="math-i">m</span>=1</span></span><span class="math-i">a<sub>i,m</sub></span><span class="math-b">h</span><sub><span class="math-i">i,m</span></sub><sup>(2)</sup><span class="mbig">)</span>,
+        </div>
+        <div class="eq-num">(3)</div>
+      </div>
+
+      <p>
+        其中 <span class="math-i">a<sub>i,m</sub></span> = Softmax<sub><span class="math-i">m</span></sub>(<span class="math-b">w</span><sub>att</sub><sup>⊤</sup><span class="math-b">h</span><sub><span class="math-i">i,m</span></sub><sup>(2)</sup>) 为节点注意力权重，可学习残差门控标量 <span class="math-i">γ</span> 初始化为 0.10 且单独置入<strong>零权重衰减（<span class="code-inline">weight_decay = 0</span>）参数组</strong>，防止 SGD 的 <span class="math-i">L</span><sub>2</sub> 惩罚在训练初期过早将其压零，从而由任务梯度自主调节内层图残差注入强度。随后，<span class="math-b">h</span><sub><span class="math-i">i</span></sub> 经共享融合投影送入双头分类器 <span class="math-i">g</span>(·) 得到分类对数几率 <span class="math-b">l</span><sub><span class="math-i">i</span></sub><sup>cls</sup> ∈ ℝ<sup><span class="math-i">C</span></sup> 与一致性对数几率 <span class="math-b">l</span><sub><span class="math-i">i</span></sub><sup>cons</sup> ∈ ℝ<sup><span class="math-i">C</span></sup>；同时并行送入独立非线性度量投影头 <span class="math-i">h</span>(·) : ℝ<sup>80</sup> → ℝ<sup>64</sup>（<span class="code-inline">LN → Linear(80,128) → GELU → Linear(128,64)</span>），得到归一化度量嵌入 <span class="math-b">ẑ</span><sub><span class="math-i">i</span></sub> = <span class="math-i">h</span>(<span class="math-b">h</span><sub><span class="math-i">i</span></sub>) / ‖<span class="math-i">h</span>(<span class="math-b">h</span><sub><span class="math-i">i</span></sub>)‖<sub>2</sub> ∈ 𝕊<sup>63</sup>。记教师网络在弱视图上的分类概率为 <span class="math-b">p</span><sub><span class="math-i">i</span></sub><sup><span class="math-i">T</span></sup> = Softmax(<span class="math-b">l</span><sub><span class="math-i">i</span></sub><sup>cls,<span class="math-i">T</span></sup>)，则基础均值教师的监督交叉熵损失 <span class="math-cal">L</span><sub>sup</sub>、双头解耦一致性损失 <span class="math-cal">L</span><sub>cons</sub> 与双头对齐损失 <span class="math-cal">L</span><sub>match</sub> 定义如下：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-cal">L</span><sub>sup</sub> = <span class="frac"><span class="num">1</span><span class="den"><span class="math-i">N<sub>b</sub></span></span></span><span class="sum-op"><span class="lim"><span class="math-i">B<sub>L</sub></span></span><span class="sym">∑</span><span class="lim"><span class="math-i">l</span>=1</span></span><span class="math-cal">H</span><span class="mbig">(</span><span class="math-i">y<sub>l</sub></span>, Softmax(<span class="math-b">l</span><sub><span class="math-i">l</span></sub><sup>cls,<span class="math-i">S</span></sup>)<span class="mbig">)</span>,
+        </div>
+        <div class="eq-num">(4)</div>
+      </div>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-cal">L</span><sub>cons</sub> = <span class="frac"><span class="num">1</span><span class="den"><span class="math-i">N<sub>b</sub>C</span></span></span><span class="sum-op"><span class="lim"><span class="math-i">N<sub>b</sub></span></span><span class="sym">∑</span><span class="lim"><span class="math-i">i</span>=1</span></span><span class="mbig">‖</span>Softmax(<span class="math-b">l</span><sub><span class="math-i">i</span></sub><sup>cons,<span class="math-i">S</span></sup>) − sg(<span class="math-b">p</span><sub><span class="math-i">i</span></sub><sup><span class="math-i">T</span></sup>)<span class="mbig">‖</span><sub>2</sub><sup>2</sup>, &nbsp;&nbsp;&nbsp;
+          <span class="math-cal">L</span><sub>match</sub> = <span class="frac"><span class="num">1</span><span class="den"><span class="math-i">N<sub>b</sub>C</span></span></span><span class="sum-op"><span class="lim"><span class="math-i">N<sub>b</sub></span></span><span class="sym">∑</span><span class="lim"><span class="math-i">i</span>=1</span></span><span class="mbig">‖</span><span class="math-b">l</span><sub><span class="math-i">i</span></sub><sup>cls,<span class="math-i">S</span></sup> − <span class="math-b">l</span><sub><span class="math-i">i</span></sub><sup>cons,<span class="math-i">S</span></sup><span class="mbig">‖</span><sub>2</sub><sup>2</sup>,
+        </div>
+        <div class="eq-num">(5)</div>
+      </div>
+
+      <p>
+        其中 <span class="math-cal">H</span>(·, ·) 表示两概率分布间的交叉熵，sg(·) 表示停止梯度算子。每完成一次有效梯度更新（混合精度缩放器未跳过），教师参数按 <span class="math-i">θ<sub>t</sub></span> ← <span class="math-i">η</span><sub>ema</sub><span class="math-i">θ<sub>t</sub></span> + (1 − <span class="math-i">η</span><sub>ema</sub>)<span class="math-i">θ<sub>s</sub></span> 进行平滑更新（<span class="math-i">η</span><sub>ema</sub> = 0.97，含早期步数偏差修正）。然而，仅依赖上述未耦合底座（记作 <span class="code-inline">gig_base_ssl</span>）在 1% 极少标注下面临两大瓶颈：一方面，脉冲间缺少显式全局流形约束，高置信误判与类别先验偏移会诱发难分调制类（如 <span class="code-inline">P2</span>）塌缩；另一方面，均值教师均方一致性在低信噪比强噪区域信号微弱，大量低于硬阈值的无标脉冲未能提供有效结构监督。为此，下文设计三个相互耦合的嵌套图半监督模块以系统攻克上述难题。
+      </p>
+
+      <!-- =================================================================== -->
+      <!-- 3.2 Module 1: TG-POG                                                -->
+      <!-- =================================================================== -->
+      <h2>3.2 内层拓扑熵门控的语义纯化外层图构建 <span class="en-sub">Topology-Gated Purified Outer Graph (TG-POG)</span></h2>
+
+      <p class="lead-in">
+        <span class="lead-title">纯真标融合锚点队列</span>（<span class="lead-en">Pure Labeled Fused Anchor Queue</span>）。常规图标签传播或历史特征队列（如缓存高置信无标伪标签嵌入）在 1% 极少标注且存在低信噪比类间重叠的雷达场景中，极易将早期错误伪标签写入历史库并触发确认偏差滚雪球。为此，本文维护一个极轻量的按类均衡先进先出（FIFO）<strong>纯真标锚点队列</strong> <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub> = {(<span class="math-b">ẑ</span><sub><span class="math-i">c,r</span></sub><sup><span class="math-i">Q</span></sup>, <span class="math-b">e</span><sub><span class="math-i">c</span></sub>)}<sub><span class="math-i">c</span>=1,<span class="math-i">r</span>=1</sub><sup><span class="math-i">C</span>,<span class="math-i">K<sub>q</sub></span></sup>（每类仅缓存 <span class="math-i">K<sub>q</sub></span> = 16 个 64 维归一化教师嵌入，共 17 × 16 = 272 个锚点，显存占用仅约 68 KB）。队列在训练开始前由全部真标集 <span class="math-cal">D</span><sub><span class="math-i">L</span></sub> 初始化，并在每次迭代末尾仅用当前有标批次 <span class="math-cal">B</span><sub><span class="math-i">L</span></sub> 的教师嵌入按类别指针循环刷新，全程严禁任何无标伪标签入队。尤为关键的是，每次外层图构建均在当前批次入队<strong>之前</strong>读取 <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub> 快照，避免与当前 <span class="math-cal">B</span><sub><span class="math-i">L</span></sub> 节点重复叠加。将当前批次有标节点 <span class="math-cal">B</span><sub><span class="math-i">L</span></sub>、无标节点 <span class="math-cal">B</span><sub><span class="math-i">U</span></sub> 与历史真标锚点 <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub> 拼接，构成含 <span class="math-i">N<sub>g</sub></span> = <span class="math-i">B<sub>L</sub></span> + <span class="math-i">B<sub>U</sub></span> + <span class="math-i">CK<sub>q</sub></span> = 400 个顶点的复合外层图节点集 <span class="math-cal">V</span><sub>out</sub> = [<span class="math-cal">B</span><sub><span class="math-i">L</span></sub>; <span class="math-cal">B</span><sub><span class="math-i">U</span></sub>; <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub>]，其复合嵌入矩阵 <span class="math-b">Z</span><sub><span class="math-i">g</span></sub> 与复合语义矩阵 <span class="math-b">P</span><sub><span class="math-i">g</span></sub> 定义为：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-b">Z</span><sub><span class="math-i">g</span></sub> = <span class="mbig">[</span><span class="math-b">Ẑ</span><sub><span class="math-i">L</span></sub><sup><span class="math-i">T</span></sup>;&nbsp; <span class="math-b">Ẑ</span><sub><span class="math-i">U</span></sub><sup><span class="math-i">T</span></sup>;&nbsp; <span class="math-b">Ẑ</span><sub><span class="math-i">Q</span></sub><span class="mbig">]</span> ∈ ℝ<sup><span class="math-i">N<sub>g</sub></span>×64</sup>, &nbsp;&nbsp;&nbsp;
+          <span class="math-b">P</span><sub><span class="math-i">g</span></sub> = <span class="mbig">[</span><span class="math-b">E</span><sub><span class="math-i">L</span></sub>;&nbsp; <span class="math-b">P</span><sub><span class="math-i">U</span></sub><sup>da</sup>;&nbsp; <span class="math-b">E</span><sub><span class="math-i">Q</span></sub><span class="mbig">]</span> ∈ ℝ<sup><span class="math-i">N<sub>g</sub></span>×<span class="math-i">C</span></sup>,
+        </div>
+        <div class="eq-num">(6)</div>
+      </div>
+
+      <p>
+        其中 <span class="math-b">E</span><sub><span class="math-i">L</span></sub> 与 <span class="math-b">E</span><sub><span class="math-i">Q</span></sub> 为精确真标独热矩阵，<span class="math-b">P</span><sub><span class="math-i">U</span></sub><sup>da</sup> 为经第 3.3 节式 (11) 在线分布对齐校准后的教师无标预测分布矩阵。
+      </p>
+
+      <p class="lead-in">
+        <span class="lead-title">内层图拓扑权威度</span>（<span class="lead-en">Inner-Graph Topological Authority</span>）。如何将脉冲内部的“内层图”与样本间的“外层半监督图”深度耦合而非各自独立，是嵌套图半监督学习的核心关键。物理与信号机理表明：中高信噪比脉冲具有清晰的瞬时相位/频率调制规律，其内层图非对角转移矩阵 <span class="math-b">A</span><sub>in</sub><sup>(<span class="math-i">j</span>)</sup> 呈现出稀疏、尖锐的局部结构聚集；相反，极低信噪比强噪脉冲的时频纹理被宽带白噪声淹没，节点间相似度趋于平坦均匀。据此，我们在全程不读取任何真实 SNR 信息的严格约束下，利用 <span class="code-inline">InnerFusedGNN</span> 输出的归一化非对角行平均信息熵度量单条脉冲的内层拓扑无序度：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-i">h</span><sub>topo</sub><sup>(<span class="math-i">j</span>)</sup> = −<span class="frac"><span class="num">1</span><span class="den"><span class="math-i">M</span> ln(<span class="math-i">M</span> − 1)</span></span>
+          <span class="sum-op"><span class="lim"><span class="math-i">M</span></span><span class="sym">∑</span><span class="lim"><span class="math-i">m</span>=1</span></span>
+          <span class="sum-op"><span class="lim">&nbsp;</span><span class="sym">∑</span><span class="lim"><span class="math-i">n</span>≠<span class="math-i">m</span></span></span>
+          <span class="math-i">A</span><sub>in,<span class="math-i">mn</span></sub><sup>(<span class="math-i">j</span>)</sup> ln<span class="mbig">(</span><span class="math-i">A</span><sub>in,<span class="math-i">mn</span></sub><sup>(<span class="math-i">j</span>)</sup> + <span class="math-i">ϵ</span><span class="mbig">)</span> ∈ [0, 1].
+        </div>
+        <div class="eq-num">(7)</div>
+      </div>
+
+      <p>
+        为消除训练进程中熵值绝对尺度漂移的影响，对无标批次 <span class="math-cal">B</span><sub><span class="math-i">U</span></sub> 内的拓扑熵执行批内 <span class="math-i">z</span>-score 标准化并经有界 Sigmoid 映射为外层图节点权威度 <span class="math-i">r<sub>j</sub></span><sup>topo</sup> ∈ [<span class="math-i">r</span><sub>min</sub>, <span class="math-i">r</span><sub>max</sub>]（取 <span class="math-i">r</span><sub>min</sub> = 0.25, <span class="math-i">r</span><sub>max</sub> = 0.90），而全部真标节点（<span class="math-cal">B</span><sub><span class="math-i">L</span></sub> ∪ <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub>）恒赋予最高权威度 1.0：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-i">r<sub>j</sub></span><sup>topo</sup> =
+          <span class="cases-wrap">
+            <span class="cases-brace">{</span>
+            <span class="cases-lines">
+              <span>1.0, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <span class="math-i">j</span> ∈ <span class="math-cal">B</span><sub><span class="math-i">L</span></sub> ∪ <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub>,</span>
+              <span><span class="math-i">r</span><sub>min</sub> + (<span class="math-i">r</span><sub>max</sub> − <span class="math-i">r</span><sub>min</sub>) · <span class="math-i">σ</span><span class="mBig">(</span>−<span class="frac"><span class="num"><span class="math-i">h</span><sub>topo</sub><sup>(<span class="math-i">j</span>)</sup> − <span class="math-i">μ<sub>h</sub></span></span><span class="den"><span class="math-i">σ<sub>h</sub></span> + <span class="math-i">ϵ</span></span></span><span class="mBig">)</span>, &nbsp;&nbsp; <span class="math-i">j</span> ∈ <span class="math-cal">B</span><sub><span class="math-i">U</span></sub>,</span>
+            </span>
+          </span>
+        </div>
+        <div class="eq-num">(8)</div>
+      </div>
+
+      <p>
+        其中 <span class="math-i">μ<sub>h</sub></span> 与 <span class="math-i">σ<sub>h</sub></span> 分别为当前无标批次 {<span class="math-i">h</span><sub>topo</sub><sup>(<span class="math-i">u</span>)</sup>}<sub><span class="math-i">u</span>∈<span class="math-cal">B</span><sub><span class="math-i">U</span></sub></sub> 的均值与标准差，<span class="math-i">σ</span>(·) 为 Logistic Sigmoid 函数。负号保证内层拓扑越清晰（熵值越低）的脉冲获得越高的邻域发言权，而强噪无序脉冲自动被压制至下界 0.25。
+      </p>
+
+      <p class="lead-in">
+        <span class="lead-title">分布对齐引导的语义—拓扑边纯化</span>（<span class="lead-en">DA-Balanced Semantic–Topological Edge Purification</span>）。针对每一条无标查询脉冲 <span class="math-i">u</span> ∈ <span class="math-cal">B</span><sub><span class="math-i">U</span></sub>，在对数空间联合融合三类互补证据构造其指向复合外层图任意非自身节点 <span class="math-i">j</span> ∈ <span class="math-cal">V</span><sub>out</sub> \ {<span class="math-i">u</span>} 的纯化连边得分：度量空间余弦相似度、分布对齐后的语义一致度 ⟨<span class="math-b">p</span><sub><span class="math-i">u</span></sub><sup>da</sup>, <span class="math-b">P</span><sub><span class="math-i">g,j</span></sub>⟩，以及目标节点的内层拓扑权威度 <span class="math-i">r<sub>j</sub></span><sup>topo</sup>：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          Ω<sub><span class="math-i">uj</span></sub><sup>ssl</sup> = <span class="frac"><span class="num"><span class="math-b">ẑ</span><sub><span class="math-i">u</span></sub><sup><span class="math-i">T</span>⊤</sup><span class="math-b">ẑ</span><sub><span class="math-i">j</span></sub><sup><span class="math-i">T</span></sup></span><span class="den"><span class="math-i">τ<sub>f</sub></span></span></span>
+          + ln<span class="mbig">(</span>⟨<span class="math-b">p</span><sub><span class="math-i">u</span></sub><sup>da</sup>, <span class="math-b">P</span><sub><span class="math-i">g,j</span></sub>⟩ + 10<sup>−4</sup><span class="mbig">)</span>
+          + ln(<span class="math-i">r<sub>j</sub></span><sup>topo</sup>), &nbsp;&nbsp; <span class="math-i">j</span> ≠ <span class="math-i">u</span> &nbsp; (Ω<sub><span class="math-i">uu</span></sub><sup>ssl</sup> = −∞),
+        </div>
+        <div class="eq-num">(9)</div>
+      </div>
+
+      <p>
+        其中特征温度 <span class="math-i">τ<sub>f</sub></span> = 0.15。对每行仅保留前 <span class="math-i">K</span> = 24 个最高连边并施加行归一化 Softmax，即可获得稀疏行随机的纯化外层图邻接矩阵 <span class="math-b">Ã</span><sub>out</sub><sup>ssl</sup> ∈ ℝ<sup><span class="math-i">B<sub>U</sub></span>×<span class="math-i">N<sub>g</sub></span></sup>：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-b">Ã</span><sub>out,<span class="math-i">u</span></sub><sup>ssl</sup> = Softmax<span class="mbig">(</span>TopK<sub><span class="math-i">K</span></sub>(<span class="math-b">Ω</span><sub><span class="math-i">u</span></sub><sup>ssl</sup>)<span class="mbig">)</span>.
+        </div>
+        <div class="eq-num">(10)</div>
+      </div>
+
+      <!-- Figure 2: Affinity Matrix Visual Comparison (Mirroring CNProp Fig. 2) -->
+      <figure id="fig-2">
+        <svg viewBox="0 0 920 306" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 2 外层图亲和矩阵结构对比示意图">
+          <!-- Panel (a): Naive Feature Outer Graph -->
+          <text x="225" y="22" text-anchor="middle" font-size="13" font-weight="700" font-family="Microsoft YaHei" fill="#991b1b">(a) 未纯化特征外层图（Naive Feature Affinity）</text>
+
+          <!-- Column bracket labels Panel A -->
+          <text x="86" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="Times New Roman" fill="#1a4b84">B_L (31)</text>
+          <text x="190" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="Times New Roman" fill="#b91c1c">B_U (97, 含强噪枢纽)</text>
+          <text x="334" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="Times New Roman" fill="#64748b">无真标队列 / 伪标队列</text>
+
+          <!-- Row label Panel A -->
+          <text x="36" y="148" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Times New Roman" fill="#1f2937" transform="rotate(-90 36 148)">查询行 B_U (97)</text>
+
+          <!-- Matrix frame Panel A: x=58..410 (w=352), y=56..234 (h=178) -->
+          <rect x="58" y="56" width="352" height="178" fill="#ffffff" stroke="#334155" stroke-width="1.4"/>
+          <!-- Block dividers: B_L [58..114] (56), B_U [114..266] (152), Q [266..410] (144) -->
+          <line x1="114" y1="56" x2="114" y2="234" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <line x1="266" y1="56" x2="266" y2="234" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+          <!-- Weak scattered links in B_L -->
+          <rect x="64" y="64" width="16" height="24" fill="#93c5fd" opacity="0.45"/>
+          <rect x="84" y="106" width="14" height="22" fill="#93c5fd" opacity="0.38"/>
+          <rect x="96" y="152" width="12" height="20" fill="#93c5fd" opacity="0.30"/>
+          <rect x="68" y="194" width="18" height="24" fill="#93c5fd" opacity="0.35"/>
+
+          <!-- Noisy cross-class leakage & vertical noisy-hub stripes inside B_U -->
+          <rect x="120" y="60" width="140" height="168" fill="#fee2e2" opacity="0.45"/>
+          <!-- Noisy hub vertical columns pulling everything -->
+          <rect x="152" y="58" width="14" height="174" fill="#dc2626" opacity="0.55"/>
+          <rect x="210" y="58" width="18" height="174" fill="#dc2626" opacity="0.62"/>
+          <rect x="242" y="58" width="12" height="174" fill="#f97316" opacity="0.52"/>
+          <!-- Faint diagonal self-loop pollution -->
+          <line x1="116" y1="58" x2="264" y2="232" stroke="#991b1b" stroke-width="2" opacity="0.45"/>
+          <text x="190" y="148" text-anchor="middle" font-size="10.5" font-weight="700" font-family="Microsoft YaHei" fill="#7f1d1d" opacity="0.95">跨类语义串扰 + 噪声枢纽列</text>
+
+          <!-- Bloated / drifted Q block -->
+          <rect x="272" y="62" width="132" height="164" fill="#f1f5f9"/>
+          <rect x="282" y="66" width="38" height="156" fill="#f59e0b" opacity="0.38"/>
+          <rect x="336" y="66" width="46" height="156" fill="#ef4444" opacity="0.30"/>
+          <text x="338" y="148" text-anchor="middle" font-size="10.2" font-family="Microsoft YaHei" fill="#9a3412">优势类伪标膨胀漂移</text>
+
+          <!-- Bottom note Panel A -->
+          <text x="234" y="254" text-anchor="middle" font-size="10.8" font-family="Microsoft YaHei" fill="#7f1d1d">缺乏拓扑抑权与分布对齐 → 低 SNR 噪声节点主导邻居，引发难分类塌缩</text>
+
+          <!-- Panel (b): Topo-Gated & DA-Purified Outer Graph -->
+          <text x="690" y="22" text-anchor="middle" font-size="13" font-weight="700" font-family="Microsoft YaHei" fill="#0f5132">(b) 内层拓扑门控与分布对齐纯化外层图（Ã_out^ssl, Top-24）</text>
+
+          <!-- Column bracket labels Panel B -->
+          <text x="546" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="Times New Roman" fill="#1a4b84">B_L (31, r=1.0)</text>
+          <text x="650" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="Times New Roman" fill="#0f766e">B_U (97, 拓扑门控)</text>
+          <text x="798" y="46" text-anchor="middle" font-size="11" font-weight="700" font-family="Times New Roman" fill="#5b21b6">纯真标队列 Q_L (272, r=1.0)</text>
+
+          <!-- Row label Panel B -->
+          <text x="496" y="148" text-anchor="middle" font-size="11.5" font-weight="700" font-family="Times New Roman" fill="#1f2937" transform="rotate(-90 496 148)">查询行 B_U (97)</text>
+
+          <!-- Matrix frame Panel B: x=518..870 (w=352), y=56..234 (h=178) -->
+          <rect x="518" y="56" width="352" height="178" fill="#ffffff" stroke="#0f5132" stroke-width="1.5"/>
+          <!-- Block dividers: B_L [518..574], B_U [574..726], Q_L [726..870] -->
+          <line x1="574" y1="56" x2="574" y2="234" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>
+          <line x1="726" y1="56" x2="726" y2="234" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>
+
+          <!-- Crisp block-diagonal affinity on B_L (authority 1.0) -->
+          <rect x="522" y="60" width="14" height="38" fill="#1a4b84" opacity="0.88"/>
+          <rect x="536" y="102" width="13" height="38" fill="#1a4b84" opacity="0.88"/>
+          <rect x="549" y="144" width="12" height="38" fill="#1a4b84" opacity="0.88"/>
+          <rect x="561" y="186" width="11" height="42" fill="#1a4b84" opacity="0.88"/>
+
+          <!-- Clean sparse blocks in B_U with suppressed noisy columns & masked self-diagonal -->
+          <rect x="578" y="60" width="28" height="38" fill="#0f766e" opacity="0.58"/>
+          <rect x="622" y="102" width="28" height="38" fill="#0f766e" opacity="0.58"/>
+          <rect x="658" y="144" width="24" height="38" fill="#0f766e" opacity="0.58"/>
+          <rect x="698" y="186" width="24" height="42" fill="#0f766e" opacity="0.58"/>
+          <!-- Suppressed noisy columns (blank / hatched pale) -->
+          <rect x="608" y="58" width="12" height="174" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="2,2"/>
+          <rect x="684" y="58" width="12" height="174" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="2,2"/>
+          <!-- Masked self-diagonal white line -->
+          <line x1="576" y1="58" x2="724" y2="232" stroke="#ffffff" stroke-width="3"/>
+          <line x1="576" y1="58" x2="724" y2="232" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3,3"/>
+
+          <!-- Crisp balanced block-diagonal anchoring onto Q_L (17x16 equal width per class!) -->
+          <rect x="730" y="60" width="32" height="38" fill="#6d28d9" opacity="0.85"/>
+          <rect x="764" y="102" width="32" height="38" fill="#6d28d9" opacity="0.85"/>
+          <rect x="798" y="144" width="32" height="38" fill="#6d28d9" opacity="0.85"/>
+          <rect x="832" y="186" width="34" height="42" fill="#6d28d9" opacity="0.85"/>
+
+          <!-- Bottom note Panel B -->
+          <text x="694" y="254" text-anchor="middle" font-size="10.8" font-family="Microsoft YaHei" fill="#0f5132">同类清晰对角聚焦：锚定真标块 B_L/Q_L（1.0），屏蔽高熵噪声列与自环</text>
+
+          <!-- Shared Legend Strip at bottom -->
+          <rect x="130" y="270" width="660" height="26" rx="4" fill="#f8fafd" stroke="#d5dce6"/>
+          <rect x="148" y="277" width="14" height="12" fill="#1a4b84" opacity="0.88"/>
+          <text x="168" y="287" font-size="10.5" font-family="Microsoft YaHei" fill="#1f2937">B_L 强锚定边</text>
+          <rect x="262" y="277" width="14" height="12" fill="#6d28d9" opacity="0.85"/>
+          <text x="282" y="287" font-size="10.5" font-family="Microsoft YaHei" fill="#1f2937">Q_L 类均衡真标锚定边</text>
+          <rect x="424" y="277" width="14" height="12" fill="#0f766e" opacity="0.58"/>
+          <text x="444" y="287" font-size="10.5" font-family="Microsoft YaHei" fill="#1f2937">高权威清晰 B_U 桥梁边</text>
+          <rect x="588" y="277" width="14" height="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="2,1"/>
+          <text x="608" y="287" font-size="10.5" font-family="Microsoft YaHei" fill="#1f2937">高熵噪声列抑权剪除（r→0.25）</text>
+        </svg>
+        <figcaption>
+          <strong>图 2. 外层图亲和矩阵块结构对比示意图（按类别重排可视化）。</strong>(a) 未纯化特征外层图仅依赖原始嵌入相似度，极易在 <span class="math-cal">B</span><sub><span class="math-i">U</span></sub> 内部产生跨类语义串扰与高熵噪声枢纽列，且无均衡锚点支撑；(b) 本文 TG-POG 构建的纯化外层图 <span class="math-b">Ã</span><sub>out</sub><sup>ssl</sup> 通过对数叠加 DA 语义一致项与内层拓扑权威度，并结合 Top-24 稀疏化与自环掩码，使每一无标脉冲的邻居权重高度集中于等额真标锚点 <span class="math-cal">B</span><sub><span class="math-i">L</span></sub>/<span class="math-cal">Q</span><sub><span class="math-i">L</span></sub> 与高权威清晰无标桥梁上，自动屏蔽低信噪比噪声列。
+        </figcaption>
+      </figure>
+
+      <p class="lead-in">
+        <span class="lead-title">噪声隔离与防漂移权衡</span>（<span class="lead-en">Noise-Isolation and Drift-Prevention Trade-off</span>）。图 2 清晰揭示了 TG-POG 在结构可靠性上的双重权衡机制。首先，为什么外层历史队列仅缓存纯真标节点（272 个）而不像常规半监督方法那样缓存历史高置信无标伪标签？在 1% 标注下，每批次仅有 31 条有标样本，难以完整覆盖全部 17 类雷达调制，因此历史队列不可或缺；但若将无标伪标签混入队列，多相码等易混淆类别的早期误判会长期滞留于外层图中并不断放大。纯真标队列配合当前批前快照机制，以极小显存代价同时实现了“17 类全覆盖”与“零伪标污染”。其次，内层拓扑权威度将下界设为 <span class="math-i">r</span><sub>min</sub> = 0.25 而非直接清零，保留了中低信噪比样本在同类流形边界上的弱桥接作用，同时通过 ln(0.25 / 1.0) ≈ −1.39 的对数惩罚项大幅抬高真标与高信噪比节点入选 Top-24 邻域的优先级，从而在不泄露任何真实 SNR 的条件下实现稳健的噪声隔离。
+      </p>
+
+      <!-- =================================================================== -->
+      <!-- 3.3 Module 2 & 3: B-CPL & FP-OLC                                    -->
+      <!-- =================================================================== -->
+      <h2>3.3 类均衡协同伪标签校准与全池外层连边一致性 <span class="en-sub">Balanced Co-Evolving Pseudo-Labeling &amp; Full-Pool Outer-Link Alignment</span></h2>
+
+      <p class="lead-in">
+        <span class="lead-title">在线分布对齐</span>（<span class="lead-en">Online Distribution Alignment, DA</span>）。在 1% 极少标注训练中，即使训练集本身类别均衡，各雷达调制方式在低信噪比下的可分难度差异巨大，容易导致网络预测的边际分布向易分或强特征类严重倾斜，进而通过伪标签自训练持续吞噬难分类（例如实证中未加对齐的 <span class="code-inline">coevolve_gig</span> 将 600 条高 SNR <span class="code-inline">P2</span> 样本中的 247 条误判为非 <span class="code-inline">P4</span> 的其他类别）。为此，系统持续追踪无标批次扩散后原始预测的滑动平均边际分布 <span class="math-b">p̄</span><sub><span class="math-i">U</span></sub> ∈ Δ<sup><span class="math-i">C</span>−1</sup>（动量 <span class="math-i">β</span><sub>da</sub> = 0.995，初始化为均匀分布 1/<span class="math-i">C</span>），并定义温和幂次分布对齐算子 Φ<sub>DA</sub>(·)（阻尼幂次 <span class="math-i">ρ</span> = 0.50）：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          Φ<sub>DA</sub>(<span class="math-b">p</span>) = Norm<sub>1</sub><span class="mBig">(</span><span class="math-b">p</span> ⊙ <span class="mbig">(</span><span class="frac"><span class="num">1 / <span class="math-i">C</span></span><span class="den">max(<span class="math-b">p̄</span><sub><span class="math-i">U</span></sub>, 10<sup>−3</sup>)</span></span><span class="mbig">)</span><sup><span class="math-i">ρ</span></sup><span class="mBig">)</span>,
+        </div>
+        <div class="eq-num">(11)</div>
+      </div>
+
+      <p>
+        其中 ⊙ 为逐元素乘积，Norm<sub>1</sub>(<span class="math-b">v</span>) = <span class="math-b">v</span> / ∑<sub><span class="math-i">c</span></sub> <span class="math-i">v<sub>c</sub></span> 表示概率归一化。令 <span class="math-b">p</span><sub><span class="math-i">u</span></sub><sup>da</sup> = Φ<sub>DA</sub>(<span class="math-b">p</span><sub><span class="math-i">u</span></sub><sup>raw</sup>) 作为式 (6) 与式 (9) 的语义输入，从而在外层图连边构建阶段即预先消除优势类的语义偏置。
+      </p>
+
+      <p class="lead-in">
+        <span class="lead-title">外层图残差扩散与扩散前稳定度门控</span>（<span class="lead-en">Residual Graph Diffusion &amp; Pre-DA Stability Gating</span>）。基于式 (10) 得到的纯化外层图 <span class="math-b">Ã</span><sub>out</sub><sup>ssl</sup>，对每条无标脉冲执行单步残差图扩散，将教师分类头的局部判别信念 <span class="math-b">p</span><sub><span class="math-i">u</span></sub><sup>raw</sup> 与纯真标锚点增强的全局邻域共识 <span class="math-b">Ã</span><sub>out,<span class="math-i">u</span></sub><sup>ssl</sup><span class="math-b">P</span><sub><span class="math-i">g</span></sub> 加权融合（扩散系数 <span class="math-i">α</span><sub>diff</sub> = 0.50）：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>raw</sup> = Norm<sub>1</sub><span class="mbig">(</span>(1 − <span class="math-i">α</span><sub>diff</sub>)<span class="math-b">p</span><sub><span class="math-i">u</span></sub><sup>raw</sup> + <span class="math-i">α</span><sub>diff</sub>(<span class="math-b">Ã</span><sub>out,<span class="math-i">u</span></sub><sup>ssl</sup><span class="math-b">P</span><sub><span class="math-i">g</span></sub>)<span class="mbig">)</span>.
+        </div>
+        <div class="eq-num">(12)</div>
+      </div>
+
+      <p>
+        为度量扩散前后预测的流形一致性并软性压制高不确定样本，基于原始分布与扩散分布间的 <span class="math-i">L</span><sub>1</sub> 偏移计算扩散稳定度权重（敏感系数 <span class="math-i">η</span> = 3.0）：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-i">w<sub>u</sub></span><sup>stab</sup> = exp<span class="mbig">(</span>−<span class="math-i">η</span> ‖<span class="math-b">p</span><sub><span class="math-i">u</span></sub><sup>raw</sup> − <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>raw</sup>‖<sub>1</sub><span class="mbig">)</span> ∈ (0, 1].
+        </div>
+        <div class="eq-num">(13)</div>
+      </div>
+
+      <div class="note-box">
+        <p>
+          <strong>关键设计机理（为何在 DA 校准之前度量扩散稳定度）：</strong>值得特别指出的是，式 (13) 刻意采用扩散前后未缩放分布 <span class="math-b">p</span><sub><span class="math-i">u</span></sub><sup>raw</sup> 与 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>raw</sup> 计算 <span class="math-i">L</span><sub>1</sub> 距离，而非使用最终分布对齐后的 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>bal</sup>。原因在于：对于正处于弱势被抢救阶段的难分调制类（如 <span class="code-inline">P2</span>），Φ<sub>DA</sub> 会刻意抬升其后验概率，这必然引入人为的分布平移；若在 DA 之后度量稳定度，恰恰会对被抢救的少数难分类施加错误降权。在 DA 之前度量稳定度，使得 <span class="math-i">w<sub>u</sub></span><sup>stab</sup> 纯粹反映“分类头与纯化外层图流形是否一致”，完整保留了难分调制类的高权重监督信号。
+        </p>
+      </div>
+
+      <p class="lead-in">
+        <span class="lead-title">类自适应动态阈值与类均衡伪标签监督</span>（<span class="lead-en">Class-Adaptive Thresholding &amp; Balanced Supervision</span>）。对 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>raw</sup> 施加分布对齐得到最终校准软伪标签 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>bal</sup> = Φ<sub>DA</sub>(<span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>raw</sup>)，记其主类预测与置信度分别为 <span class="math-i">ŷ<sub>u</sub></span> = arg max<sub><span class="math-i">c</span></sub> <span class="math-i">p̃</span><sub><span class="math-i">u,c</span></sub><sup>bal</sup> 与 <span class="math-i">c<sub>u</sub></span> = max<sub><span class="math-i">c</span></sub> <span class="math-i">p̃</span><sub><span class="math-i">u,c</span></sub><sup>bal</sup>。借鉴课程伪标签（CPL）思想，维护各类达到上限阈值 <span class="math-i">τ</span><sub>max</sub> 的无标通过率滑动估计 <span class="math-b">σ</span><sub>pass</sub> ∈ ℝ<sup><span class="math-i">C</span></sup>（动量 <span class="math-i">β</span><sub>cpl</sub> = 0.99），并为不同学习进度的调制类别动态分配差异化阈值 <span class="math-i">τ<sub>c</sub></span> ∈ [<span class="math-i">τ</span><sub>min</sub>, <span class="math-i">τ</span><sub>max</sub>]（<span class="math-i">τ</span><sub>min</sub> = 0.78, <span class="math-i">τ</span><sub>max</sub> = 0.92，前 20 次更新暖机期统一保持 <span class="math-i">τ</span><sub>max</sub>）：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-i">β<sub>c</sub></span> = <span class="frac"><span class="num"><span class="math-i">σ</span><sub>pass,<span class="math-i">c</span></sub></span><span class="den">max<sub><span class="math-i">c</span>′</sub> <span class="math-i">σ</span><sub>pass,<span class="math-i">c</span>′</sub></span></span>, &nbsp;&nbsp;&nbsp;
+          <span class="math-i">τ<sub>c</sub></span> = <span class="math-i">τ</span><sub>min</sub> + (<span class="math-i">τ</span><sub>max</sub> − <span class="math-i">τ</span><sub>min</sub>) · <span class="frac"><span class="num"><span class="math-i">β<sub>c</sub></span></span><span class="den">2 − <span class="math-i">β<sub>c</sub></span></span></span>.
+        </div>
+        <div class="eq-num">(14)</div>
+      </div>
+
+      <p>
+        记门控通过掩码 <span class="math-i">m<sub>u</sub></span> = 𝟙(<span class="math-i">c<sub>u</sub></span> ≥ <span class="math-i">τ</span><sub><span class="math-i">ŷ<sub>u</sub></span></sub>) 与综合置信权重 <span class="math-i">w<sub>u</sub></span> = <span class="math-i">w<sub>u</sub></span><sup>stab</sup> · <span class="math-i">m<sub>u</sub></span>。与常规硬独热伪标签不同，本文直接以平滑软分布 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>bal</sup> 监督强扰动学生视图，兼容邻域传播引入的适度不确定性：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-cal">L</span><sub>pl</sub> = <span class="frac"><span class="num">1</span><span class="den"><span class="math-i">N<sub>b</sub></span></span></span>
+          <span class="sum-op"><span class="lim"><span class="math-i">B<sub>U</sub></span></span><span class="sym">∑</span><span class="lim"><span class="math-i">u</span>=1</span></span>
+          <span class="math-i">w<sub>u</sub></span> · <span class="math-cal">H</span><span class="mbig">(</span>sg(<span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>bal</sup>), Softmax(<span class="math-b">l</span><sub><span class="math-i">u</span></sub><sup>cls,<span class="math-i">S</span></sup>)<span class="mbig">)</span>.
+        </div>
+        <div class="eq-num">(15)</div>
+      </div>
+
+      <p>
+        同时，在由全部真标样本与通过动态阈值筛选的高可靠无标样本构成的集合 <span class="math-cal">S</span> = <span class="math-cal">B</span><sub><span class="math-i">L</span></sub> ∪ {<span class="math-i">u</span> ∈ <span class="math-cal">B</span><sub><span class="math-i">U</span></sub> | <span class="math-i">m<sub>u</sub></span> = 1} 上（对应标签 <span class="math-i">ỹ<sub>i</sub></span> 为真标 <span class="math-i">y<sub>l</sub></span> 或校准伪标 <span class="math-i">ŷ<sub>u</sub></span>），在 64 维度量投影空间内构造跨视图监督对比损失（Cross-View SupCon），将学生查询 <span class="math-b">ẑ</span><sub><span class="math-i">i</span></sub><sup><span class="math-i">S</span></sup> 与包含学生自身视图和冻结教师视图的联合键集 <span class="math-cal">K</span> = {<span class="math-b">ẑ</span><sub><span class="math-i">j</span></sub><sup><span class="math-i">S</span></sup>}<sub><span class="math-i">j</span>∈<span class="math-cal">S</span></sub> ∪ {sg(<span class="math-b">ẑ</span><sub><span class="math-i">j</span></sub><sup><span class="math-i">T</span></sup>)}<sub><span class="math-i">j</span>∈<span class="math-cal">S</span></sub> 进行类感知拉紧（温度 <span class="math-i">τ<sub>m</sub></span> = 0.15）：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-cal">L</span><sub>metric</sub> = −<span class="frac"><span class="num">1</span><span class="den">|<span class="math-cal">S</span>|</span></span>
+          <span class="sum-op"><span class="lim">&nbsp;</span><span class="sym">∑</span><span class="lim"><span class="math-i">i</span>∈<span class="math-cal">S</span></span></span>
+          <span class="frac"><span class="num">1</span><span class="den">|<span class="math-cal">P</span>(<span class="math-i">i</span>)|</span></span>
+          <span class="sum-op"><span class="lim">&nbsp;</span><span class="sym">∑</span><span class="lim"><span class="math-i">p</span>∈<span class="math-cal">P</span>(<span class="math-i">i</span>)</span></span>
+          ln <span class="frac"><span class="num">exp(<span class="math-b">ẑ</span><sub><span class="math-i">i</span></sub><sup><span class="math-i">S</span>⊤</sup><span class="math-b">ẑ</span><sub><span class="math-i">p</span></sub> / <span class="math-i">τ<sub>m</sub></span>)</span><span class="den"><span class="sum-op"><span class="lim">&nbsp;</span><span class="sym">∑</span><span class="lim"><span class="math-i">k</span>∈<span class="math-cal">K</span>\{<span class="math-i">i</span>}</span></span> exp(<span class="math-b">ẑ</span><sub><span class="math-i">i</span></sub><sup><span class="math-i">S</span>⊤</sup><span class="math-b">ẑ</span><sub><span class="math-i">k</span></sub> / <span class="math-i">τ<sub>m</sub></span>)</span></span>,
+        </div>
+        <div class="eq-num">(16)</div>
+      </div>
+
+      <p>
+        其中正样本集 <span class="math-cal">P</span>(<span class="math-i">i</span>) = {<span class="math-i">k</span> ∈ <span class="math-cal">K</span> \ {<span class="math-i">i</span>} | <span class="math-i">ỹ<sub>k</sub></span> = <span class="math-i">ỹ<sub>i</sub></span>}。通过将 B-CPL 产生的类均衡伪标签直接注入度量空间，所有 17 类（包括 1% 稀缺难分类）均能在 64 维超球面上形成紧凑且边界清晰的特征簇，直接反哺下一迭代外层图相似度计算。完成当前步伪标签构造后，在线状态依次执行更新：<span class="math-b">p̄</span><sub><span class="math-i">U</span></sub> 以原始扩散均值 <span class="math-i">B<sub>U</sub></span><sup>−1</sup>∑<sub><span class="math-i">u</span></sub> <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>raw</sup> 滑动更新，<span class="math-b">σ</span><sub>pass</sub> 以满足 <span class="math-i">c<sub>u</sub></span> ≥ <span class="math-i">τ</span><sub>max</sub> 的类别频次滑动更新，随后将当前 <span class="math-cal">B</span><sub><span class="math-i">L</span></sub> 嵌入入队刷新 <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub>。
+      </p>
+
+      <p class="lead-in">
+        <span class="lead-title">100% 无标全池外层连边重构一致性</span>（<span class="lead-en">Full-Pool Outer-Link Reconstruction Consistency, FP-OLC</span>）。尽管式 (15)–(16) 大幅提升了高置信与边界样本的伪标签纯度与类均衡性，但在 −16 ~ −10 dB 极低信噪比区间仍有大量脉冲因置信度低于 <span class="math-i">τ<sub>c</sub></span> 而被门控滤除。若强行对其分配硬伪标签或采用依赖弱教师尾部排序的互补候选集约束，极易在 1% 弱教师条件下引入噪声梯度并恶化概率校准（NLL）。为此，本文引入面向<strong>全部 100% 无标脉冲</strong>（不设任何置信门槛）的关系型外层连边重构一致性约束：令强噪学生嵌入 <span class="math-b">ẑ</span><sub><span class="math-i">u</span></sub><sup><span class="math-i">S</span></sup> 针对冻结教师外层图节点集 sg(<span class="math-b">Z</span><sub><span class="math-i">g</span></sub>) 计算非自环连边概率分布（学生温度 <span class="math-i">τ<sub>s</sub></span> = 0.20）：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-i">Ã</span><sub>out,<span class="math-i">uj</span></sub><sup><span class="math-i">S</span></sup> =
+          <span class="frac"><span class="num">exp<span class="mbig">(</span><span class="math-b">ẑ</span><sub><span class="math-i">u</span></sub><sup><span class="math-i">S</span>⊤</sup> sg(<span class="math-b">ẑ</span><sub><span class="math-i">j</span></sub><sup><span class="math-i">T</span></sup>) / <span class="math-i">τ<sub>s</sub></span><span class="mbig">)</span></span><span class="den"><span class="sum-op"><span class="lim">&nbsp;</span><span class="sym">∑</span><span class="lim"><span class="math-i">k</span>≠<span class="math-i">u</span></span></span> exp<span class="mbig">(</span><span class="math-b">ẑ</span><sub><span class="math-i">u</span></sub><sup><span class="math-i">S</span>⊤</sup> sg(<span class="math-b">ẑ</span><sub><span class="math-i">k</span></sub><sup><span class="math-i">T</span></sup>) / <span class="math-i">τ<sub>s</sub></span><span class="mbig">)</span></span></span>, &nbsp;&nbsp; <span class="math-i">j</span> ≠ <span class="math-i">u</span>,
+        </div>
+        <div class="eq-num">(17)</div>
+      </div>
+
+      <p>
+        并最小化其相对于教师稀疏纯化外层图 <span class="math-b">Ã</span><sub>out,<span class="math-i">u</span></sub><sup>ssl</sup> 的 KL 散度：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-cal">L</span><sub>link</sub> = <span class="frac"><span class="num">1</span><span class="den"><span class="math-i">B<sub>U</sub></span></span></span>
+          <span class="sum-op"><span class="lim"><span class="math-i">B<sub>U</sub></span></span><span class="sym">∑</span><span class="lim"><span class="math-i">u</span>=1</span></span>
+          <span class="math-i">D</span><sub>KL</sub><span class="mBig">(</span>sg(<span class="math-b">Ã</span><sub>out,<span class="math-i">u</span></sub><sup>ssl</sup>) <span class="mbig">‖</span> <span class="math-b">Ã</span><sub>out,<span class="math-i">u</span></sub><sup><span class="math-i">S</span></sup><span class="mBig">)</span>.
+        </div>
+        <div class="eq-num">(18)</div>
+      </div>
+
+      <p>
+        值得注意的是，学生侧温度 <span class="math-i">τ<sub>s</sub></span> = 0.20 刻意设置得略高于教师侧特征温度 <span class="math-i">τ<sub>f</sub></span> = 0.15。这一非对称温度设计与教师侧 Top-24 稀疏化形成温和锐化蒸馏效应：目标分布 <span class="math-b">Ã</span><sub>out,<span class="math-i">u</span></sub><sup>ssl</sup> 融合了语义先验与拓扑权威度，权重高度聚焦于清晰邻居与纯真标锚点；当强噪退化的学生表征 <span class="math-b">ẑ</span><sub><span class="math-i">u</span></sub><sup><span class="math-i">S</span></sup> 以较宽温度 <span class="math-i">τ<sub>s</sub></span> 拟合该稀疏尖锐目标时，梯度会持续牵引极低信噪比脉冲主动向纯净流形核心收缩，在不冒强行指定硬类别风险的前提下充分释放全部无标数据的几何价值。同时，前期梯度与损失诊断审计证实：离线全局 <span class="math-i">k</span>-NN 传播与 35% 硬 CBST 截断（在 1% 下引发低 SNR 梯度饥饿）、自顶向下子图 Token 缓存对齐（损失退化至 0.0017）、候选集边际约束（在 1% 弱教师下恶化 NLL）以及稠密内层连边 KL（<span class="code-inline">inner_link</span> 收敛至 0.00000）均属于冗余或有害组件，因此本文将其全部剪枝，仅保留上述三个高信噪比核心耦合模块。
+      </p>
+
+      <!-- =================================================================== -->
+      <!-- 3.4 Overall Framework, Synergy, Algorithm 1, and Inference Protocol -->
+      <!-- =================================================================== -->
+      <h2>3.4 Bal-CoEvolve-GIG 总体目标、协同机制与归纳推理协议 <span class="en-sub">Overall Framework, Synergy, and Inference Protocol</span></h2>
+
+      <p>
+        综合基础均值教师监督项（式 (4)–(5)）、类均衡协同伪标签与度量对比项（式 (15)–(16)）以及全池外层连边重构一致性项（式 (18)），<strong>Bal-CoEvolve-GIG</strong> 的联合优化目标函数定义为：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-cal">L</span><sub>total</sub> =
+          <span class="math-cal">L</span><sub>sup</sub>
+          + <span class="math-i">λ</span><sub>mt</sub>(<span class="math-i">t</span>)<span class="math-cal">L</span><sub>cons</sub>
+          + <span class="math-i">λ</span><sub>mat</sub><span class="math-cal">L</span><sub>match</sub>
+          + <span class="math-i">λ</span><sub>pl</sub><span class="math-i">ω</span>(<span class="math-i">t</span>)<span class="math-cal">L</span><sub>pl</sub>
+          + <span class="math-i">λ</span><sub>met</sub><span class="math-cal">L</span><sub>metric</sub>
+          + <span class="math-i">λ</span><sub>link</sub><span class="math-i">ω</span>(<span class="math-i">t</span>)<span class="math-cal">L</span><sub>link</sub>,
+        </div>
+        <div class="eq-num">(19)</div>
+      </div>
+
+      <p>
+        其中为避免训练最早期特征空间尚未稳定时过早传播错误邻域信号，无监督一致性与外层图扩散相关项由高斯暖机函数 <span class="math-i">ω</span>(<span class="math-i">t</span>) 平滑爬坡激活（<span class="math-i">T</span><sub>ramp</sub> = 5 轮，<span class="math-i">t</span> ∈ {0, 1, …, <span class="math-i">T</span> − 1} 为当前轮次索引）：
+      </p>
+
+      <div class="eq-row">
+        <div class="eq-body">
+          <span class="math-i">ω</span>(<span class="math-i">t</span>) = exp<span class="mBig">(</span>−5 <span class="mbig">(</span>1 − min<span class="mbig">(</span><span class="frac"><span class="num"><span class="math-i">t</span></span><span class="den"><span class="math-i">T</span><sub>ramp</sub></span></span>, 1<span class="mbig">)</span><span class="mbig">)</span><sup>2</sup><span class="mBig">)</span>, &nbsp;&nbsp;&nbsp;
+          <span class="math-i">λ</span><sub>mt</sub>(<span class="math-i">t</span>) = 100 · <span class="math-i">ω</span>(<span class="math-i">t</span>),
+        </div>
+        <div class="eq-num">(20)</div>
+      </div>
+
+      <p>
+        其余平衡超参数固定为 <span class="math-i">λ</span><sub>mat</sub> = 0.01、<span class="math-i">λ</span><sub>pl</sub> = 0.50、<span class="math-i">λ</span><sub>met</sub> = 0.20 与 <span class="math-i">λ</span><sub>link</sub> = 0.25。此外，在每一步训练中教师网络仅以 <span class="code-inline">train()</span> 模式执行<strong>严格单次前向</strong>，确保教师批归一化（BN）统计量每步精准更新一次而无二次统计漂移。完整训练过程汇总于算法 1。
+      </p>
+
+      <!-- Algorithm 1 (Elsevier / CNProp style) -->
+      <div class="algo-box" id="algo-1">
+        <div class="algo-header">Algorithm 1: Bal-CoEvolve-GIG 协同进化嵌套图半监督训练流程</div>
+        <div class="algo-io">
+          <div><strong>输入（Input）：</strong>有标数据集 <span class="math-cal">D</span><sub><span class="math-i">L</span></sub>、无标数据集 <span class="math-cal">D</span><sub><span class="math-i">U</span></sub>，预训练初始化权重 <span class="math-i">B</span><sub>1</sub>，纯融合主干与内层图 <span class="math-i">f</span><sub>enc</sub> ∘ <span class="code-inline">InnerFusedGNN</span>，双融合分类头 <span class="math-i">g</span>(·)，度量投影头 <span class="math-i">h</span>(·)，队列容量 <span class="math-i">K<sub>q</sub></span>=16，外层邻域数 <span class="math-i">K</span>=24，总轮数 <span class="math-i">T</span>=40。</div>
+          <div><strong>输出（Output）：</strong>训练完成的 EMA 教师归纳推理模型（<span class="math-i">f</span><sub>enc</sub><sup><span class="math-i">T</span></sup>, <span class="code-inline">InnerFusedGNN</span><sup><span class="math-i">T</span></sup>, <span class="math-i">g</span><sub>cls</sub><sup><span class="math-i">T</span></sup>）。</div>
+        </div>
+        <div class="algo-body">
+          <div class="algo-line"><span class="algo-ln">1</span><div class="algo-code"><span class="algo-stage">初始化：</span>同步学生 <span class="math-i">θ<sub>s</sub></span> 与教师 <span class="math-i">θ<sub>t</sub></span> 参数（将 <span class="math-i">γ</span> 置入 <span class="code-inline">weight_decay=0</span> 参数组）；以 <span class="math-cal">D</span><sub><span class="math-i">L</span></sub> 填充纯真标锚点队列 <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub>；初始化 <span class="math-b">p̄</span><sub><span class="math-i">U</span></sub> ← 1/<span class="math-i">C</span>、<span class="math-b">σ</span><sub>pass</sub> ← <span class="math-b">0</span>。</div></div>
+          <div class="algo-line"><span class="algo-ln">2</span><div class="algo-code"><span class="algo-kw">for</span> epoch <span class="math-i">t</span> = 0, 1, …, <span class="math-i">T</span> − 1 <span class="algo-kw">do</span></div></div>
+          <div class="algo-line"><span class="algo-ln">3</span><div class="algo-code algo-indent-1">按式 (20) 计算高斯暖机系数 <span class="math-i">ω</span>(<span class="math-i">t</span>) 与 <span class="math-i">λ</span><sub>mt</sub>(<span class="math-i">t</span>)。</div></div>
+          <div class="algo-line"><span class="algo-ln">4</span><div class="algo-code algo-indent-1"><span class="algo-kw">for</span> each mini-batch (<span class="math-cal">B</span><sub><span class="math-i">L</span></sub>, <span class="math-cal">B</span><sub><span class="math-i">U</span></sub>) <span class="algo-kw">do</span></div></div>
+          <div class="algo-line"><span class="algo-ln">5</span><div class="algo-code algo-indent-2"><span class="algo-stage">双视图构造与教师单次前向：</span>生成弱视图 <span class="math-i">α</span>(<span class="math-cal">B</span><sub><span class="math-i">L</span></sub> ∪ <span class="math-cal">B</span><sub><span class="math-i">U</span></sub>) 与强噪无标视图 <span class="math-cal">A</span>(<span class="math-cal">B</span><sub><span class="math-i">U</span></sub>)（式 (1)）；教师执行单次无梯度前向，经式 (2)–(3) 输出 <span class="math-b">p</span><sup><span class="math-i">T</span></sup>、<span class="math-b">ẑ</span><sup><span class="math-i">T</span></sup> 及内层拓扑熵 <span class="math-i">h</span><sub>topo</sub>（式 (7)）。</div></div>
+          <div class="algo-line"><span class="algo-ln">6</span><div class="algo-code algo-indent-2"><span class="algo-stage">TG-POG 纯化外层图构建：</span>读取当前批前 <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub> 快照，经式 (11) 计算 <span class="math-b">p</span><sub><span class="math-i">u</span></sub><sup>da</sup> 并按式 (6) 组装 <span class="math-b">Z</span><sub><span class="math-i">g</span></sub>、<span class="math-b">P</span><sub><span class="math-i">g</span></sub>；按式 (8) 计算内层拓扑权威度 <span class="math-i">r<sub>j</sub></span><sup>topo</sup>，经式 (9)–(10) 构造稀疏纯化外层图 <span class="math-b">Ã</span><sub>out</sub><sup>ssl</sup>。</div></div>
+          <div class="algo-line"><span class="algo-ln">7</span><div class="algo-code algo-indent-2"><span class="algo-stage">B-CPL 残差扩散与类均衡筛选：</span>按式 (12) 执行 1 步扩散得 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>raw</sup>，在 DA 前按式 (13) 计算稳定度 <span class="math-i">w<sub>u</sub></span><sup>stab</sup>；经式 (11) 得校准软伪标 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>bal</sup>，按式 (14) 获取类自适应阈值 <span class="math-i">τ<sub>c</sub></span> 并生成掩码 <span class="math-i">m<sub>u</sub></span> 与权重 <span class="math-i">w<sub>u</sub></span>。</div></div>
+          <div class="algo-line"><span class="algo-ln">8</span><div class="algo-code algo-indent-2"><span class="algo-stage">在线状态刷新：</span>依次更新边际估计 <span class="math-b">p̄</span><sub><span class="math-i">U</span></sub>（来自 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>raw</sup>）、类通过率 <span class="math-b">σ</span><sub>pass</sub>（来自高置信 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>bal</sup>），并将当前 <span class="math-cal">B</span><sub><span class="math-i">L</span></sub> 嵌入入队更新 <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub>。</div></div>
+          <div class="algo-line"><span class="algo-ln">9</span><div class="algo-code algo-indent-2"><span class="algo-stage">学生前向与联合损失计算：</span>学生前向输出 <span class="math-b">l</span><sup>cls,<span class="math-i">S</span></sup>、<span class="math-b">l</span><sup>cons,<span class="math-i">S</span></sup> 与 <span class="math-b">ẑ</span><sup><span class="math-i">S</span></sup>；依次计算 <span class="math-cal">L</span><sub>sup</sub>、<span class="math-cal">L</span><sub>cons</sub>、<span class="math-cal">L</span><sub>match</sub>（式 (4)–(5)）、<span class="math-cal">L</span><sub>pl</sub>（式 (15)）、<span class="math-cal">L</span><sub>metric</sub>（式 (16)）及 100% 全池外层连边损失 <span class="math-cal">L</span><sub>link</sub>（式 (17)–(18)）。</div></div>
+          <div class="algo-line"><span class="algo-ln">10</span><div class="algo-code algo-indent-2"><span class="algo-stage">参数与教师更新：</span>沿余弦学习率最小化式 (19) 总损失 <span class="math-cal">L</span><sub>total</sub> 更新 <span class="math-i">θ<sub>s</sub></span>；若混合精度步未跳过，则以 <span class="math-i">η</span><sub>ema</sub>=0.97 更新教师参数 <span class="math-i">θ<sub>t</sub></span>。</div></div>
+          <div class="algo-line"><span class="algo-ln">11</span><div class="algo-code algo-indent-1"><span class="algo-kw">end for</span></div></div>
+          <div class="algo-line"><span class="algo-ln">12</span><div class="algo-code"><span class="algo-kw">end for</span></div></div>
+          <div class="algo-line"><span class="algo-ln">13</span><div class="algo-code"><span class="algo-kw">return</span> 剥离 <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub>、外层图、DA/CPL 状态及 <span class="math-i">h</span>(·) 后的精简 EMA 教师推理网络。</div></div>
+        </div>
+      </div>
+
+      <p class="lead-in">
+        <span class="lead-title">协同正反馈交互机制</span>（<span class="lead-en">Synergistic Interaction Mechanism</span>）。所提框架并非多个辅助损失项的机械叠加，而是在“内层脉冲拓扑—外层样本流形—半监督伪标签学习”三个层级之间建立起了持续自我强化的正反馈闭环。具体而言：（1）<span class="code-inline">InnerFusedGNN</span> 提取的无偏内层拓扑熵 <span class="math-i">h</span><sub>topo</sub> 直接赋予外层图感知信号清晰度的能力，使 TG-POG 自动屏蔽强噪脉冲枢纽并将传播锚定在 272 个纯真标节点与高权威清晰样本之上；（2）经纯化外层图扩散并由 B-CPL 施加 DA + CPL 校准后的软伪标签 <span class="math-b">p̃</span><sub><span class="math-i">u</span></sub><sup>bal</sup>，在彻底阻止多数类吞噬 <span class="code-inline">P2</span> 等难分调制类的同时，驱动 <span class="math-cal">L</span><sub>pl</sub> 与跨视图度量对比 <span class="math-cal">L</span><sub>metric</sub> 持续收紧 17 类融合特征簇并明晰类间边界；（3）在此更具可分性的度量空间中，FP-OLC（<span class="math-cal">L</span><sub>link</sub>）将全部 100% 无标脉冲（尤其是被阈值过滤的 −16 ~ −10 dB 极低信噪比样本）无硬标签风险地牵引至纯化外层图邻域结构，实现表征级隐式去噪，进而反哺下一轮迭代的内层拓扑聚焦度与外层图亲和精度，形成完整的双向协同进化闭环。
+      </p>
+
+      <p class="lead-in">
+        <span class="lead-title">单脉冲归纳推理协议</span>（<span class="lead-en">Inductive Inference Protocol</span>）。需要强调的是，<strong>Bal-CoEvolve-GIG</strong> 严格运行于<strong>归纳式（Inductive）</strong>部署协议下。纯真标锚点队列 <span class="math-cal">Q</span><sub><span class="math-i">L</span></sub>、在线 DA/CPL 统计追踪器、复合外层图构建与扩散以及 64 维度量投影头 <span class="math-i">h</span>(·) 仅在离线训练阶段启用，用以正则化纯融合特征流形与校准分类超平面。在线推理或测试评估阶段，上述训练期辅助组件被全部彻底移除：对于任意未知信噪比的单条雷达脉冲 <span class="math-i">x</span><sub>test</sub>，系统仅需执行一次标准前向计算，依次经过 EMA 教师双域主干、跨模态融合、轻量 32 节点 <span class="code-inline">InnerFusedGNN</span> 以及融合主分类头 <span class="math-i">g</span><sub>cls</sub><sup><span class="math-i">T</span></sup> 即可直接输出 17 类调制概率预测。虽然外层图在测试阶段缺席，但编码器与内层图已在训练期充分内化了纯化外层图的类均衡流形结构，从而在不引入任何邻域检索时延、额外特征库存储或真实 SNR 先验的前提下实现了稳健泛化。
+      </p>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- Section 4: Hyperparameters & Verified 1% Experimental Summary         -->
+    <!-- ===================================================================== -->
+    <section id="sec-verify">
+      <h1>4. 实现配置与 1% 极少标注实证核验摘要 <span class="en-sub">Implementation Details &amp; 1% Empirical Verification</span></h1>
+
+      <p>
+        为便于复现与论文实验章节衔接，表 1 完整汇总了 <strong>Bal-CoEvolve-GIG</strong> 在 <span class="code-inline">radar17_direct_m16_p4_v1</span> 直达径数据集（17 类，−16 ~ +4 dB，冻结 1% 目标域标注划分：1,122 条有标即每类 66 条、111,078 条无标、37,400 条验证集，独立测试集全程封存未启）上的精确超参数；表 2 与图 3 给出 40 轮训练（45,800 步，余弦学习率 0.05 → 0.0005）且经全量 37,400 条重载回放审计通过（<span class="code-inline">audit=PASS</span>，<span class="code-inline">pred_exact=True</span>，<span class="code-inline">max_prob_diff=0.0</span>）的横向实证结果。
+      </p>
+
+      <!-- Table 1: Hyperparameters -->
+      <div class="table-wrap">
+        <div class="table-caption">表 1. Bal-CoEvolve-GIG 核心架构与超参数配置汇总（精确对齐训练脚本配置）</div>
+        <table>
+          <thead>
+            <tr>
+              <th>所属模块</th>
+              <th>符号 / 配置项</th>
+              <th class="cen">设定值</th>
+              <th>作用与设计说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="group-row"><td colspan="4">基础底座与纯融合内层图（Preliminaries &amp; InnerFusedGNN）</td></tr>
+            <tr>
+              <td>数据与批结构</td>
+              <td><span class="math-i">C</span> / <span class="math-i">B<sub>L</sub></span> / <span class="math-i">B<sub>U</sub></span> / <span class="math-i">σ</span><sub>ext</sub></td>
+              <td class="cen">17 / 31 / 97 / 0.50</td>
+              <td>每步 128 条脉冲（100% 纯融合特征 <span class="code-inline">fused[B,192,80]</span>），学生无标强噪扰动</td>
+            </tr>
+            <tr>
+              <td>内层图推理</td>
+              <td><span class="math-i">M</span> / <span class="math-i">k</span> / <span class="math-i">τ<sub>d</sub></span> / <span class="math-i">τ</span><sub>mp</sub> / <span class="math-i">γ</span><sub>0</sub></td>
+              <td class="cen">32 / 6 / 0.20 / 0.25 / 0.10</td>
+              <td>步长 6 池化，Top-6 稀疏 2 层残差 GCN；残差门控 <span class="math-i">γ</span> 独立设 <span class="code-inline">weight_decay=0</span></td>
+            </tr>
+            <tr>
+              <td>优化与 EMA</td>
+              <td>轮数 / LR / <span class="math-i">η</span><sub>ema</sub> / <span class="math-i">T</span><sub>ramp</sub></td>
+              <td class="cen">40 / 0.05→0.0005 / 0.97 / 5</td>
+              <td>45,800 步余弦退火；<span class="math-i">λ</span><sub>mt</sub>=100<span class="math-i">ω</span>(<span class="math-i">t</span>)，<span class="math-i">λ</span><sub>mat</sub>=0.01；教师每步严格单次前向</td>
+            </tr>
+            <tr class="group-row"><td colspan="4">模块 1：内层拓扑熵门控的语义纯化外层图（TG-POG）</td></tr>
+            <tr>
+              <td>纯真标锚点队列</td>
+              <td><span class="math-i">K<sub>q</sub></span> / 队列总容量 / 投影维</td>
+              <td class="cen">16 / 272 / 64-D</td>
+              <td>纯真标 FIFO 队列（约 68 KB），批前快照、批后仅入队 <span class="math-cal">B</span><sub><span class="math-i">L</span></sub>，零伪标漂移</td>
+            </tr>
+            <tr>
+              <td>拓扑门控与构图</td>
+              <td>[<span class="math-i">r</span><sub>min</sub>, <span class="math-i">r</span><sub>max</sub>] / <span class="math-i">τ<sub>f</sub></span> / <span class="math-i">K</span></td>
+              <td class="cen">[0.25, 0.90] / 0.15 / 24</td>
+              <td>真标权威恒为 1.0；无标按批内内层熵 z-score 映射；Top-24 稀疏行归一化</td>
+            </tr>
+            <tr class="group-row"><td colspan="4">模块 2：类均衡协同伪标签校准（B-CPL）</td></tr>
+            <tr>
+              <td>扩散与稳定度</td>
+              <td><span class="math-i">α</span><sub>diff</sub> / <span class="math-i">η</span></td>
+              <td class="cen">0.50 / 3.0</td>
+              <td>1 步残差扩散；在 DA 缩放前度量 <span class="math-i">L</span><sub>1</sub> 偏移以保护弱势难分类权重</td>
+            </tr>
+            <tr>
+              <td>在线 DA 与 CPL</td>
+              <td><span class="math-i">β</span><sub>da</sub> / <span class="math-i">ρ</span> / [<span class="math-i">τ</span><sub>min</sub>, <span class="math-i">τ</span><sub>max</sub>] / <span class="math-i">β</span><sub>cpl</sub></td>
+              <td class="cen">0.995 / 0.50 / [0.78, 0.92] / 0.99</td>
+              <td>温和分布对齐抑制优势类膨胀；CPL 前 20 步暖机，自适应放宽难分类门槛</td>
+            </tr>
+            <tr>
+              <td>监督与度量权重</td>
+              <td><span class="math-i">λ</span><sub>pl</sub> / <span class="math-i">λ</span><sub>met</sub> / <span class="math-i">τ<sub>m</sub></span></td>
+              <td class="cen">0.50 / 0.20 / 0.15</td>
+              <td>软伪标交叉熵（随 <span class="math-i">ω</span>(<span class="math-i">t</span>) 爬坡）与跨视图 64-D SupCon 对比对齐</td>
+            </tr>
+            <tr class="group-row"><td colspan="4">模块 3：100% 全池无标外层连边重构一致性（FP-OLC）</td></tr>
+            <tr>
+              <td>全池连边 KL</td>
+              <td><span class="math-i">τ<sub>s</sub></span> / <span class="math-i">λ</span><sub>link</sub></td>
+              <td class="cen">0.20 / 0.25</td>
+              <td>覆盖全部 97 条强噪无标脉冲；非对称温度 <span class="math-i">τ<sub>s</sub></span> &gt; <span class="math-i">τ<sub>f</sub></span> 驱动低 SNR 流形收缩</td>
+            </tr>
+            <tr>
+              <td>零泄露与剪枝审计</td>
+              <td>SNR / 无标真值 / 测试集</td>
+              <td class="cen">False / False / False</td>
+              <td>全程零泄露；已彻底剪枝离线 LP/CBST、Top-Down、<span class="code-inline">set_loss</span> 与死 <span class="code-inline">inner_link</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Table 2: Verified 1% Benchmark Comparison -->
+      <div class="table-wrap">
+        <div class="table-caption">表 2. 冻结 1% 目标域标注（1,122 L / 111,078 U）验证集 37,400 条全系列横向性能对比（EMA 末轮，%）</div>
+        <table>
+          <thead>
+            <tr>
+              <th>方法（同冻结 1% 划分与 B<sub>1</sub> 起点）</th>
+              <th class="num">全 SNR</th>
+              <th class="num">&gt; −6 dB</th>
+              <th class="num">≤ −6 dB</th>
+              <th class="num">高 SNR (≥0)</th>
+              <th class="num">低 SNR (≤−8)</th>
+              <th class="num">极低 (≤−10)</th>
+              <th class="num">Macro-F1</th>
+              <th class="num">NLL (↓)</th>
+              <th class="num">ECE (↓)</th>
+              <th class="cen">P2 正确 (跨类误判)</th>
+              <th class="num">末轮 Student</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="code-inline">s2_fm_proto</span>（40 轮，无图 SSL）</td>
+              <td class="num">72.08</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">91.97</td>
+              <td class="num">47.85</td>
+              <td class="num">39.62</td>
+              <td class="num">72.02</td>
+              <td class="num">1.4660</td>
+              <td class="num">0.1880</td>
+              <td class="cen">—</td>
+              <td class="num">—</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">s3_mt_knn_cbst</span>（40 轮，阶段 1）</td>
+              <td class="num">73.80</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">92.65</td>
+              <td class="num">51.32</td>
+              <td class="num">42.76</td>
+              <td class="num">73.91</td>
+              <td class="num">1.0346</td>
+              <td class="num">0.1298</td>
+              <td class="cen">—</td>
+              <td class="num">—</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">gig_base_ssl</span>（40 轮，未耦合 GIG+SSL）</td>
+              <td class="num">74.34</td>
+              <td class="num">92.75</td>
+              <td class="num">59.00</td>
+              <td class="num">92.67</td>
+              <td class="num">52.45</td>
+              <td class="num">43.90</td>
+              <td class="num">74.85</td>
+              <td class="num">1.1610</td>
+              <td class="num">0.1512</td>
+              <td class="cen">286/600 (212)</td>
+              <td class="num">75.16</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">bi_gig_ssl</span>（40 轮，方案 1 原型）</td>
+              <td class="num">73.19</td>
+              <td class="num"><strong>93.48</strong></td>
+              <td class="num">56.28</td>
+              <td class="num"><strong>93.62</strong></td>
+              <td class="num">49.22</td>
+              <td class="num">40.12</td>
+              <td class="num">74.50</td>
+              <td class="num">1.3420</td>
+              <td class="num">0.1699</td>
+              <td class="cen"><strong>512/600 (0)</strong></td>
+              <td class="num">73.98</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">coevolve_gig</span>（40 轮，方案 2 原型）</td>
+              <td class="num">74.72</td>
+              <td class="num">91.46</td>
+              <td class="num">60.76</td>
+              <td class="num">91.39</td>
+              <td class="num">54.71</td>
+              <td class="num">46.44</td>
+              <td class="num">74.81</td>
+              <td class="num">1.0838</td>
+              <td class="num">0.1392</td>
+              <td class="cen">263/600 (247)</td>
+              <td class="num">75.44</td>
+            </tr>
+            <tr class="highlight-row">
+              <td>Bal-CoEvolve-GIG（40 轮单阶段，本文）</td>
+              <td class="num">76.36</td>
+              <td class="num">92.71</td>
+              <td class="num">62.74</td>
+              <td class="num">92.72</td>
+              <td class="num">56.91</td>
+              <td class="num">49.01</td>
+              <td class="num">76.30</td>
+              <td class="num">0.9328</td>
+              <td class="num">0.1136</td>
+              <td class="cen">510/600 (0)</td>
+              <td class="num">76.92</td>
+            </tr>
+            <tr>
+              <td><span class="code-inline">s3_stage2 gated_adabn</span>（50 轮两阶段参考）</td>
+              <td class="num">76.21</td>
+              <td class="num">—</td>
+              <td class="num">—</td>
+              <td class="num">92.46</td>
+              <td class="num">56.82</td>
+              <td class="num">49.38</td>
+              <td class="num">75.83</td>
+              <td class="num">0.8982</td>
+              <td class="num">0.0945</td>
+              <td class="cen">—</td>
+              <td class="num">—</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="table-note">
+          注：1% 标注指目标直达径数据集上的适应标注比例（起点为外部多径自监督权重 B<sub>1</sub>）。本文单阶段 40 轮 <strong>Bal-CoEvolve-GIG</strong> 相比未耦合基线 <span class="code-inline">gig_base_ssl</span> 提升 <strong>+2.024 pp</strong>（低 SNR ≤−8 dB 提升 +4.459 pp，净修复 +757 条）；相比 <span class="code-inline">coevolve_gig</span> 全面提升 <strong>+1.644 pp</strong>（高 SNR +1.324 pp、低 SNR +2.200 pp、极低 SNR +2.574 pp，将 <span class="code-inline">P2</span> 跨类误判由 247 条彻底降至 <strong>0</strong>）；且以单阶段 40 轮小幅超越 50 轮两阶段 <span class="code-inline">s3_stage2 gated_adabn</span>（+0.150 pp，Macro-F1 +0.47 pp）。验证集伪标签筛选审计覆盖率 78.17%（29,234 条），总体纯度 89.81%，17 类选入区间高度均衡（1,461 ~ 2,113，std = 195.95，排序 AURC = 0.05923）。
+        </div>
+      </div>
+
+      <!-- Figure 3: Per-SNR Curve & Ablation/Mechanism Verification Bars -->
+      <figure id="fig-3">
+        <svg viewBox="0 0 920 282" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="图 3 1% 标注实证核验曲线与关键指标对比">
+          <!-- Left Panel (a): Per-SNR Accuracy Curve (-16 to +4 dB) -->
+          <text x="235" y="20" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Microsoft YaHei" fill="#0f294a">(a) 1% 标注下 Bal-CoEvolve-GIG 逐信噪比识别准确率</text>
+
+          <!-- Plot frame: x=58..430 (w=372), y=36..226 (h=190) -> 0% at y=226, 100% at y=36 (1.9px per %) -->
+          <rect x="58" y="36" width="372" height="190" fill="#fafcff" stroke="#cbd5e1"/>
+          <!-- Horizontal gridlines at 20, 40, 60, 80, 100% -->
+          <line x1="58" y1="188" x2="430" y2="188" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+          <line x1="58" y1="150" x2="430" y2="150" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+          <line x1="58" y1="112" x2="430" y2="112" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+          <line x1="58" y1="74" x2="430" y2="74" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+
+          <!-- Y axis labels -->
+          <text x="51" y="230" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">0%</text>
+          <text x="51" y="192" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">20%</text>
+          <text x="51" y="154" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">40%</text>
+          <text x="51" y="116" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">60%</text>
+          <text x="51" y="78" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">80%</text>
+          <text x="51" y="40" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">100%</text>
+
+          <!-- Low-SNR shaded zone (-16 to -8 dB): x=74 to x=210 -->
+          <rect x="58" y="36" width="168" height="190" fill="#e6f6f4" opacity="0.45"/>
+          <text x="142" y="52" text-anchor="middle" font-size="9.5" font-weight="700" font-family="Microsoft YaHei" fill="#0f766e">低 SNR 攻坚区 (≤ −8 dB: 56.91%)</text>
+
+          <!-- X positions for 11 SNR levels (-16,-14,-12,-10,-8,-6,-4,-2,0,+2,+4): x = 74 + i*34 -->
+          <!-- Y = 226 - acc*1.9:
+               -16: 20.35 -> 187.3
+               -14: 37.91 -> 154.0
+               -12: 59.38 -> 113.2
+               -10: 78.41 -> 77.0
+                -8: 88.47 -> 57.9
+                -6: 91.88 -> 51.4
+                -4: 92.59 -> 50.1
+                -2: 92.82 -> 49.6
+                 0: 93.06 -> 49.2
+                +2: 92.94 -> 49.4
+                +4: 92.15 -> 50.9 -->
+          <polyline fill="none" stroke="#0f766e" stroke-width="2.4"
+            points="74,187.3 108,154.0 142,113.2 176,77.0 210,57.9 244,51.4 278,50.1 312,49.6 346,49.2 380,49.4 414,50.9"/>
+
+          <!-- Points & key data labels -->
+          <circle cx="74" cy="187.3" r="3.6" fill="#0f766e"/><text x="74" y="180" text-anchor="middle" font-size="8.8" font-family="Times New Roman" fill="#0f5132">20.4</text>
+          <circle cx="108" cy="154.0" r="3.6" fill="#0f766e"/><text x="108" y="146" text-anchor="middle" font-size="8.8" font-family="Times New Roman" fill="#0f5132">37.9</text>
+          <circle cx="142" cy="113.2" r="3.6" fill="#0f766e"/><text x="136" y="106" text-anchor="middle" font-size="8.8" font-family="Times New Roman" fill="#0f5132">59.4</text>
+          <circle cx="176" cy="77.0" r="3.6" fill="#0f766e"/><text x="169" y="70" text-anchor="middle" font-size="8.8" font-family="Times New Roman" fill="#0f5132">78.4</text>
+          <circle cx="210" cy="57.9" r="3.6" fill="#0f766e"/><text x="206" y="72" text-anchor="middle" font-size="8.8" font-weight="700" font-family="Times New Roman" fill="#0f5132">88.5</text>
+          <circle cx="244" cy="51.4" r="3.6" fill="#1a4b84"/>
+          <circle cx="278" cy="50.1" r="3.6" fill="#1a4b84"/>
+          <circle cx="312" cy="49.6" r="3.6" fill="#1a4b84"/>
+          <circle cx="346" cy="49.2" r="3.8" fill="#1a4b84"/><text x="346" y="44" text-anchor="middle" font-size="8.8" font-weight="700" font-family="Times New Roman" fill="#1a4b84">93.1%</text>
+          <circle cx="380" cy="49.4" r="3.6" fill="#1a4b84"/>
+          <circle cx="414" cy="50.9" r="3.6" fill="#1a4b84"/><text x="414" y="65" text-anchor="middle" font-size="8.8" font-family="Times New Roman" fill="#1a4b84">92.1</text>
+
+          <!-- X axis labels -->
+          <text x="74" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">-16</text>
+          <text x="108" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">-14</text>
+          <text x="142" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">-12</text>
+          <text x="176" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">-10</text>
+          <text x="210" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">-8</text>
+          <text x="244" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">-6</text>
+          <text x="278" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">-4</text>
+          <text x="312" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">-2</text>
+          <text x="346" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">0</text>
+          <text x="380" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">+2</text>
+          <text x="414" y="241" text-anchor="middle" font-size="9.5" font-family="Times New Roman" fill="#334155">+4</text>
+          <text x="244" y="259" text-anchor="middle" font-size="10.5" font-family="Microsoft YaHei" fill="#334155">信噪比 SNR (dB) ｜ 高 SNR (≥ −2 dB) P2 跨类误判 = 0</text>
+
+          <!-- Right Panel (b): Grouped Comparison Bars (4 GIG variants on 1% split) -->
+          <text x="692" y="20" text-anchor="middle" font-size="12.5" font-weight="700" font-family="Microsoft YaHei" fill="#0f294a">(b) 四种纯融合 GIG-SSL 方案核心指标对比（1% 标注）</text>
+
+          <!-- Plot frame: x=512..896 (w=384), y=36..226 (h=190), scale 40% to 90% -> 3.8px per % -->
+          <rect x="512" y="36" width="384" height="190" fill="#fafcff" stroke="#cbd5e1"/>
+          <line x1="512" y1="188" x2="896" y2="188" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+          <line x1="512" y1="150" x2="896" y2="150" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+          <line x1="512" y1="112" x2="896" y2="112" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+          <line x1="512" y1="74" x2="896" y2="74" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+
+          <!-- Y labels: 40, 50, 60, 70, 80, 90% (y=226 - (v-40)*3.8) -->
+          <text x="505" y="230" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">40%</text>
+          <text x="505" y="192" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">50%</text>
+          <text x="505" y="154" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">60%</text>
+          <text x="505" y="116" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">70%</text>
+          <text x="505" y="78" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">80%</text>
+          <text x="505" y="40" text-anchor="end" font-size="10" font-family="Times New Roman" fill="#475569">90%</text>
+
+          <!-- Group 1: Overall Acc (x=532..628) -->
+          <!-- gig_base: 74.34 -> h=130.5, y=95.5 -->
+          <rect x="532" y="95.5" width="20" height="130.5" rx="2" fill="#94a3b8"/>
+          <text x="542" y="91" text-anchor="middle" font-size="8.2" font-family="Times New Roman" fill="#475569">74.3</text>
+          <!-- bi_gig: 73.19 -> h=126.1, y=99.9 -->
+          <rect x="555" y="99.9" width="20" height="126.1" rx="2" fill="#f59e0b"/>
+          <text x="565" y="96" text-anchor="middle" font-size="8.2" font-family="Times New Roman" fill="#92400e">73.2</text>
+          <!-- coevolve: 74.72 -> h=131.9, y=94.1 -->
+          <rect x="578" y="94.1" width="20" height="131.9" rx="2" fill="#3b82f6"/>
+          <text x="588" y="90" text-anchor="middle" font-size="8.2" font-family="Times New Roman" fill="#1e40af">74.7</text>
+          <!-- bal_coevolve: 76.36 -> h=138.2, y=87.8 -->
+          <rect x="601" y="87.8" width="20" height="138.2" rx="2" fill="#0f766e"/>
+          <text x="611" y="83" text-anchor="middle" font-size="8.5" font-weight="700" font-family="Times New Roman" fill="#0f5132">76.4</text>
+          <text x="576" y="241" text-anchor="middle" font-size="10" font-weight="700" font-family="Microsoft YaHei" fill="#1f2937">全 SNR 准确率</text>
+
+          <!-- Group 2: Low SNR <= -8 dB (x=660..756) -->
+          <!-- gig_base: 52.45 -> h=47.3, y=178.7 -->
+          <rect x="660" y="178.7" width="20" height="47.3" rx="2" fill="#94a3b8"/>
+          <text x="670" y="174" text-anchor="middle" font-size="8.2" font-family="Times New Roman" fill="#475569">52.5</text>
+          <!-- bi_gig: 49.22 -> h=35.0, y=191.0 -->
+          <rect x="683" y="191.0" width="20" height="35.0" rx="2" fill="#f59e0b"/>
+          <text x="693" y="187" text-anchor="middle" font-size="8.2" font-family="Times New Roman" fill="#92400e">49.2</text>
+          <!-- coevolve: 54.71 -> h=55.9, y=170.1 -->
+          <rect x="706" y="170.1" width="20" height="55.9" rx="2" fill="#3b82f6"/>
+          <text x="716" y="166" text-anchor="middle" font-size="8.2" font-family="Times New Roman" fill="#1e40af">54.7</text>
+          <!-- bal_coevolve: 56.91 -> h=64.3, y=161.7 -->
+          <rect x="729" y="161.7" width="20" height="64.3" rx="2" fill="#0f766e"/>
+          <text x="739" y="157" text-anchor="middle" font-size="8.5" font-weight="700" font-family="Times New Roman" fill="#0f5132">56.9</text>
+          <text x="704" y="241" text-anchor="middle" font-size="10" font-weight="700" font-family="Microsoft YaHei" fill="#1f2937">低 SNR (≤−8 dB)</text>
+
+          <!-- Group 3: High-SNR P2 Accuracy (x=788..884) -->
+          <!-- gig_base: 286/600 = 47.67% -> h=29.1, y=196.9 -->
+          <rect x="788" y="196.9" width="20" height="29.1" rx="2" fill="#94a3b8"/>
+          <text x="798" y="192" text-anchor="middle" font-size="8.2" font-family="Times New Roman" fill="#475569">47.7</text>
+          <!-- bi_gig: 512/600 = 85.33% -> h=172.3, y=53.7 -->
+          <rect x="811" y="53.7" width="20" height="172.3" rx="2" fill="#f59e0b"/>
+          <text x="821" y="49" text-anchor="middle" font-size="8.2" font-family="Times New Roman" fill="#92400e">85.3</text>
+          <!-- coevolve: 263/600 = 43.83% -> h=14.6, y=211.4 -->
+          <rect x="834" y="211.4" width="20" height="14.6" rx="2" fill="#3b82f6"/>
+          <text x="844" y="207" text-anchor="middle" font-size="8.2" font-family="Times New Roman" fill="#1e40af">43.8</text>
+          <!-- bal_coevolve: 510/600 = 85.00% -> h=171.0, y=55.0 -->
+          <rect x="857" y="55.0" width="20" height="171.0" rx="2" fill="#0f766e"/>
+          <text x="867" y="50" text-anchor="middle" font-size="8.5" font-weight="700" font-family="Times New Roman" fill="#0f5132">85.0</text>
+          <text x="832" y="241" text-anchor="middle" font-size="10" font-weight="700" font-family="Microsoft YaHei" fill="#1f2937">高 SNR P2 正确率</text>
+
+          <!-- Legend for Panel B -->
+          <rect x="526" y="254" width="11" height="10" fill="#94a3b8"/><text x="541" y="263" font-size="9.5" font-family="Consolas" fill="#334155">gig_base_ssl</text>
+          <rect x="622" y="254" width="11" height="10" fill="#f59e0b"/><text x="637" y="263" font-size="9.5" font-family="Consolas" fill="#334155">bi_gig_ssl</text>
+          <rect x="708" y="254" width="11" height="10" fill="#3b82f6"/><text x="723" y="263" font-size="9.5" font-family="Consolas" fill="#334155">coevolve_gig</text>
+          <rect x="802" y="254" width="11" height="10" fill="#0f766e"/><text x="817" y="263" font-size="9.5" font-weight="700" font-family="Consolas" fill="#0f5132">Bal-CoEvolve</text>
+        </svg>
+        <figcaption>
+          <strong>图 3. 1% 标注验证集实证核验结果。</strong>(a) <strong>Bal-CoEvolve-GIG</strong> 在 −16 ~ +4 dB 全信噪比区间保持平滑单调攀升，−8 dB 达 88.47%、0 dB 达 93.06%，且在 ≥ −2 dB 区间彻底消除 <span class="code-inline">P2</span> 跨类误判；(b) 与未耦合基线及两种中间原型相比，本文融合精简方案同时兼得了高 SNR 难分类保护（<span class="code-inline">P2</span> 正确率由 43.8% 跃升至 85.0%，跨类误判 247 → 0）与低 SNR 全池连边去噪优势（≤ −8 dB 达 56.91%），验证了三模块协同进化的有效性。
+        </figcaption>
+      </figure>
+    </section>
+
+    <footer class="doc-footer">
+      <span>文档来源：E:\第三章\Bal-CoEvolve-GIG_方法设计与实验说明.html（离线独立渲染，无外部依赖）</span>
+      <span>体例参照：Hu et al., <em>CNProp</em>, Pattern Recognition 179 (2026) 113496, Sec. 3</span>
+    </footer>
+  </div>
+</body>
+</html>
