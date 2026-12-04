@@ -1,0 +1,9 @@
+{
+  "labeled": 1122,
+  "unlabeled": 111078,
+  "per_class": 66,
+  "split_sha": "aed6174cb73af8e89e743fb0b9f273900c743246fdbcdb9cca94ae7b94a96f26",
+  "u_labels_read": false,
+  "train_snr_read": false,
+  "test_opened": false
+}

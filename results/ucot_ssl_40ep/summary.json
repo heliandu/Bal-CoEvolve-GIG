@@ -1,0 +1,158 @@
+{
+  "passes": 40,
+  "label_fraction": 0.01,
+  "arm": {
+    "arm": "ucot_ssl",
+    "ema_accuracy": 0.7537165775401069,
+    "student_accuracy": 0.7583957219251337,
+    "ema_gt_m6": 0.9134705882352941,
+    "ema_le_m6": 0.6205882352941177,
+    "ema_low_accuracy": 0.5643529411764706,
+    "ema_very_low_accuracy": 0.48808823529411766,
+    "ema_mid_accuracy": 0.909607843137255,
+    "ema_high_accuracy": 0.9134313725490196,
+    "ema_macro_f1": 0.7517398620118025,
+    "ema_nll": 0.8268153071403503,
+    "ema_ece": 0.07401026519284368,
+    "ema_aurc_maxprob": 0.05946319357501531,
+    "ema_aurc_ent": 0.05992676422683348,
+    "ema_low_aurc_maxprob": 0.17725134931476977,
+    "ema_pair": [
+      {
+        "class": "P2",
+        "n": 600,
+        "correct": 543,
+        "to_rival": 57,
+        "to_other": 0
+      },
+      {
+        "class": "P4",
+        "n": 600,
+        "correct": 467,
+        "to_rival": 133,
+        "to_other": 0
+      }
+    ],
+    "last5_acc": 0.755090909090909,
+    "best_epoch": 39,
+    "best_acc": 0.7572727272727273,
+    "ot_audit": {
+      "model_acc": 0.7537,
+      "ucot_graph_acc": 0.7533,
+      "row_softmax_graph_acc": 0.7512,
+      "ucot_blend_acc": 0.7553,
+      "ucot_low_acc": 0.5647,
+      "row_softmax_low_acc": 0.5614,
+      "ucot_class_std": 244.58,
+      "row_softmax_class_std": 318.48,
+      "net_ucot_vs_model": -16,
+      "net_blend_vs_model": 62,
+      "w_sem_high_snr": 0.9298,
+      "w_sem_low_snr": 0.4714,
+      "w_sem_vlow_snr": 0.3799,
+      "anchor_u_min": 0.0021,
+      "anchor_u_med": 0.0296,
+      "anchor_u_max": 0.8282
+    },
+    "skipped_total": 10,
+    "elapsed_total": 8021.5
+  },
+  "paired_vs_refs": {
+    "bal_coevolve_gig_40ep": {
+      "delta_acc_pp": -0.989,
+      "delta_gt_m6_pp": -1.365,
+      "delta_le_m6_pp": -0.676,
+      "delta_low_pp": -0.471,
+      "delta_vlow_pp": -0.206,
+      "delta_high_pp": -1.373,
+      "all_rescued": 1685,
+      "all_harmed": 2055,
+      "low_rescued": 947,
+      "low_harmed": 1027
+    },
+    "s3_mt_knn_cbst_40ep": {
+      "delta_acc_pp": 1.57,
+      "delta_gt_m6_pp": -1.406,
+      "delta_le_m6_pp": 4.049,
+      "delta_low_pp": 5.112,
+      "delta_vlow_pp": 6.044,
+      "delta_high_pp": -1.304,
+      "all_rescued": 2432,
+      "all_harmed": 1845,
+      "low_rescued": 1663,
+      "low_harmed": 794
+    },
+    "uuag_ssl_40ep": {
+      "delta_acc_pp": 1.66,
+      "delta_gt_m6_pp": 1.359,
+      "delta_le_m6_pp": 1.912,
+      "delta_low_pp": 2.176,
+      "delta_vlow_pp": 2.449,
+      "delta_high_pp": 1.539,
+      "all_rescued": 2302,
+      "all_harmed": 1681,
+      "low_rescued": 1194,
+      "low_harmed": 824
+    },
+    "paramfree_topo_lite_40ep": {
+      "delta_acc_pp": 2.687,
+      "delta_gt_m6_pp": 2.735,
+      "delta_le_m6_pp": 2.647,
+      "delta_low_pp": 2.771,
+      "delta_vlow_pp": 2.875,
+      "delta_high_pp": 2.941,
+      "all_rescued": 2732,
+      "all_harmed": 1727,
+      "low_rescued": 1351,
+      "low_harmed": 880
+    },
+    "dual_anchor_posneg_40ep": {
+      "delta_acc_pp": 2.872,
+      "delta_gt_m6_pp": 2.671,
+      "delta_le_m6_pp": 3.039,
+      "delta_low_pp": 3.212,
+      "delta_vlow_pp": 3.456,
+      "delta_high_pp": 2.755,
+      "all_rescued": 2766,
+      "all_harmed": 1692,
+      "low_rescued": 1407,
+      "low_harmed": 861
+    },
+    "s2_fm_proto_40ep": {
+      "delta_acc_pp": 3.294,
+      "delta_gt_m6_pp": -1.412,
+      "delta_le_m6_pp": 7.216,
+      "delta_low_pp": 8.582,
+      "delta_vlow_pp": 9.191,
+      "delta_high_pp": -0.627,
+      "all_rescued": 3508,
+      "all_harmed": 2276,
+      "low_rescued": 2654,
+      "low_harmed": 1195
+    },
+    "pure_simplified_40ep": {
+      "delta_acc_pp": 10.337,
+      "delta_gt_m6_pp": 11.629,
+      "delta_le_m6_pp": 9.26,
+      "delta_low_pp": 9.241,
+      "delta_vlow_pp": 9.118,
+      "delta_high_pp": 12.373,
+      "all_rescued": 5391,
+      "all_harmed": 1525,
+      "low_rescued": 2340,
+      "low_harmed": 769
+    },
+    "edl_dag_faithful_40ep": {
+      "delta_acc_pp": 10.703,
+      "delta_gt_m6_pp": 5.706,
+      "delta_le_m6_pp": 14.868,
+      "delta_low_pp": 16.024,
+      "delta_vlow_pp": 16.338,
+      "delta_high_pp": 5.608,
+      "all_rescued": 5544,
+      "all_harmed": 1541,
+      "low_rescued": 3257,
+      "low_harmed": 533
+    }
+  }
+}
