@@ -1,0 +1,12 @@
+{
+  "stage": "all_complete",
+  "timestamp": 1796270879.289469,
+  "arm": "ucot_ssl",
+  "passes": 40,
+  "audit_status": "PASS",
+  "acc": 75.37,
+  "high": 91.34,
+  "low": 56.44,
+  "vlow": 48.81,
+  "ece": 0.074
+}
