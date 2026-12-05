@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "test_opened": false,
+  "u_labels_read": false,
+  "snr_used_in_fit": false,
+  "arm": "jsot_coevolve_v3",
+  "extra_infer_params": 0,
+  "inner_gnn_loaded": false,
+  "consistency_head_loaded": false,
+  "metric_projector_loaded": false,
+  "pred_exact": true,
+  "max_prob_diff": 0.0,
+  "accuracy": 0.7632620320855615,
+  "high_accuracy": 0.9325490196078431,
+  "low_accuracy": 0.5646470588235294,
+  "very_low_accuracy": 0.48448529411764707,
+  "sfm_hi": 0.9966666666666667,
+  "fsk4_hi": 0.8966666666666666,
+  "skipped_total": 11
+}

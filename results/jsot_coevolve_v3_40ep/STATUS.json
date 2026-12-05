@@ -1,0 +1,14 @@
+{
+  "stage": "all_complete",
+  "timestamp": 1796398544.3091803,
+  "arm": "jsot_coevolve_v3",
+  "passes": 40,
+  "audit_status": "PASS",
+  "acc": 76.33,
+  "high": 93.25,
+  "low": 56.46,
+  "vlow": 48.45,
+  "sfm_hi": 99.67,
+  "fsk4_hi": 89.67,
+  "ece": 0.1023
+}

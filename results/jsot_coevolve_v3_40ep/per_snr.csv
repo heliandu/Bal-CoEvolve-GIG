@@ -1,0 +1,12 @@
+arm,snr_db,accuracy_pct,p2_to_p4,p4_to_p2,p2_to_other,p4_to_other
+jsot_coevolve_v3,-16,19.9412,25,18,152,105
+jsot_coevolve_v3,-14,37.8235,48,18,115,53
+jsot_coevolve_v3,-12,58.7941,49,26,104,16
+jsot_coevolve_v3,-10,77.2353,40,28,61,6
+jsot_coevolve_v3,-8,88.5294,44,17,30,1
+jsot_coevolve_v3,-6,91.7059,37,35,8,0
+jsot_coevolve_v3,-4,92.8824,28,41,1,0
+jsot_coevolve_v3,-2,92.9118,37,27,0,0
+jsot_coevolve_v3,0,93.4412,22,35,0,0
+jsot_coevolve_v3,2,93.5,32,21,0,0
+jsot_coevolve_v3,4,92.8235,33,38,0,0
