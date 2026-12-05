@@ -26,4 +26,5 @@ datasets/
 radar17_direct_1pct_s2_s3_20261128/
 bal_coevolve_gig_ablation_50ep_results/
 ucot_ssl_40ep_results/
+jsot_coevolve_v3_40ep_results/
 work_results/

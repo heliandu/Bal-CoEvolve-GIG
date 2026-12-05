@@ -1,0 +1,744 @@
+{
+  "protocol": "Zero-shot Cross-Channel Generalization (Direct 1% Labeled -> 6-Path Rayleigh Multipath Unseen Test)",
+  "dataset": "radar17_multipath_v1",
+  "channel": {
+    "paths": 6,
+    "zero_delay_paths": 1,
+    "other_delay_seconds": [
+      1e-09,
+      1e-06
+    ],
+    "reference_average_gain_db": 0,
+    "other_average_gain_db": [
+      -20,
+      0
+    ],
+    "fading": "independent quasi-static circular complex Gaussian taps per pulse",
+    "expected_total_tap_power": 1,
+    "doppler_hz": 0,
+    "fractional_delay_taps": 33,
+    "crop": "linear full convolution; remove 16-sample filter latency; first 1024 samples; no circular wrap",
+    "clipping": "delayed tails outside observation excluded; retained energy recorded; no class-specific rejection"
+  },
+  "test_n": 47600,
+  "test_hashes": {
+    "Signal_test.mat": "6d24176c864f6012c32d644dc373cef9baa41900701d46b934d0ca493264ddf5",
+    "Metadata_test.npz": "2c4b44eb109ad2cac8ea613a112302768780f1e791381b60b3cd80d9c3c04af5"
+  },
+  "overlap_with_direct_train_clean_hash": 0,
+  "models": {
+    "b1_direct_1pct": {
+      "n": 47600,
+      "accuracy": 0.6359033613445378,
+      "overlap_m14_p4_acc": 0.5586176470588236,
+      "high_ge0_acc": 0.8140336134453782,
+      "high_0_4_acc": 0.793921568627451,
+      "high_6_12_acc": 0.8291176470588235,
+      "mid_m6_m2_acc": 0.6554901960784314,
+      "low_lem8_acc": 0.3094852941176471,
+      "macro_f1": 0.6315069410311369,
+      "nll": 1.1119391918182373,
+      "ece": 0.07126011828524101,
+      "aurc_maxprob": 0.1380745857579444,
+      "pair_ge0": [
+        {
+          "class_name": "P2",
+          "n": 1400,
+          "correct": 947,
+          "acc_pct": 67.64,
+          "to_rival": 147,
+          "to_other": 306
+        },
+        {
+          "class_name": "P4",
+          "n": 1400,
+          "correct": 1036,
+          "acc_pct": 74.0,
+          "to_rival": 285,
+          "to_other": 79
+        }
+      ],
+      "per_snr_pct": {
+        "-14": 15.91,
+        "-12": 25.03,
+        "-10": 35.85,
+        "-8": 47.0,
+        "-6": 55.79,
+        "-4": 66.85,
+        "-2": 74.0,
+        "0": 77.12,
+        "2": 79.21,
+        "4": 81.85,
+        "6": 81.85,
+        "8": 83.0,
+        "10": 83.44,
+        "12": 83.35
+      },
+      "per_class_pct": {
+        "2FSK": {
+          "all": 74.11,
+          "high_ge0": 93.93,
+          "low_lem8": 32.5
+        },
+        "4FSK": {
+          "all": 45.0,
+          "high_ge0": 60.86,
+          "low_lem8": 15.62
+        },
+        "BPSK": {
+          "all": 58.39,
+          "high_ge0": 84.0,
+          "low_lem8": 17.5
+        },
+        "EQFM": {
+          "all": 78.07,
+          "high_ge0": 93.57,
+          "low_lem8": 46.12
+        },
+        "FRANK": {
+          "all": 67.18,
+          "high_ge0": 85.71,
+          "low_lem8": 32.62
+        },
+        "LFM": {
+          "all": 85.64,
+          "high_ge0": 99.07,
+          "low_lem8": 54.62
+        },
+        "NS": {
+          "all": 92.21,
+          "high_ge0": 99.79,
+          "low_lem8": 74.12
+        },
+        "SFM": {
+          "all": 66.18,
+          "high_ge0": 90.71,
+          "low_lem8": 20.62
+        },
+        "P1": {
+          "all": 39.21,
+          "high_ge0": 58.07,
+          "low_lem8": 17.75
+        },
+        "P2": {
+          "all": 48.07,
+          "high_ge0": 67.64,
+          "low_lem8": 21.62
+        },
+        "P3": {
+          "all": 64.57,
+          "high_ge0": 80.64,
+          "low_lem8": 27.88
+        },
+        "P4": {
+          "all": 63.86,
+          "high_ge0": 74.0,
+          "low_lem8": 43.75
+        },
+        "Costas": {
+          "all": 71.93,
+          "high_ge0": 85.36,
+          "low_lem8": 42.88
+        },
+        "T1": {
+          "all": 53.86,
+          "high_ge0": 77.71,
+          "low_lem8": 12.25
+        },
+        "T2": {
+          "all": 50.79,
+          "high_ge0": 63.79,
+          "low_lem8": 29.88
+        },
+        "T3": {
+          "all": 66.0,
+          "high_ge0": 89.36,
+          "low_lem8": 19.75
+        },
+        "T4": {
+          "all": 55.96,
+          "high_ge0": 79.64,
+          "low_lem8": 16.62
+        }
+      }
+    },
+    "ucot_ssl_40ep_ema": {
+      "n": 47600,
+      "accuracy": 0.6737605042016807,
+      "overlap_m14_p4_acc": 0.6457058823529411,
+      "high_ge0_acc": 0.7466386554621849,
+      "high_0_4_acc": 0.7502941176470588,
+      "high_6_12_acc": 0.7438970588235294,
+      "mid_m6_m2_acc": 0.7496078431372549,
+      "low_lem8_acc": 0.48933823529411763,
+      "macro_f1": 0.6761235051474292,
+      "nll": 1.278185248374939,
+      "ece": 0.16407994713133373,
+      "aurc_maxprob": 0.15665713238152051,
+      "pair_ge0": [
+        {
+          "class_name": "P2",
+          "n": 1400,
+          "correct": 689,
+          "acc_pct": 49.21,
+          "to_rival": 82,
+          "to_other": 629
+        },
+        {
+          "class_name": "P4",
+          "n": 1400,
+          "correct": 718,
+          "acc_pct": 51.29,
+          "to_rival": 157,
+          "to_other": 525
+        }
+      ],
+      "per_snr_pct": {
+        "-14": 27.91,
+        "-12": 41.26,
+        "-10": 57.97,
+        "-8": 68.59,
+        "-6": 73.85,
+        "-4": 74.59,
+        "-2": 76.44,
+        "0": 74.18,
+        "2": 76.62,
+        "4": 74.29,
+        "6": 74.09,
+        "8": 73.12,
+        "10": 75.24,
+        "12": 75.12
+      },
+      "per_class_pct": {
+        "2FSK": {
+          "all": 60.96,
+          "high_ge0": 65.93,
+          "low_lem8": 47.0
+        },
+        "4FSK": {
+          "all": 45.79,
+          "high_ge0": 63.93,
+          "low_lem8": 9.0
+        },
+        "BPSK": {
+          "all": 78.64,
+          "high_ge0": 93.29,
+          "low_lem8": 43.25
+        },
+        "EQFM": {
+          "all": 64.32,
+          "high_ge0": 61.14,
+          "low_lem8": 64.0
+        },
+        "FRANK": {
+          "all": 51.93,
+          "high_ge0": 57.5,
+          "low_lem8": 42.25
+        },
+        "LFM": {
+          "all": 61.61,
+          "high_ge0": 62.29,
+          "low_lem8": 56.38
+        },
+        "NS": {
+          "all": 97.07,
+          "high_ge0": 98.36,
+          "low_lem8": 93.5
+        },
+        "SFM": {
+          "all": 71.57,
+          "high_ge0": 83.79,
+          "low_lem8": 41.25
+        },
+        "P1": {
+          "all": 78.07,
+          "high_ge0": 95.93,
+          "low_lem8": 34.75
+        },
+        "P2": {
+          "all": 38.18,
+          "high_ge0": 49.21,
+          "low_lem8": 13.88
+        },
+        "P3": {
+          "all": 65.79,
+          "high_ge0": 63.64,
+          "low_lem8": 66.62
+        },
+        "P4": {
+          "all": 56.54,
+          "high_ge0": 51.29,
+          "low_lem8": 66.5
+        },
+        "Costas": {
+          "all": 72.89,
+          "high_ge0": 77.43,
+          "low_lem8": 57.88
+        },
+        "T1": {
+          "all": 82.0,
+          "high_ge0": 92.43,
+          "low_lem8": 57.63
+        },
+        "T2": {
+          "all": 72.68,
+          "high_ge0": 86.64,
+          "low_lem8": 43.25
+        },
+        "T3": {
+          "all": 78.79,
+          "high_ge0": 87.57,
+          "low_lem8": 53.75
+        },
+        "T4": {
+          "all": 68.57,
+          "high_ge0": 78.93,
+          "low_lem8": 41.0
+        }
+      }
+    },
+    "bal_coevolve_gig_40ep_ema": {
+      "n": 47600,
+      "accuracy": 0.6899579831932773,
+      "overlap_m14_p4_acc": 0.6575,
+      "high_ge0_acc": 0.7710084033613446,
+      "high_0_4_acc": 0.7708823529411765,
+      "high_6_12_acc": 0.7711029411764706,
+      "mid_m6_m2_acc": 0.7679411764705882,
+      "low_lem8_acc": 0.48963235294117646,
+      "macro_f1": 0.6905225953260786,
+      "nll": 1.2975825071334839,
+      "ece": 0.18017251269594464,
+      "aurc_maxprob": 0.12999163410366898,
+      "pair_ge0": [
+        {
+          "class_name": "P2",
+          "n": 1400,
+          "correct": 647,
+          "acc_pct": 46.21,
+          "to_rival": 132,
+          "to_other": 621
+        },
+        {
+          "class_name": "P4",
+          "n": 1400,
+          "correct": 839,
+          "acc_pct": 59.93,
+          "to_rival": 106,
+          "to_other": 455
+        }
+      ],
+      "per_snr_pct": {
+        "-14": 27.29,
+        "-12": 41.32,
+        "-10": 58.56,
+        "-8": 68.68,
+        "-6": 75.24,
+        "-4": 76.71,
+        "-2": 78.44,
+        "0": 77.44,
+        "2": 77.68,
+        "4": 76.15,
+        "6": 76.65,
+        "8": 76.56,
+        "10": 77.41,
+        "12": 77.82
+      },
+      "per_class_pct": {
+        "2FSK": {
+          "all": 64.93,
+          "high_ge0": 70.0,
+          "low_lem8": 47.88
+        },
+        "4FSK": {
+          "all": 60.54,
+          "high_ge0": 83.86,
+          "low_lem8": 13.88
+        },
+        "BPSK": {
+          "all": 81.04,
+          "high_ge0": 95.21,
+          "low_lem8": 47.75
+        },
+        "EQFM": {
+          "all": 71.11,
+          "high_ge0": 70.64,
+          "low_lem8": 64.25
+        },
+        "FRANK": {
+          "all": 46.68,
+          "high_ge0": 50.93,
+          "low_lem8": 40.0
+        },
+        "LFM": {
+          "all": 65.86,
+          "high_ge0": 69.64,
+          "low_lem8": 57.5
+        },
+        "NS": {
+          "all": 97.54,
+          "high_ge0": 99.5,
+          "low_lem8": 92.62
+        },
+        "SFM": {
+          "all": 80.79,
+          "high_ge0": 95.07,
+          "low_lem8": 49.12
+        },
+        "P1": {
+          "all": 75.64,
+          "high_ge0": 95.07,
+          "low_lem8": 28.12
+        },
+        "P2": {
+          "all": 35.61,
+          "high_ge0": 46.21,
+          "low_lem8": 13.75
+        },
+        "P3": {
+          "all": 64.57,
+          "high_ge0": 61.93,
+          "low_lem8": 66.38
+        },
+        "P4": {
+          "all": 61.14,
+          "high_ge0": 59.93,
+          "low_lem8": 63.5
+        },
+        "Costas": {
+          "all": 68.82,
+          "high_ge0": 68.07,
+          "low_lem8": 61.25
+        },
+        "T1": {
+          "all": 77.71,
+          "high_ge0": 86.57,
+          "low_lem8": 55.25
+        },
+        "T2": {
+          "all": 70.21,
+          "high_ge0": 85.57,
+          "low_lem8": 38.38
+        },
+        "T3": {
+          "all": 81.18,
+          "high_ge0": 90.86,
+          "low_lem8": 54.12
+        },
+        "T4": {
+          "all": 69.57,
+          "high_ge0": 81.64,
+          "low_lem8": 38.62
+        }
+      }
+    },
+    "jsot_coevolve_v3_40ep_ema": {
+      "n": 47600,
+      "accuracy": 0.6855672268907563,
+      "overlap_m14_p4_acc": 0.651235294117647,
+      "high_ge0_acc": 0.7689915966386555,
+      "high_0_4_acc": 0.7657843137254902,
+      "high_6_12_acc": 0.7713970588235294,
+      "mid_m6_m2_acc": 0.7617647058823529,
+      "low_lem8_acc": 0.4824264705882353,
+      "macro_f1": 0.6863058551198447,
+      "nll": 1.3794584274291992,
+      "ece": 0.18736436995497646,
+      "aurc_maxprob": 0.15411723713193143,
+      "pair_ge0": [
+        {
+          "class_name": "P2",
+          "n": 1400,
+          "correct": 605,
+          "acc_pct": 43.21,
+          "to_rival": 114,
+          "to_other": 681
+        },
+        {
+          "class_name": "P4",
+          "n": 1400,
+          "correct": 790,
+          "acc_pct": 56.43,
+          "to_rival": 145,
+          "to_other": 465
+        }
+      ],
+      "per_snr_pct": {
+        "-14": 26.79,
+        "-12": 40.35,
+        "-10": 57.18,
+        "-8": 68.65,
+        "-6": 74.5,
+        "-4": 76.03,
+        "-2": 78.0,
+        "0": 76.91,
+        "2": 77.21,
+        "4": 75.62,
+        "6": 76.65,
+        "8": 77.03,
+        "10": 77.91,
+        "12": 76.97
+      },
+      "per_class_pct": {
+        "2FSK": {
+          "all": 54.46,
+          "high_ge0": 58.79,
+          "low_lem8": 40.12
+        },
+        "4FSK": {
+          "all": 60.79,
+          "high_ge0": 83.57,
+          "low_lem8": 14.25
+        },
+        "BPSK": {
+          "all": 80.5,
+          "high_ge0": 95.36,
+          "low_lem8": 46.88
+        },
+        "EQFM": {
+          "all": 65.68,
+          "high_ge0": 62.43,
+          "low_lem8": 64.38
+        },
+        "FRANK": {
+          "all": 48.86,
+          "high_ge0": 52.64,
+          "low_lem8": 42.0
+        },
+        "LFM": {
+          "all": 61.46,
+          "high_ge0": 64.5,
+          "low_lem8": 53.37
+        },
+        "NS": {
+          "all": 97.18,
+          "high_ge0": 99.36,
+          "low_lem8": 91.5
+        },
+        "SFM": {
+          "all": 79.39,
+          "high_ge0": 96.86,
+          "low_lem8": 40.5
+        },
+        "P1": {
+          "all": 77.5,
+          "high_ge0": 97.14,
+          "low_lem8": 30.88
+        },
+        "P2": {
+          "all": 34.93,
+          "high_ge0": 43.21,
+          "low_lem8": 17.38
+        },
+        "P3": {
+          "all": 73.21,
+          "high_ge0": 73.36,
+          "low_lem8": 68.75
+        },
+        "P4": {
+          "all": 59.61,
+          "high_ge0": 56.43,
+          "low_lem8": 65.38
+        },
+        "Costas": {
+          "all": 60.61,
+          "high_ge0": 63.29,
+          "low_lem8": 47.88
+        },
+        "T1": {
+          "all": 83.86,
+          "high_ge0": 94.36,
+          "low_lem8": 60.12
+        },
+        "T2": {
+          "all": 72.14,
+          "high_ge0": 86.0,
+          "low_lem8": 42.12
+        },
+        "T3": {
+          "all": 82.25,
+          "high_ge0": 94.36,
+          "low_lem8": 51.5
+        },
+        "T4": {
+          "all": 73.04,
+          "high_ge0": 85.64,
+          "low_lem8": 43.12
+        }
+      }
+    },
+    "jsot_coevolve_v3_40ep_student": {
+      "n": 47600,
+      "accuracy": 0.6883613445378152,
+      "overlap_m14_p4_acc": 0.6546470588235294,
+      "high_ge0_acc": 0.7701680672268908,
+      "high_0_4_acc": 0.7668627450980392,
+      "high_6_12_acc": 0.7726470588235295,
+      "mid_m6_m2_acc": 0.7608823529411765,
+      "low_lem8_acc": 0.49080882352941174,
+      "macro_f1": 0.6892074531615898,
+      "nll": 1.3670507669448853,
+      "ece": 0.1873001129422806,
+      "aurc_maxprob": 0.1519993570310514,
+      "pair_ge0": [
+        {
+          "class_name": "P2",
+          "n": 1400,
+          "correct": 611,
+          "acc_pct": 43.64,
+          "to_rival": 121,
+          "to_other": 668
+        },
+        {
+          "class_name": "P4",
+          "n": 1400,
+          "correct": 808,
+          "acc_pct": 57.71,
+          "to_rival": 145,
+          "to_other": 447
+        }
+      ],
+      "per_snr_pct": {
+        "-14": 27.68,
+        "-12": 41.5,
+        "-10": 58.26,
+        "-8": 68.88,
+        "-6": 74.41,
+        "-4": 75.91,
+        "-2": 77.94,
+        "0": 77.0,
+        "2": 77.32,
+        "4": 75.74,
+        "6": 76.74,
+        "8": 77.53,
+        "10": 77.88,
+        "12": 76.91
+      },
+      "per_class_pct": {
+        "2FSK": {
+          "all": 54.79,
+          "high_ge0": 58.36,
+          "low_lem8": 43.0
+        },
+        "4FSK": {
+          "all": 62.61,
+          "high_ge0": 84.36,
+          "low_lem8": 17.5
+        },
+        "BPSK": {
+          "all": 81.54,
+          "high_ge0": 95.29,
+          "low_lem8": 50.38
+        },
+        "EQFM": {
+          "all": 64.68,
+          "high_ge0": 61.71,
+          "low_lem8": 62.62
+        },
+        "FRANK": {
+          "all": 49.11,
+          "high_ge0": 53.79,
+          "low_lem8": 40.88
+        },
+        "LFM": {
+          "all": 62.11,
+          "high_ge0": 66.14,
+          "low_lem8": 52.38
+        },
+        "NS": {
+          "all": 96.96,
+          "high_ge0": 99.29,
+          "low_lem8": 90.88
+        },
+        "SFM": {
+          "all": 80.25,
+          "high_ge0": 96.79,
+          "low_lem8": 43.38
+        },
+        "P1": {
+          "all": 78.18,
+          "high_ge0": 96.93,
+          "low_lem8": 33.75
+        },
+        "P2": {
+          "all": 34.93,
+          "high_ge0": 43.64,
+          "low_lem8": 16.5
+        },
+        "P3": {
+          "all": 73.07,
+          "high_ge0": 73.93,
+          "low_lem8": 68.0
+        },
+        "P4": {
+          "all": 59.93,
+          "high_ge0": 57.71,
+          "low_lem8": 64.38
+        },
+        "Costas": {
+          "all": 60.57,
+          "high_ge0": 63.36,
+          "low_lem8": 48.5
+        },
+        "T1": {
+          "all": 83.25,
+          "high_ge0": 93.36,
+          "low_lem8": 60.12
+        },
+        "T2": {
+          "all": 72.29,
+          "high_ge0": 85.64,
+          "low_lem8": 43.38
+        },
+        "T3": {
+          "all": 82.64,
+          "high_ge0": 93.79,
+          "low_lem8": 54.25
+        },
+        "T4": {
+          "all": 73.32,
+          "high_ge0": 85.21,
+          "low_lem8": 44.5
+        }
+      }
+    }
+  },
+  "paired_test": {
+    "jsot_ema_vs_bal40_ema": {
+      "delta_all_pp": -0.439,
+      "delta_high_ge0_pp": -0.202,
+      "delta_low_lem8_pp": -0.721,
+      "a_only_correct": 2506,
+      "b_only_correct": 2715,
+      "mcnemar_chi2": 8.29,
+      "mcnemar_z": -2.89
+    },
+    "jsot_ema_vs_ucot_ema": {
+      "delta_all_pp": 1.181,
+      "delta_high_ge0_pp": 2.235,
+      "delta_low_lem8_pp": -0.691,
+      "a_only_correct": 3454,
+      "b_only_correct": 2892,
+      "mcnemar_chi2": 49.59,
+      "mcnemar_z": 7.05
+    },
+    "jsot_ema_vs_b1": {
+      "delta_all_pp": 4.966,
+      "delta_high_ge0_pp": -4.504,
+      "delta_low_lem8_pp": 17.294,
+      "a_only_correct": 8759,
+      "b_only_correct": 6395,
+      "mcnemar_chi2": 368.47,
+      "mcnemar_z": 19.2
+    },
+    "jsot_stu_vs_bal40_ema": {
+      "delta_all_pp": -0.16,
+      "delta_high_ge0_pp": -0.084,
+      "delta_low_lem8_pp": 0.118,
+      "a_only_correct": 2611,
+      "b_only_correct": 2687,
+      "mcnemar_chi2": 1.06,
+      "mcnemar_z": -1.04
+    }
+  }
+}

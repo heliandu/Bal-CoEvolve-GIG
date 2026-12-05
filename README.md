@@ -1,6 +1,8 @@
-# Bal-CoEvolve-GIG & UCOT-SSL: 1%-Labeled Radar Intra-Pulse Modulation Semi-Supervised Recognition
+# Bal-CoEvolve-GIG, UCOT-SSL & JS-OT Co-Evolution: 1%-Labeled Radar Intra-Pulse Modulation Semi-Supervised Recognition
 
-> **当前分支 `ucot-ssl` 新增**：零额外参数 **UCOT-SSL**（40-Epoch 审计 **`75.37%`**, `NLL=0.8268`, `ECE=0.0740`, `P2=543/600`）完整独立模块化代码（[`ucot_ssl/`](./ucot_ssl/)）、方法说明（[`docs/UCOT-SSL_方法说明.md`](./docs/UCOT-SSL_方法说明.md)）与 40 轮审计结果（[`results/ucot_ssl_40ep/`](./results/ucot_ssl_40ep/)）。详见 **[README_UCOT_SSL.md](./README_UCOT_SSL.md)**。
+> **当前分支 `js-ot` 新增**：双模块精简架构 **JS-OT Co-Evolution**（零额外推理参数 `extra_infer_params = 0`，40-Epoch 直达波盲测 EMA **`76.24%`** / Student **`76.72%`**，`SFM_hi = 99.83%`，`4FSK_hi = 89.83%`，`AURC = 0.0555`，6 径多径跨信道零样本 **`68.84%`**）独立模块化代码（[`jsot_coevolve/`](./jsot_coevolve/)）、框架图与方法说明（[`docs/JS-OT_方法说明.md`](./docs/JS-OT_方法说明.md)）及完整审计结果（[`results/jsot_coevolve_v3_40ep/`](./results/jsot_coevolve_v3_40ep/)）。详见 **[README_JS_OT.md](./README_JS_OT.md)**。
+>
+> 仓库同时包含零额外参数 **UCOT-SSL**（[`ucot_ssl/`](./ucot_ssl/)，详见 **[README_UCOT_SSL.md](./README_UCOT_SSL.md)**）与 **Bal-CoEvolve-GIG**（[`bal_coevolve_gig/`](./bal_coevolve_gig/)）。
 
 本仓库同时包含 **Bal-CoEvolve-GIG** 方法的独立完整代码（已适配 **Google Colab Pro / Linux** 与 **Windows GPU** 双平台）、5 组 50-Epoch 标准消融主程序、Colab Pro 一键启动笔记本，以及最新 50-Epoch 消融实验结果与审计记录。
 
