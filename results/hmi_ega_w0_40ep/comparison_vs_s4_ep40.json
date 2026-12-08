@@ -1,0 +1,39 @@
+{
+  "target_epoch": 40,
+  "w0_sha256": "fca71d0da296de3ba60b4476e8b85757d8e5b823cd0d954d43a4709068727e5f",
+  "arms": {
+    "hmi_ega_w0": {
+      "audit": {
+        "status": "PASS",
+        "arm": "hmi_ega_w0",
+        "epoch": 40,
+        "w0_sha256": "fca71d0da296de3ba60b4476e8b85757d8e5b823cd0d954d43a4709068727e5f",
+        "gig_projector_added": false,
+        "extra_infer_params": 0,
+        "max_prob_diff": 0.0,
+        "test_opened": false,
+        "u_labels_read": false,
+        "snr_used_in_fit": false,
+        "val_accuracy": 0.7959358288770053,
+        "high_accuracy": 0.9523529411764706,
+        "low_accuracy": 0.6150588235294118,
+        "very_low_accuracy": 0.54125,
+        "sfm_hi": 0.9866666666666667,
+        "fsk4_hi": 0.875,
+        "fsk2_hi": 0.8116666666666666,
+        "ece": 0.039914759952116796,
+        "nll": 0.6579917073249817,
+        "skipped_total": 9
+      },
+      "vs_s4_full_jsot": {
+        "delta_ema_pp": -0.075,
+        "delta_stu_pp": -0.011,
+        "delta_high_pp": 0.01,
+        "delta_low_pp": -0.229,
+        "delta_vlow_pp": -0.257,
+        "delta_ece": -0.0118,
+        "delta_nll": -0.0222
+      }
+    }
+  }
+}

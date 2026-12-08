@@ -1,6 +1,8 @@
-# Bal-CoEvolve-GIG, UCOT-SSL & JS-OT Co-Evolution: 1%-Labeled Radar Intra-Pulse Modulation Semi-Supervised Recognition
+# Bal-CoEvolve-GIG, UCOT-SSL, JS-OT & HMI-OT+EGA-KL: 1%-Labeled Radar Intra-Pulse Modulation Semi-Supervised Recognition
 
-> **当前分支 `js-ot` 新增**：双模块精简架构 **JS-OT Co-Evolution**（零额外推理参数 `extra_infer_params = 0`，40-Epoch 直达波盲测 EMA **`76.24%`** / Student **`76.72%`**，`SFM_hi = 99.83%`，`4FSK_hi = 89.83%`，`AURC = 0.0555`，6 径多径跨信道零样本 **`68.84%`**）独立模块化代码（[`jsot_coevolve/`](./jsot_coevolve/)）、框架图与方法说明（[`docs/JS-OT_方法说明.md`](./docs/JS-OT_方法说明.md)）及完整审计结果（[`results/jsot_coevolve_v3_40ep/`](./results/jsot_coevolve_v3_40ep/)）。详见 **[README_JS_OT.md](./README_JS_OT.md)**。
+> **当前分支 `hmi-ega-w0` 新增**：统一 `w0_sup_warmup` 起点下**训练与推理全程零网络结构改动**的 **HMI-OT + EGA-KL (`hmi_ega_w0`)**（`gig_projector_added = False`、`extra_infer_params = 0`，40-Epoch 未见直达波测试集 EMA **`79.25%`** / 验证集 **`79.59%`**，高信噪比 **`94.85%`**，`ECE = 0.0431`，`NLL = 0.6594`，`AURC = 0.0417`），代码位于 [`hmi_ega_w0/`](./hmi_ega_w0/)，完整审计结果位于 [`results/hmi_ega_w0_40ep/`](./results/hmi_ega_w0_40ep/)。详见 **[README_HMI_EGA_W0.md](./README_HMI_EGA_W0.md)**。
+>
+> **分支 `js-ot`**：双模块精简架构 **JS-OT Co-Evolution**（零额外推理参数 `extra_infer_params = 0`，40-Epoch 直达波盲测 EMA **`76.24%`** / Student **`76.72%`**，`SFM_hi = 99.83%`，`4FSK_hi = 89.83%`，`AURC = 0.0555`，6 径多径跨信道零样本 **`68.84%`**）独立模块化代码（[`jsot_coevolve/`](./jsot_coevolve/)）、框架图与方法说明（[`docs/JS-OT_方法说明.md`](./docs/JS-OT_方法说明.md)）及完整审计结果（[`results/jsot_coevolve_v3_40ep/`](./results/jsot_coevolve_v3_40ep/)）。详见 **[README_JS_OT.md](./README_JS_OT.md)**。
 >
 > 仓库同时包含零额外参数 **UCOT-SSL**（[`ucot_ssl/`](./ucot_ssl/)，详见 **[README_UCOT_SSL.md](./README_UCOT_SSL.md)**）与 **Bal-CoEvolve-GIG**（[`bal_coevolve_gig/`](./bal_coevolve_gig/)）。
 
