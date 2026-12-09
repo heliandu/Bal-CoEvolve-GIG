@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "arm": "m2_hmi_only",
+  "epoch": 40,
+  "w0_sha256": "fca71d0da296de3ba60b4476e8b85757d8e5b823cd0d954d43a4709068727e5f",
+  "extra_infer_params": 0,
+  "max_prob_diff": 0.0,
+  "test_opened": false,
+  "u_labels_read": false,
+  "snr_used_in_fit": false,
+  "val_accuracy": 0.7705614973262032,
+  "high_accuracy": 0.9420588235294117,
+  "low_accuracy": 0.5719411764705883,
+  "very_low_accuracy": 0.49529411764705883,
+  "sfm_hi": 1.0,
+  "fsk4_hi": 0.8783333333333333,
+  "fsk2_hi": 0.6816666666666666,
+  "ece": 0.049372790011970764,
+  "nll": 0.7380350828170776,
+  "skipped_total": 11
+}

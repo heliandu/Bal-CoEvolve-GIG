@@ -1,0 +1,5145 @@
+{
+  "dataset": "radar17_direct_m16_p4_v1",
+  "test_n": 37400,
+  "w0_sha256": "fca71d0da296de3ba60b4476e8b85757d8e5b823cd0d954d43a4709068727e5f",
+  "extra_infer_params": 0,
+  "stages": {
+    "m3_full": {
+      "desc": "M3: Single-Space Parallel Decoupled Slim HMI-OT + Balanced 0.5/0.5 EGA-KL (0 extra infer params)",
+      "ema": {
+        "n": 37400,
+        "accuracy": 0.7944652406417112,
+        "high_n": 10200,
+        "high_accuracy": 0.9440196078431372,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 478,
+            "to_rival": 122,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 552,
+            "to_rival": 48,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 800,
+            "accuracy": 0.23529411764705882,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 21,
+                "to_rival": 23,
+                "to_other": 156
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 59,
+                "to_rival": 14,
+                "to_other": 127
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1462,
+            "accuracy": 0.43,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 50,
+                "to_rival": 48,
+                "to_other": 102
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 131,
+                "to_rival": 15,
+                "to_other": 54
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2218,
+            "accuracy": 0.6523529411764706,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 91,
+                "to_rival": 43,
+                "to_other": 66
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 159,
+                "to_rival": 24,
+                "to_other": 17
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2865,
+            "accuracy": 0.8426470588235294,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 116,
+                "to_rival": 39,
+                "to_other": 45
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 171,
+                "to_rival": 23,
+                "to_other": 6
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3106,
+            "accuracy": 0.9135294117647059,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 144,
+                "to_rival": 35,
+                "to_other": 21
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 177,
+                "to_rival": 21,
+                "to_other": 2
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3204,
+            "accuracy": 0.9423529411764706,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 155,
+                "to_rival": 38,
+                "to_other": 7
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 178,
+                "to_rival": 22,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3219,
+            "accuracy": 0.946764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 169,
+                "to_rival": 31,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3210,
+            "accuracy": 0.9441176470588235,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 162,
+                "to_rival": 38,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 188,
+                "to_rival": 12,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3198,
+            "accuracy": 0.9405882352941176,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 164,
+                "to_rival": 36,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 184,
+                "to_rival": 16,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3206,
+            "accuracy": 0.9429411764705883,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 156,
+                "to_rival": 44,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 181,
+                "to_rival": 19,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3225,
+            "accuracy": 0.9485294117647058,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 158,
+                "to_rival": 42,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 187,
+                "to_rival": 13,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.614764705882353,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.5400735294117647,
+        "mid_accuracy": 0.9444117647058824,
+        "macro_f1": 0.7930107711629578,
+        "low_macro_f1": 0.6088801108767153,
+        "high_macro_f1": 0.9440416441047248,
+        "nll": 0.682833194732666,
+        "ece": 0.05266234473987697,
+        "low_nll": 1.2497674226760864,
+        "high_nll": 0.2148045152425766,
+        "aurc_maxprob": 0.04641908462222837,
+        "low_aurc_maxprob": 0.13947992775989884,
+        "gt_m6": 0.9445882352941176,
+        "le_m6": 0.6693627450980392,
+        "aurc_ent": 0.04763376801302026,
+        "per_class": {
+          "2FSK": {
+            "all": 65.86,
+            "high": 78.83,
+            "low": 49.2
+          },
+          "4FSK": {
+            "all": 61.82,
+            "high": 86.5,
+            "low": 33.3
+          },
+          "BPSK": {
+            "all": 81.0,
+            "high": 100.0,
+            "low": 58.3
+          },
+          "EQFM": {
+            "all": 92.86,
+            "high": 100.0,
+            "low": 84.3
+          },
+          "FRANK": {
+            "all": 76.55,
+            "high": 90.5,
+            "low": 60.4
+          },
+          "LFM": {
+            "all": 86.68,
+            "high": 100.0,
+            "low": 70.7
+          },
+          "NS": {
+            "all": 93.27,
+            "high": 100.0,
+            "low": 85.3
+          },
+          "SFM": {
+            "all": 76.95,
+            "high": 99.5,
+            "low": 49.8
+          },
+          "P1": {
+            "all": 79.82,
+            "high": 100.0,
+            "low": 55.7
+          },
+          "P2": {
+            "all": 63.0,
+            "high": 79.67,
+            "low": 42.2
+          },
+          "P3": {
+            "all": 77.5,
+            "high": 82.67,
+            "low": 70.6
+          },
+          "P4": {
+            "all": 81.55,
+            "high": 92.0,
+            "low": 69.7
+          },
+          "Costas": {
+            "all": 84.68,
+            "high": 95.67,
+            "low": 71.0
+          },
+          "T1": {
+            "all": 83.41,
+            "high": 99.83,
+            "low": 63.6
+          },
+          "T2": {
+            "all": 83.14,
+            "high": 100.0,
+            "low": 62.9
+          },
+          "T3": {
+            "all": 84.5,
+            "high": 100.0,
+            "low": 66.0
+          },
+          "T4": {
+            "all": 78.0,
+            "high": 99.67,
+            "low": 52.1
+          }
+        }
+      },
+      "student": {
+        "n": 37400,
+        "accuracy": 0.7940909090909091,
+        "high_n": 10200,
+        "high_accuracy": 0.9443137254901961,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 478,
+            "to_rival": 122,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 553,
+            "to_rival": 47,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 802,
+            "accuracy": 0.23588235294117646,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 22,
+                "to_rival": 22,
+                "to_other": 156
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 60,
+                "to_rival": 13,
+                "to_other": 127
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1464,
+            "accuracy": 0.43058823529411766,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 51,
+                "to_rival": 50,
+                "to_other": 99
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 130,
+                "to_rival": 14,
+                "to_other": 56
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2210,
+            "accuracy": 0.65,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 87,
+                "to_rival": 47,
+                "to_other": 66
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 160,
+                "to_rival": 23,
+                "to_other": 17
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2859,
+            "accuracy": 0.8408823529411765,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 113,
+                "to_rival": 40,
+                "to_other": 47
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 174,
+                "to_rival": 19,
+                "to_other": 7
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3103,
+            "accuracy": 0.9126470588235294,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 143,
+                "to_rival": 36,
+                "to_other": 21
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 178,
+                "to_rival": 20,
+                "to_other": 2
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3200,
+            "accuracy": 0.9411764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 154,
+                "to_rival": 38,
+                "to_other": 8
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3218,
+            "accuracy": 0.9464705882352941,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 169,
+                "to_rival": 31,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3211,
+            "accuracy": 0.9444117647058824,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 162,
+                "to_rival": 38,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 188,
+                "to_rival": 12,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3201,
+            "accuracy": 0.9414705882352942,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 164,
+                "to_rival": 36,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3208,
+            "accuracy": 0.9435294117647058,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 156,
+                "to_rival": 44,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 181,
+                "to_rival": 19,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3223,
+            "accuracy": 0.9479411764705883,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 158,
+                "to_rival": 42,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 187,
+                "to_rival": 13,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.614,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.5393382352941176,
+        "mid_accuracy": 0.9440196078431372,
+        "macro_f1": 0.7926664543460284,
+        "low_macro_f1": 0.6077883654122801,
+        "high_macro_f1": 0.9443281818380821,
+        "nll": 0.684134304523468,
+        "ece": 0.05383371600612279,
+        "low_nll": 1.2520794868469238,
+        "high_nll": 0.2151031792163849,
+        "aurc_maxprob": 0.046864283289942965,
+        "low_aurc_maxprob": 0.14011518376536794,
+        "gt_m6": 0.944764705882353,
+        "le_m6": 0.6685294117647059,
+        "aurc_ent": 0.04810845298628245,
+        "per_class": {
+          "2FSK": {
+            "all": 66.36,
+            "high": 78.83,
+            "low": 50.3
+          },
+          "4FSK": {
+            "all": 61.59,
+            "high": 86.33,
+            "low": 33.0
+          },
+          "BPSK": {
+            "all": 80.91,
+            "high": 100.0,
+            "low": 58.1
+          },
+          "EQFM": {
+            "all": 92.82,
+            "high": 100.0,
+            "low": 84.2
+          },
+          "FRANK": {
+            "all": 76.45,
+            "high": 90.33,
+            "low": 60.4
+          },
+          "LFM": {
+            "all": 86.5,
+            "high": 100.0,
+            "low": 70.3
+          },
+          "NS": {
+            "all": 93.41,
+            "high": 100.0,
+            "low": 85.6
+          },
+          "SFM": {
+            "all": 76.0,
+            "high": 99.67,
+            "low": 47.6
+          },
+          "P1": {
+            "all": 78.86,
+            "high": 100.0,
+            "low": 53.7
+          },
+          "P2": {
+            "all": 62.68,
+            "high": 79.67,
+            "low": 41.6
+          },
+          "P3": {
+            "all": 78.05,
+            "high": 83.17,
+            "low": 71.4
+          },
+          "P4": {
+            "all": 81.86,
+            "high": 92.17,
+            "low": 70.2
+          },
+          "Costas": {
+            "all": 85.32,
+            "high": 95.67,
+            "low": 72.4
+          },
+          "T1": {
+            "all": 83.27,
+            "high": 99.83,
+            "low": 63.3
+          },
+          "T2": {
+            "all": 82.59,
+            "high": 100.0,
+            "low": 61.9
+          },
+          "T3": {
+            "all": 84.59,
+            "high": 100.0,
+            "low": 66.2
+          },
+          "T4": {
+            "all": 78.68,
+            "high": 99.67,
+            "low": 53.6
+          }
+        }
+      }
+    },
+    "m2_hmi_only": {
+      "desc": "M2: Module 1 Slim Probed HMI-OT Only (no decoupled metric projector, no EGA-KL)",
+      "ema": {
+        "n": 37400,
+        "accuracy": 0.7702139037433156,
+        "high_n": 10200,
+        "high_accuracy": 0.9393137254901961,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 479,
+            "to_rival": 121,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 545,
+            "to_rival": 55,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 711,
+            "accuracy": 0.20911764705882352,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 15,
+                "to_rival": 21,
+                "to_other": 164
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 52,
+                "to_rival": 5,
+                "to_other": 143
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1296,
+            "accuracy": 0.3811764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 23,
+                "to_rival": 40,
+                "to_other": 137
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 119,
+                "to_rival": 17,
+                "to_other": 64
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 1982,
+            "accuracy": 0.5829411764705882,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 40,
+                "to_rival": 51,
+                "to_other": 109
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 144,
+                "to_rival": 31,
+                "to_other": 25
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2669,
+            "accuracy": 0.785,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 87,
+                "to_rival": 37,
+                "to_other": 76
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 161,
+                "to_rival": 26,
+                "to_other": 13
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3018,
+            "accuracy": 0.8876470588235295,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 128,
+                "to_rival": 34,
+                "to_other": 38
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 173,
+                "to_rival": 24,
+                "to_other": 3
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3148,
+            "accuracy": 0.9258823529411765,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 151,
+                "to_rival": 31,
+                "to_other": 18
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 176,
+                "to_rival": 24,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3199,
+            "accuracy": 0.9408823529411765,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 170,
+                "to_rival": 27,
+                "to_other": 3
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 177,
+                "to_rival": 23,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3202,
+            "accuracy": 0.941764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 162,
+                "to_rival": 38,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3195,
+            "accuracy": 0.9397058823529412,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 165,
+                "to_rival": 35,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3185,
+            "accuracy": 0.9367647058823529,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 156,
+                "to_rival": 44,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3201,
+            "accuracy": 0.9414705882352942,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 158,
+                "to_rival": 42,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 187,
+                "to_rival": 13,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.5691764705882353,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.48955882352941177,
+        "mid_accuracy": 0.9361764705882353,
+        "macro_f1": 0.7681504039665257,
+        "low_macro_f1": 0.558673071716015,
+        "high_macro_f1": 0.9394087415567157,
+        "nll": 0.7357001304626465,
+        "ece": 0.04886280347757477,
+        "low_nll": 1.3399853706359863,
+        "high_nll": 0.24341455101966858,
+        "aurc_maxprob": 0.053382205349078164,
+        "low_aurc_maxprob": 0.17164967367369122,
+        "gt_m6": 0.9401176470588235,
+        "le_m6": 0.6286274509803922,
+        "aurc_ent": 0.05424222182174439,
+        "per_class": {
+          "2FSK": {
+            "all": 60.82,
+            "high": 70.33,
+            "low": 46.4
+          },
+          "4FSK": {
+            "all": 56.41,
+            "high": 87.17,
+            "low": 22.4
+          },
+          "BPSK": {
+            "all": 76.82,
+            "high": 100.0,
+            "low": 49.5
+          },
+          "EQFM": {
+            "all": 91.5,
+            "high": 100.0,
+            "low": 81.3
+          },
+          "FRANK": {
+            "all": 75.5,
+            "high": 87.83,
+            "low": 60.3
+          },
+          "LFM": {
+            "all": 90.18,
+            "high": 100.0,
+            "low": 78.4
+          },
+          "NS": {
+            "all": 92.36,
+            "high": 100.0,
+            "low": 83.3
+          },
+          "SFM": {
+            "all": 77.18,
+            "high": 99.83,
+            "low": 51.3
+          },
+          "P1": {
+            "all": 73.55,
+            "high": 100.0,
+            "low": 42.0
+          },
+          "P2": {
+            "all": 57.05,
+            "high": 79.83,
+            "low": 29.3
+          },
+          "P3": {
+            "all": 79.09,
+            "high": 88.17,
+            "low": 69.6
+          },
+          "P4": {
+            "all": 78.73,
+            "high": 90.83,
+            "low": 64.9
+          },
+          "Costas": {
+            "all": 80.45,
+            "high": 93.67,
+            "low": 63.1
+          },
+          "T1": {
+            "all": 81.41,
+            "high": 99.33,
+            "low": 59.8
+          },
+          "T2": {
+            "all": 78.59,
+            "high": 100.0,
+            "low": 53.9
+          },
+          "T3": {
+            "all": 84.18,
+            "high": 100.0,
+            "low": 65.3
+          },
+          "T4": {
+            "all": 75.55,
+            "high": 99.83,
+            "low": 46.8
+          }
+        }
+      },
+      "student": {
+        "n": 37400,
+        "accuracy": 0.7705882352941177,
+        "high_n": 10200,
+        "high_accuracy": 0.9392156862745098,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 476,
+            "to_rival": 124,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 547,
+            "to_rival": 53,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 727,
+            "accuracy": 0.21382352941176472,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 14,
+                "to_rival": 20,
+                "to_other": 166
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 52,
+                "to_rival": 4,
+                "to_other": 144
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1303,
+            "accuracy": 0.38323529411764706,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 17,
+                "to_rival": 43,
+                "to_other": 140
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 122,
+                "to_rival": 14,
+                "to_other": 64
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 1984,
+            "accuracy": 0.5835294117647059,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 40,
+                "to_rival": 51,
+                "to_other": 109
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 146,
+                "to_rival": 30,
+                "to_other": 24
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2658,
+            "accuracy": 0.7817647058823529,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 85,
+                "to_rival": 38,
+                "to_other": 77
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 164,
+                "to_rival": 23,
+                "to_other": 13
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3018,
+            "accuracy": 0.8876470588235295,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 128,
+                "to_rival": 34,
+                "to_other": 38
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 175,
+                "to_rival": 22,
+                "to_other": 3
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3148,
+            "accuracy": 0.9258823529411765,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 150,
+                "to_rival": 32,
+                "to_other": 18
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 178,
+                "to_rival": 22,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3198,
+            "accuracy": 0.9405882352941176,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 169,
+                "to_rival": 28,
+                "to_other": 3
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 177,
+                "to_rival": 23,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3204,
+            "accuracy": 0.9423529411764706,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 162,
+                "to_rival": 38,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3194,
+            "accuracy": 0.9394117647058824,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 163,
+                "to_rival": 37,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 180,
+                "to_rival": 20,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3185,
+            "accuracy": 0.9367647058823529,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 155,
+                "to_rival": 45,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 180,
+                "to_rival": 20,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3201,
+            "accuracy": 0.9414705882352942,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 158,
+                "to_rival": 42,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 187,
+                "to_rival": 13,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.57,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.49058823529411766,
+        "mid_accuracy": 0.9362745098039216,
+        "macro_f1": 0.7683824101084953,
+        "low_macro_f1": 0.5587278231333394,
+        "high_macro_f1": 0.9392903568230205,
+        "nll": 0.736724317073822,
+        "ece": 0.0495890161873185,
+        "low_nll": 1.342188835144043,
+        "high_nll": 0.2435198575258255,
+        "aurc_maxprob": 0.053415074030713404,
+        "low_aurc_maxprob": 0.17190209410630225,
+        "gt_m6": 0.9401176470588235,
+        "le_m6": 0.629313725490196,
+        "aurc_ent": 0.054264253107492125,
+        "per_class": {
+          "2FSK": {
+            "all": 61.32,
+            "high": 70.33,
+            "low": 47.6
+          },
+          "4FSK": {
+            "all": 56.36,
+            "high": 87.17,
+            "low": 22.3
+          },
+          "BPSK": {
+            "all": 76.77,
+            "high": 100.0,
+            "low": 49.4
+          },
+          "EQFM": {
+            "all": 91.82,
+            "high": 100.0,
+            "low": 82.0
+          },
+          "FRANK": {
+            "all": 74.91,
+            "high": 87.33,
+            "low": 59.6
+          },
+          "LFM": {
+            "all": 90.27,
+            "high": 100.0,
+            "low": 78.6
+          },
+          "NS": {
+            "all": 92.77,
+            "high": 100.0,
+            "low": 84.2
+          },
+          "SFM": {
+            "all": 76.91,
+            "high": 99.83,
+            "low": 50.6
+          },
+          "P1": {
+            "all": 73.27,
+            "high": 100.0,
+            "low": 41.4
+          },
+          "P2": {
+            "all": 56.41,
+            "high": 79.33,
+            "low": 28.4
+          },
+          "P3": {
+            "all": 79.86,
+            "high": 88.5,
+            "low": 70.8
+          },
+          "P4": {
+            "all": 79.36,
+            "high": 91.17,
+            "low": 65.9
+          },
+          "Costas": {
+            "all": 81.18,
+            "high": 93.83,
+            "low": 64.5
+          },
+          "T1": {
+            "all": 81.05,
+            "high": 99.33,
+            "low": 59.0
+          },
+          "T2": {
+            "all": 77.86,
+            "high": 100.0,
+            "low": 52.3
+          },
+          "T3": {
+            "all": 84.41,
+            "high": 100.0,
+            "low": 65.8
+          },
+          "T4": {
+            "all": 75.45,
+            "high": 99.83,
+            "low": 46.6
+          }
+        }
+      }
+    },
+    "slim_d_mlp": {
+      "desc": "Unbalanced Single-Space Decoupled (A2)",
+      "ema": {
+        "n": 37400,
+        "accuracy": 0.7897326203208556,
+        "high_n": 10200,
+        "high_accuracy": 0.9362745098039216,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 481,
+            "to_rival": 119,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 547,
+            "to_rival": 53,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 781,
+            "accuracy": 0.22970588235294118,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 15,
+                "to_rival": 27,
+                "to_other": 158
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 57,
+                "to_rival": 12,
+                "to_other": 131
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1435,
+            "accuracy": 0.42205882352941176,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 44,
+                "to_rival": 44,
+                "to_other": 112
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 122,
+                "to_rival": 22,
+                "to_other": 56
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2211,
+            "accuracy": 0.6502941176470588,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 71,
+                "to_rival": 47,
+                "to_other": 82
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 147,
+                "to_rival": 33,
+                "to_other": 20
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2862,
+            "accuracy": 0.841764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 107,
+                "to_rival": 36,
+                "to_other": 57
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 169,
+                "to_rival": 24,
+                "to_other": 7
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3094,
+            "accuracy": 0.91,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 140,
+                "to_rival": 34,
+                "to_other": 26
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 176,
+                "to_rival": 24,
+                "to_other": 0
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3191,
+            "accuracy": 0.9385294117647058,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 158,
+                "to_rival": 33,
+                "to_other": 9
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 177,
+                "to_rival": 23,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3213,
+            "accuracy": 0.945,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 171,
+                "to_rival": 27,
+                "to_other": 2
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 177,
+                "to_rival": 23,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3199,
+            "accuracy": 0.9408823529411765,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 33,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3184,
+            "accuracy": 0.9364705882352942,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 169,
+                "to_rival": 31,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 178,
+                "to_rival": 22,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3183,
+            "accuracy": 0.9361764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 157,
+                "to_rival": 43,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 186,
+                "to_rival": 14,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3183,
+            "accuracy": 0.9361764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 155,
+                "to_rival": 45,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 183,
+                "to_rival": 17,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.610764705882353,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.5359558823529412,
+        "mid_accuracy": 0.9414705882352942,
+        "macro_f1": 0.7877529769234495,
+        "low_macro_f1": 0.6041518504234711,
+        "high_macro_f1": 0.9358216804366581,
+        "nll": 0.6854528188705444,
+        "ece": 0.056032081607749154,
+        "low_nll": 1.2501109838485718,
+        "high_nll": 0.22810907661914825,
+        "aurc_maxprob": 0.043841080725029076,
+        "low_aurc_maxprob": 0.13968669822173324,
+        "gt_m6": 0.9389411764705883,
+        "le_m6": 0.6653921568627451,
+        "aurc_ent": 0.04483679946269174,
+        "per_class": {
+          "2FSK": {
+            "all": 56.77,
+            "high": 61.0,
+            "low": 45.0
+          },
+          "4FSK": {
+            "all": 61.82,
+            "high": 88.0,
+            "low": 32.3
+          },
+          "BPSK": {
+            "all": 80.77,
+            "high": 100.0,
+            "low": 57.8
+          },
+          "EQFM": {
+            "all": 92.5,
+            "high": 100.0,
+            "low": 83.5
+          },
+          "FRANK": {
+            "all": 75.73,
+            "high": 88.17,
+            "low": 60.9
+          },
+          "LFM": {
+            "all": 87.77,
+            "high": 100.0,
+            "low": 73.1
+          },
+          "NS": {
+            "all": 93.59,
+            "high": 100.0,
+            "low": 86.0
+          },
+          "SFM": {
+            "all": 77.91,
+            "high": 99.67,
+            "low": 51.7
+          },
+          "P1": {
+            "all": 79.45,
+            "high": 100.0,
+            "low": 54.8
+          },
+          "P2": {
+            "all": 61.55,
+            "high": 80.17,
+            "low": 37.7
+          },
+          "P3": {
+            "all": 82.68,
+            "high": 89.67,
+            "low": 74.0
+          },
+          "P4": {
+            "all": 79.86,
+            "high": 91.17,
+            "low": 67.1
+          },
+          "Costas": {
+            "all": 83.05,
+            "high": 95.33,
+            "low": 68.6
+          },
+          "T1": {
+            "all": 83.27,
+            "high": 98.83,
+            "low": 64.3
+          },
+          "T2": {
+            "all": 81.27,
+            "high": 100.0,
+            "low": 59.0
+          },
+          "T3": {
+            "all": 85.14,
+            "high": 100.0,
+            "low": 67.4
+          },
+          "T4": {
+            "all": 79.41,
+            "high": 99.67,
+            "low": 55.1
+          }
+        }
+      },
+      "student": {
+        "n": 37400,
+        "accuracy": 0.7889572192513369,
+        "high_n": 10200,
+        "high_accuracy": 0.9367647058823529,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 479,
+            "to_rival": 121,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 550,
+            "to_rival": 50,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 778,
+            "accuracy": 0.2288235294117647,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 13,
+                "to_rival": 29,
+                "to_other": 158
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 59,
+                "to_rival": 13,
+                "to_other": 128
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1430,
+            "accuracy": 0.42058823529411765,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 37,
+                "to_rival": 49,
+                "to_other": 114
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 124,
+                "to_rival": 21,
+                "to_other": 55
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2200,
+            "accuracy": 0.6470588235294118,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 68,
+                "to_rival": 49,
+                "to_other": 83
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 150,
+                "to_rival": 31,
+                "to_other": 19
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2849,
+            "accuracy": 0.8379411764705882,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 103,
+                "to_rival": 39,
+                "to_other": 58
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 172,
+                "to_rival": 21,
+                "to_other": 7
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3092,
+            "accuracy": 0.9094117647058824,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 138,
+                "to_rival": 34,
+                "to_other": 28
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 180,
+                "to_rival": 20,
+                "to_other": 0
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3189,
+            "accuracy": 0.9379411764705883,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 157,
+                "to_rival": 33,
+                "to_other": 10
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 178,
+                "to_rival": 22,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3213,
+            "accuracy": 0.945,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 171,
+                "to_rival": 27,
+                "to_other": 2
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 178,
+                "to_rival": 22,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3201,
+            "accuracy": 0.9414705882352942,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 166,
+                "to_rival": 34,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3186,
+            "accuracy": 0.9370588235294117,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 169,
+                "to_rival": 31,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3182,
+            "accuracy": 0.9358823529411765,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 155,
+                "to_rival": 45,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 186,
+                "to_rival": 14,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3187,
+            "accuracy": 0.9373529411764706,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 155,
+                "to_rival": 45,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.608764705882353,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.5336029411764706,
+        "mid_accuracy": 0.9414705882352942,
+        "macro_f1": 0.7870332535563417,
+        "low_macro_f1": 0.6017576295825788,
+        "high_macro_f1": 0.9363240124619201,
+        "nll": 0.6881735324859619,
+        "ece": 0.057649310587800755,
+        "low_nll": 1.2564787864685059,
+        "high_nll": 0.22728393971920013,
+        "aurc_maxprob": 0.04457942372927344,
+        "low_aurc_maxprob": 0.14115487033165655,
+        "gt_m6": 0.9393529411764706,
+        "le_m6": 0.6636274509803921,
+        "aurc_ent": 0.04564437067327779,
+        "per_class": {
+          "2FSK": {
+            "all": 57.32,
+            "high": 61.33,
+            "low": 45.5
+          },
+          "4FSK": {
+            "all": 61.55,
+            "high": 87.83,
+            "low": 32.1
+          },
+          "BPSK": {
+            "all": 80.27,
+            "high": 100.0,
+            "low": 56.7
+          },
+          "EQFM": {
+            "all": 92.45,
+            "high": 100.0,
+            "low": 83.4
+          },
+          "FRANK": {
+            "all": 75.45,
+            "high": 88.17,
+            "low": 60.6
+          },
+          "LFM": {
+            "all": 88.05,
+            "high": 100.0,
+            "low": 73.7
+          },
+          "NS": {
+            "all": 93.95,
+            "high": 100.0,
+            "low": 86.8
+          },
+          "SFM": {
+            "all": 76.95,
+            "high": 99.67,
+            "low": 49.6
+          },
+          "P1": {
+            "all": 78.32,
+            "high": 100.0,
+            "low": 52.4
+          },
+          "P2": {
+            "all": 60.55,
+            "high": 79.83,
+            "low": 35.9
+          },
+          "P3": {
+            "all": 83.18,
+            "high": 90.17,
+            "low": 74.7
+          },
+          "P4": {
+            "all": 80.73,
+            "high": 91.67,
+            "low": 68.5
+          },
+          "Costas": {
+            "all": 83.18,
+            "high": 95.33,
+            "low": 68.9
+          },
+          "T1": {
+            "all": 83.09,
+            "high": 98.83,
+            "low": 63.8
+          },
+          "T2": {
+            "all": 80.64,
+            "high": 100.0,
+            "low": 57.7
+          },
+          "T3": {
+            "all": 85.68,
+            "high": 100.0,
+            "low": 68.5
+          },
+          "T4": {
+            "all": 79.86,
+            "high": 99.67,
+            "low": 56.1
+          }
+        }
+      }
+    },
+    "hmi_ega_w0": {
+      "desc": "Dual-Native-Space HMI-OT + EGA-KL",
+      "ema": {
+        "n": 37400,
+        "accuracy": 0.7925401069518716,
+        "high_n": 10200,
+        "high_accuracy": 0.9485294117647058,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 484,
+            "to_rival": 116,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 556,
+            "to_rival": 44,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 779,
+            "accuracy": 0.22911764705882354,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 15,
+                "to_rival": 26,
+                "to_other": 159
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 54,
+                "to_rival": 11,
+                "to_other": 135
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1392,
+            "accuracy": 0.40941176470588236,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 38,
+                "to_rival": 45,
+                "to_other": 117
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 127,
+                "to_rival": 24,
+                "to_other": 49
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2193,
+            "accuracy": 0.645,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 75,
+                "to_rival": 51,
+                "to_other": 74
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 151,
+                "to_rival": 34,
+                "to_other": 15
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2850,
+            "accuracy": 0.8382352941176471,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 112,
+                "to_rival": 38,
+                "to_other": 50
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 169,
+                "to_rival": 24,
+                "to_other": 7
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3111,
+            "accuracy": 0.915,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 137,
+                "to_rival": 37,
+                "to_other": 26
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 176,
+                "to_rival": 23,
+                "to_other": 1
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3194,
+            "accuracy": 0.9394117647058824,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 155,
+                "to_rival": 34,
+                "to_other": 11
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3228,
+            "accuracy": 0.9494117647058824,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 172,
+                "to_rival": 27,
+                "to_other": 1
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 173,
+                "to_rival": 27,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3219,
+            "accuracy": 0.946764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 163,
+                "to_rival": 37,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 184,
+                "to_rival": 16,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3220,
+            "accuracy": 0.9470588235294117,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 33,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 183,
+                "to_rival": 17,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3226,
+            "accuracy": 0.9488235294117647,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 158,
+                "to_rival": 42,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 182,
+                "to_rival": 18,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3229,
+            "accuracy": 0.9497058823529412,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 159,
+                "to_rival": 41,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 191,
+                "to_rival": 9,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.6073529411764705,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.5304411764705882,
+        "mid_accuracy": 0.9451960784313725,
+        "macro_f1": 0.7912792169418867,
+        "low_macro_f1": 0.6005203289798047,
+        "high_macro_f1": 0.9486682155763743,
+        "nll": 0.6593604683876038,
+        "ece": 0.043110617914979145,
+        "low_nll": 1.2354673147201538,
+        "high_nll": 0.18386100232601166,
+        "aurc_maxprob": 0.04167220909983412,
+        "low_aurc_maxprob": 0.14003905147844686,
+        "gt_m6": 0.9483529411764706,
+        "le_m6": 0.6626960784313726,
+        "aurc_ent": 0.04270103095721685,
+        "per_class": {
+          "2FSK": {
+            "all": 68.64,
+            "high": 82.33,
+            "low": 50.7
+          },
+          "4FSK": {
+            "all": 60.14,
+            "high": 87.17,
+            "low": 30.4
+          },
+          "BPSK": {
+            "all": 80.05,
+            "high": 100.0,
+            "low": 56.3
+          },
+          "EQFM": {
+            "all": 92.73,
+            "high": 100.0,
+            "low": 84.0
+          },
+          "FRANK": {
+            "all": 75.95,
+            "high": 88.67,
+            "low": 61.7
+          },
+          "LFM": {
+            "all": 87.86,
+            "high": 100.0,
+            "low": 73.3
+          },
+          "NS": {
+            "all": 92.91,
+            "high": 100.0,
+            "low": 84.5
+          },
+          "SFM": {
+            "all": 77.55,
+            "high": 97.83,
+            "low": 53.3
+          },
+          "P1": {
+            "all": 78.59,
+            "high": 100.0,
+            "low": 52.9
+          },
+          "P2": {
+            "all": 61.41,
+            "high": 80.67,
+            "low": 37.7
+          },
+          "P3": {
+            "all": 82.27,
+            "high": 89.33,
+            "low": 73.5
+          },
+          "P4": {
+            "all": 80.41,
+            "high": 92.67,
+            "low": 67.7
+          },
+          "Costas": {
+            "all": 84.09,
+            "high": 96.33,
+            "low": 69.3
+          },
+          "T1": {
+            "all": 81.59,
+            "high": 97.83,
+            "low": 61.4
+          },
+          "T2": {
+            "all": 82.18,
+            "high": 100.0,
+            "low": 61.2
+          },
+          "T3": {
+            "all": 83.64,
+            "high": 99.83,
+            "low": 64.2
+          },
+          "T4": {
+            "all": 77.32,
+            "high": 99.83,
+            "low": 50.4
+          }
+        }
+      },
+      "student": {
+        "n": 37400,
+        "accuracy": 0.7923262032085562,
+        "high_n": 10200,
+        "high_accuracy": 0.9488235294117647,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 483,
+            "to_rival": 117,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 558,
+            "to_rival": 42,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 774,
+            "accuracy": 0.22764705882352942,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 16,
+                "to_rival": 25,
+                "to_other": 159
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 53,
+                "to_rival": 11,
+                "to_other": 136
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1394,
+            "accuracy": 0.41,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 38,
+                "to_rival": 46,
+                "to_other": 116
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 132,
+                "to_rival": 20,
+                "to_other": 48
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2185,
+            "accuracy": 0.6426470588235295,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 75,
+                "to_rival": 52,
+                "to_other": 73
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 151,
+                "to_rival": 34,
+                "to_other": 15
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2847,
+            "accuracy": 0.8373529411764706,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 114,
+                "to_rival": 38,
+                "to_other": 48
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 171,
+                "to_rival": 23,
+                "to_other": 6
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3106,
+            "accuracy": 0.9135294117647059,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 137,
+                "to_rival": 37,
+                "to_other": 26
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 176,
+                "to_rival": 23,
+                "to_other": 1
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3200,
+            "accuracy": 0.9411764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 155,
+                "to_rival": 34,
+                "to_other": 11
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 181,
+                "to_rival": 19,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3229,
+            "accuracy": 0.9497058823529412,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 172,
+                "to_rival": 27,
+                "to_other": 1
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 175,
+                "to_rival": 25,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3220,
+            "accuracy": 0.9470588235294117,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 162,
+                "to_rival": 38,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 184,
+                "to_rival": 16,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3219,
+            "accuracy": 0.946764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 33,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 183,
+                "to_rival": 17,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3230,
+            "accuracy": 0.95,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 158,
+                "to_rival": 42,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 184,
+                "to_rival": 16,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3229,
+            "accuracy": 0.9497058823529412,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 158,
+                "to_rival": 42,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 191,
+                "to_rival": 9,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.6062352941176471,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.5294117647058824,
+        "mid_accuracy": 0.9459803921568627,
+        "macro_f1": 0.7910415645367344,
+        "low_macro_f1": 0.5992374956055134,
+        "high_macro_f1": 0.948953609787773,
+        "nll": 0.6605623364448547,
+        "ece": 0.043576736522111345,
+        "low_nll": 1.2375211715698242,
+        "high_nll": 0.1843620240688324,
+        "aurc_maxprob": 0.04180348707120955,
+        "low_aurc_maxprob": 0.1406516426367375,
+        "gt_m6": 0.9486470588235294,
+        "le_m6": 0.6620588235294118,
+        "aurc_ent": 0.042825247847221144,
+        "per_class": {
+          "2FSK": {
+            "all": 68.55,
+            "high": 82.33,
+            "low": 50.5
+          },
+          "4FSK": {
+            "all": 59.82,
+            "high": 87.0,
+            "low": 29.9
+          },
+          "BPSK": {
+            "all": 80.14,
+            "high": 100.0,
+            "low": 56.4
+          },
+          "EQFM": {
+            "all": 92.64,
+            "high": 100.0,
+            "low": 83.8
+          },
+          "FRANK": {
+            "all": 75.55,
+            "high": 88.67,
+            "low": 61.0
+          },
+          "LFM": {
+            "all": 87.45,
+            "high": 100.0,
+            "low": 72.4
+          },
+          "NS": {
+            "all": 93.05,
+            "high": 100.0,
+            "low": 84.8
+          },
+          "SFM": {
+            "all": 77.23,
+            "high": 97.83,
+            "low": 52.4
+          },
+          "P1": {
+            "all": 78.09,
+            "high": 100.0,
+            "low": 51.8
+          },
+          "P2": {
+            "all": 61.45,
+            "high": 80.5,
+            "low": 38.0
+          },
+          "P3": {
+            "all": 82.73,
+            "high": 89.67,
+            "low": 73.8
+          },
+          "P4": {
+            "all": 80.95,
+            "high": 93.0,
+            "low": 68.3
+          },
+          "Costas": {
+            "all": 84.41,
+            "high": 96.5,
+            "low": 69.9
+          },
+          "T1": {
+            "all": 81.32,
+            "high": 97.83,
+            "low": 60.8
+          },
+          "T2": {
+            "all": 82.0,
+            "high": 100.0,
+            "low": 60.8
+          },
+          "T3": {
+            "all": 83.95,
+            "high": 99.83,
+            "low": 64.9
+          },
+          "T4": {
+            "all": 77.64,
+            "high": 99.83,
+            "low": 51.1
+          }
+        }
+      }
+    },
+    "s4_full_jsot": {
+      "desc": "s4_full_jsot",
+      "ema": {
+        "n": 37400,
+        "accuracy": 0.7925935828877005,
+        "high_n": 10200,
+        "high_accuracy": 0.9470588235294117,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 488,
+            "to_rival": 112,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 539,
+            "to_rival": 61,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 760,
+            "accuracy": 0.2235294117647059,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 11,
+                "to_rival": 27,
+                "to_other": 162
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 58,
+                "to_rival": 8,
+                "to_other": 134
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1408,
+            "accuracy": 0.41411764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 33,
+                "to_rival": 51,
+                "to_other": 116
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 128,
+                "to_rival": 17,
+                "to_other": 55
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2186,
+            "accuracy": 0.6429411764705882,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 62,
+                "to_rival": 52,
+                "to_other": 86
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 152,
+                "to_rival": 33,
+                "to_other": 15
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2867,
+            "accuracy": 0.8432352941176471,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 110,
+                "to_rival": 39,
+                "to_other": 51
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 171,
+                "to_rival": 24,
+                "to_other": 5
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3118,
+            "accuracy": 0.9170588235294118,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 141,
+                "to_rival": 35,
+                "to_other": 24
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 176,
+                "to_rival": 23,
+                "to_other": 1
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3200,
+            "accuracy": 0.9411764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 155,
+                "to_rival": 35,
+                "to_other": 10
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 175,
+                "to_rival": 25,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3225,
+            "accuracy": 0.9485294117647058,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 173,
+                "to_rival": 27,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 172,
+                "to_rival": 28,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3219,
+            "accuracy": 0.946764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 33,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 184,
+                "to_rival": 16,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3210,
+            "accuracy": 0.9441176470588235,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 33,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 178,
+                "to_rival": 22,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3221,
+            "accuracy": 0.9473529411764706,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 161,
+                "to_rival": 39,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 176,
+                "to_rival": 24,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3229,
+            "accuracy": 0.9497058823529412,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 160,
+                "to_rival": 40,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.6081764705882353,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.5309558823529412,
+        "mid_accuracy": 0.9454901960784313,
+        "macro_f1": 0.7916859856284894,
+        "low_macro_f1": 0.602806324364043,
+        "high_macro_f1": 0.9471488188057736,
+        "nll": 0.6857817769050598,
+        "ece": 0.05555375103186317,
+        "low_nll": 1.268079161643982,
+        "high_nll": 0.20521309971809387,
+        "aurc_maxprob": 0.04253704111638671,
+        "low_aurc_maxprob": 0.13983460706003542,
+        "gt_m6": 0.9472941176470588,
+        "le_m6": 0.6636764705882353,
+        "aurc_ent": 0.0432188783656268,
+        "per_class": {
+          "2FSK": {
+            "all": 66.64,
+            "high": 79.5,
+            "low": 49.1
+          },
+          "4FSK": {
+            "all": 61.64,
+            "high": 87.67,
+            "low": 32.1
+          },
+          "BPSK": {
+            "all": 79.91,
+            "high": 100.0,
+            "low": 55.8
+          },
+          "EQFM": {
+            "all": 92.41,
+            "high": 100.0,
+            "low": 83.3
+          },
+          "FRANK": {
+            "all": 76.64,
+            "high": 89.83,
+            "low": 61.2
+          },
+          "LFM": {
+            "all": 87.32,
+            "high": 100.0,
+            "low": 72.1
+          },
+          "NS": {
+            "all": 92.73,
+            "high": 100.0,
+            "low": 84.1
+          },
+          "SFM": {
+            "all": 78.45,
+            "high": 99.67,
+            "low": 52.9
+          },
+          "P1": {
+            "all": 78.32,
+            "high": 100.0,
+            "low": 52.3
+          },
+          "P2": {
+            "all": 60.91,
+            "high": 81.33,
+            "low": 35.7
+          },
+          "P3": {
+            "all": 80.55,
+            "high": 88.0,
+            "low": 72.2
+          },
+          "P4": {
+            "all": 79.77,
+            "high": 89.83,
+            "low": 68.5
+          },
+          "Costas": {
+            "all": 82.09,
+            "high": 95.17,
+            "low": 67.1
+          },
+          "T1": {
+            "all": 83.95,
+            "high": 99.33,
+            "low": 65.5
+          },
+          "T2": {
+            "all": 81.55,
+            "high": 100.0,
+            "low": 59.6
+          },
+          "T3": {
+            "all": 85.95,
+            "high": 100.0,
+            "low": 69.2
+          },
+          "T4": {
+            "all": 78.59,
+            "high": 99.67,
+            "low": 53.2
+          }
+        }
+      },
+      "student": {
+        "n": 37400,
+        "accuracy": 0.792379679144385,
+        "high_n": 10200,
+        "high_accuracy": 0.9469607843137255,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 487,
+            "to_rival": 113,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 540,
+            "to_rival": 60,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 767,
+            "accuracy": 0.22558823529411764,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 10,
+                "to_rival": 26,
+                "to_other": 164
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 56,
+                "to_rival": 8,
+                "to_other": 136
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1410,
+            "accuracy": 0.4147058823529412,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 29,
+                "to_rival": 53,
+                "to_other": 118
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 131,
+                "to_rival": 16,
+                "to_other": 53
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2180,
+            "accuracy": 0.6411764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 60,
+                "to_rival": 52,
+                "to_other": 88
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 152,
+                "to_rival": 32,
+                "to_other": 16
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2859,
+            "accuracy": 0.8408823529411765,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 107,
+                "to_rival": 40,
+                "to_other": 53
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 173,
+                "to_rival": 23,
+                "to_other": 4
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3110,
+            "accuracy": 0.9147058823529411,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 140,
+                "to_rival": 35,
+                "to_other": 25
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 176,
+                "to_rival": 23,
+                "to_other": 1
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3201,
+            "accuracy": 0.9414705882352942,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 154,
+                "to_rival": 35,
+                "to_other": 11
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 175,
+                "to_rival": 25,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3228,
+            "accuracy": 0.9494117647058824,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 171,
+                "to_rival": 28,
+                "to_other": 1
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 174,
+                "to_rival": 26,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3221,
+            "accuracy": 0.9473529411764706,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 166,
+                "to_rival": 34,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 184,
+                "to_rival": 16,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3214,
+            "accuracy": 0.9452941176470588,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 33,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3220,
+            "accuracy": 0.9470588235294117,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 161,
+                "to_rival": 39,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 176,
+                "to_rival": 24,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3225,
+            "accuracy": 0.9485294117647058,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 159,
+                "to_rival": 41,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.6074117647058823,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.5305882352941177,
+        "mid_accuracy": 0.946078431372549,
+        "macro_f1": 0.791457334196654,
+        "low_macro_f1": 0.601587974035711,
+        "high_macro_f1": 0.947058054526705,
+        "nll": 0.6890749931335449,
+        "ece": 0.05674478697585553,
+        "low_nll": 1.2753030061721802,
+        "high_nll": 0.20499493181705475,
+        "aurc_maxprob": 0.042909386740854046,
+        "low_aurc_maxprob": 0.14084811012745474,
+        "gt_m6": 0.9475294117647058,
+        "le_m6": 0.6630882352941176,
+        "aurc_ent": 0.04359777985589474,
+        "per_class": {
+          "2FSK": {
+            "all": 67.05,
+            "high": 79.67,
+            "low": 49.6
+          },
+          "4FSK": {
+            "all": 61.23,
+            "high": 87.5,
+            "low": 31.5
+          },
+          "BPSK": {
+            "all": 79.73,
+            "high": 100.0,
+            "low": 55.4
+          },
+          "EQFM": {
+            "all": 92.41,
+            "high": 100.0,
+            "low": 83.3
+          },
+          "FRANK": {
+            "all": 76.32,
+            "high": 89.5,
+            "low": 60.8
+          },
+          "LFM": {
+            "all": 87.64,
+            "high": 100.0,
+            "low": 72.8
+          },
+          "NS": {
+            "all": 93.05,
+            "high": 100.0,
+            "low": 84.8
+          },
+          "SFM": {
+            "all": 77.77,
+            "high": 99.67,
+            "low": 51.4
+          },
+          "P1": {
+            "all": 77.64,
+            "high": 100.0,
+            "low": 50.8
+          },
+          "P2": {
+            "all": 60.18,
+            "high": 81.17,
+            "low": 34.6
+          },
+          "P3": {
+            "all": 81.45,
+            "high": 88.33,
+            "low": 73.2
+          },
+          "P4": {
+            "all": 80.05,
+            "high": 90.0,
+            "low": 68.8
+          },
+          "Costas": {
+            "all": 82.36,
+            "high": 95.0,
+            "low": 67.8
+          },
+          "T1": {
+            "all": 83.82,
+            "high": 99.33,
+            "low": 65.2
+          },
+          "T2": {
+            "all": 81.23,
+            "high": 100.0,
+            "low": 58.9
+          },
+          "T3": {
+            "all": 86.41,
+            "high": 100.0,
+            "low": 70.2
+          },
+          "T4": {
+            "all": 78.73,
+            "high": 99.67,
+            "low": 53.5
+          }
+        }
+      }
+    },
+    "s2_add_jsot": {
+      "desc": "s2_add_jsot",
+      "ema": {
+        "n": 37400,
+        "accuracy": 0.7712299465240642,
+        "high_n": 10200,
+        "high_accuracy": 0.9420588235294117,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 486,
+            "to_rival": 114,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 545,
+            "to_rival": 55,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 701,
+            "accuracy": 0.2061764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 2,
+                "to_rival": 27,
+                "to_other": 171
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 64,
+                "to_rival": 3,
+                "to_other": 133
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1274,
+            "accuracy": 0.37470588235294117,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 17,
+                "to_rival": 53,
+                "to_other": 130
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 124,
+                "to_rival": 17,
+                "to_other": 59
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2003,
+            "accuracy": 0.5891176470588235,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 46,
+                "to_rival": 51,
+                "to_other": 103
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 152,
+                "to_rival": 30,
+                "to_other": 18
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2645,
+            "accuracy": 0.7779411764705882,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 80,
+                "to_rival": 37,
+                "to_other": 83
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 168,
+                "to_rival": 23,
+                "to_other": 9
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3034,
+            "accuracy": 0.8923529411764706,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 130,
+                "to_rival": 37,
+                "to_other": 33
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 175,
+                "to_rival": 23,
+                "to_other": 2
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3167,
+            "accuracy": 0.9314705882352942,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 152,
+                "to_rival": 32,
+                "to_other": 16
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 177,
+                "to_rival": 23,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3210,
+            "accuracy": 0.9441176470588235,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 168,
+                "to_rival": 28,
+                "to_other": 4
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 175,
+                "to_rival": 25,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3201,
+            "accuracy": 0.9414705882352942,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 164,
+                "to_rival": 36,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3198,
+            "accuracy": 0.9405882352941176,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 33,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 180,
+                "to_rival": 20,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3203,
+            "accuracy": 0.9420588235294117,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 160,
+                "to_rival": 40,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3208,
+            "accuracy": 0.9435294117647058,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 159,
+                "to_rival": 41,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 186,
+                "to_rival": 14,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.5680588235294117,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.48698529411764707,
+        "mid_accuracy": 0.9390196078431372,
+        "macro_f1": 0.7699288360516977,
+        "low_macro_f1": 0.5581686204841039,
+        "high_macro_f1": 0.9421690875778975,
+        "nll": 0.7535153031349182,
+        "ece": 0.05769568003475027,
+        "low_nll": 1.3748540878295898,
+        "high_nll": 0.24308545887470245,
+        "aurc_maxprob": 0.053940405543409294,
+        "low_aurc_maxprob": 0.17150275177028132,
+        "gt_m6": 0.9423529411764706,
+        "le_m6": 0.6286274509803922,
+        "aurc_ent": 0.05469733492816596,
+        "per_class": {
+          "2FSK": {
+            "all": 61.68,
+            "high": 72.83,
+            "low": 45.8
+          },
+          "4FSK": {
+            "all": 55.64,
+            "high": 87.33,
+            "low": 20.5
+          },
+          "BPSK": {
+            "all": 78.82,
+            "high": 100.0,
+            "low": 53.5
+          },
+          "EQFM": {
+            "all": 91.41,
+            "high": 100.0,
+            "low": 81.1
+          },
+          "FRANK": {
+            "all": 73.55,
+            "high": 87.0,
+            "low": 57.3
+          },
+          "LFM": {
+            "all": 90.77,
+            "high": 100.0,
+            "low": 79.7
+          },
+          "NS": {
+            "all": 92.41,
+            "high": 100.0,
+            "low": 83.4
+          },
+          "SFM": {
+            "all": 76.23,
+            "high": 99.5,
+            "low": 49.3
+          },
+          "P1": {
+            "all": 72.64,
+            "high": 100.0,
+            "low": 40.0
+          },
+          "P2": {
+            "all": 56.59,
+            "high": 81.0,
+            "low": 27.5
+          },
+          "P3": {
+            "all": 81.5,
+            "high": 90.17,
+            "low": 70.9
+          },
+          "P4": {
+            "all": 80.23,
+            "high": 90.83,
+            "low": 68.3
+          },
+          "Costas": {
+            "all": 81.0,
+            "high": 95.83,
+            "low": 62.9
+          },
+          "T1": {
+            "all": 80.86,
+            "high": 97.33,
+            "low": 60.8
+          },
+          "T2": {
+            "all": 77.59,
+            "high": 100.0,
+            "low": 51.5
+          },
+          "T3": {
+            "all": 84.09,
+            "high": 100.0,
+            "low": 65.3
+          },
+          "T4": {
+            "all": 76.09,
+            "high": 99.67,
+            "low": 47.9
+          }
+        }
+      },
+      "student": {
+        "n": 37400,
+        "accuracy": 0.7731550802139038,
+        "high_n": 10200,
+        "high_accuracy": 0.942156862745098,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 486,
+            "to_rival": 114,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 546,
+            "to_rival": 54,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 704,
+            "accuracy": 0.20705882352941177,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 2,
+                "to_rival": 31,
+                "to_other": 167
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 69,
+                "to_rival": 4,
+                "to_other": 127
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1284,
+            "accuracy": 0.3776470588235294,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 21,
+                "to_rival": 49,
+                "to_other": 130
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 120,
+                "to_rival": 22,
+                "to_other": 58
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 2018,
+            "accuracy": 0.5935294117647059,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 46,
+                "to_rival": 50,
+                "to_other": 104
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 150,
+                "to_rival": 31,
+                "to_other": 19
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2673,
+            "accuracy": 0.7861764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 82,
+                "to_rival": 38,
+                "to_other": 80
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 168,
+                "to_rival": 23,
+                "to_other": 9
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 3045,
+            "accuracy": 0.8955882352941177,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 130,
+                "to_rival": 37,
+                "to_other": 33
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 175,
+                "to_rival": 23,
+                "to_other": 2
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3171,
+            "accuracy": 0.9326470588235294,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 153,
+                "to_rival": 32,
+                "to_other": 15
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 177,
+                "to_rival": 23,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3212,
+            "accuracy": 0.9447058823529412,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 169,
+                "to_rival": 28,
+                "to_other": 3
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 175,
+                "to_rival": 25,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3199,
+            "accuracy": 0.9408823529411765,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 164,
+                "to_rival": 36,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 185,
+                "to_rival": 15,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3200,
+            "accuracy": 0.9411764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 33,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 181,
+                "to_rival": 19,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3203,
+            "accuracy": 0.9420588235294117,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 160,
+                "to_rival": 40,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 179,
+                "to_rival": 21,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3207,
+            "accuracy": 0.9432352941176471,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 159,
+                "to_rival": 41,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 186,
+                "to_rival": 14,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.572,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.4911029411764706,
+        "mid_accuracy": 0.9394117647058824,
+        "macro_f1": 0.7718289234268602,
+        "low_macro_f1": 0.5626017707337075,
+        "high_macro_f1": 0.9422528859044561,
+        "nll": 0.7491130828857422,
+        "ece": 0.05698006835731273,
+        "low_nll": 1.3664309978485107,
+        "high_nll": 0.241766095161438,
+        "aurc_maxprob": 0.05330186741601366,
+        "low_aurc_maxprob": 0.16912105317002382,
+        "gt_m6": 0.9424117647058824,
+        "le_m6": 0.6321078431372549,
+        "aurc_ent": 0.05403319344398014,
+        "per_class": {
+          "2FSK": {
+            "all": 62.0,
+            "high": 72.83,
+            "low": 46.4
+          },
+          "4FSK": {
+            "all": 55.91,
+            "high": 87.33,
+            "low": 21.1
+          },
+          "BPSK": {
+            "all": 79.0,
+            "high": 100.0,
+            "low": 53.9
+          },
+          "EQFM": {
+            "all": 91.27,
+            "high": 100.0,
+            "low": 80.8
+          },
+          "FRANK": {
+            "all": 73.36,
+            "high": 87.0,
+            "low": 57.1
+          },
+          "LFM": {
+            "all": 90.64,
+            "high": 100.0,
+            "low": 79.4
+          },
+          "NS": {
+            "all": 92.14,
+            "high": 100.0,
+            "low": 82.8
+          },
+          "SFM": {
+            "all": 77.41,
+            "high": 99.5,
+            "low": 51.6
+          },
+          "P1": {
+            "all": 73.68,
+            "high": 100.0,
+            "low": 42.3
+          },
+          "P2": {
+            "all": 56.95,
+            "high": 81.0,
+            "low": 28.1
+          },
+          "P3": {
+            "all": 81.64,
+            "high": 90.17,
+            "low": 71.2
+          },
+          "P4": {
+            "all": 80.23,
+            "high": 91.0,
+            "low": 68.2
+          },
+          "Costas": {
+            "all": 81.14,
+            "high": 95.83,
+            "low": 63.2
+          },
+          "T1": {
+            "all": 81.05,
+            "high": 97.33,
+            "low": 61.1
+          },
+          "T2": {
+            "all": 77.91,
+            "high": 100.0,
+            "low": 52.3
+          },
+          "T3": {
+            "all": 83.77,
+            "high": 100.0,
+            "low": 64.6
+          },
+          "T4": {
+            "all": 76.27,
+            "high": 99.67,
+            "low": 48.3
+          }
+        }
+      }
+    },
+    "s1_teacher_cls": {
+      "desc": "M1: Base Teacher-Student Classifier",
+      "ema": {
+        "n": 37400,
+        "accuracy": 0.7277005347593583,
+        "high_n": 10200,
+        "high_accuracy": 0.893235294117647,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 473,
+            "to_rival": 127,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 567,
+            "to_rival": 33,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 547,
+            "accuracy": 0.16088235294117648,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 1,
+                "to_rival": 19,
+                "to_other": 180
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 48,
+                "to_rival": 0,
+                "to_other": 152
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1013,
+            "accuracy": 0.2979411764705882,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 0,
+                "to_rival": 50,
+                "to_other": 150
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 123,
+                "to_rival": 1,
+                "to_other": 76
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 1734,
+            "accuracy": 0.51,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 9,
+                "to_rival": 54,
+                "to_other": 137
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 173,
+                "to_rival": 4,
+                "to_other": 23
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2554,
+            "accuracy": 0.7511764705882353,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 51,
+                "to_rival": 52,
+                "to_other": 97
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 181,
+                "to_rival": 6,
+                "to_other": 13
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 2967,
+            "accuracy": 0.8726470588235294,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 121,
+                "to_rival": 43,
+                "to_other": 36
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 186,
+                "to_rival": 12,
+                "to_other": 2
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3103,
+            "accuracy": 0.9126470588235294,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 146,
+                "to_rival": 39,
+                "to_other": 15
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 187,
+                "to_rival": 13,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3101,
+            "accuracy": 0.9120588235294118,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 30,
+                "to_other": 3
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 186,
+                "to_rival": 14,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3086,
+            "accuracy": 0.9076470588235294,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 159,
+                "to_rival": 41,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 193,
+                "to_rival": 7,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3043,
+            "accuracy": 0.895,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 164,
+                "to_rival": 36,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 188,
+                "to_rival": 12,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3035,
+            "accuracy": 0.8926470588235295,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 156,
+                "to_rival": 44,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 187,
+                "to_rival": 13,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3033,
+            "accuracy": 0.8920588235294118,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 153,
+                "to_rival": 47,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 192,
+                "to_rival": 8,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.5185294117647059,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.43,
+        "mid_accuracy": 0.9107843137254902,
+        "macro_f1": 0.7362060609856512,
+        "low_macro_f1": 0.5269282170557273,
+        "high_macro_f1": 0.89452182083194,
+        "nll": 0.9380798935890198,
+        "ece": 0.08658323742608653,
+        "low_nll": 1.585069179534912,
+        "high_nll": 0.4675017297267914,
+        "aurc_maxprob": 0.08653289580376684,
+        "low_aurc_maxprob": 0.20269004374326224,
+        "gt_m6": 0.8998823529411765,
+        "le_m6": 0.5842156862745098,
+        "aurc_ent": 0.08628505771622215,
+        "per_class": {
+          "2FSK": {
+            "all": 35.27,
+            "high": 37.17,
+            "low": 25.9
+          },
+          "4FSK": {
+            "all": 59.32,
+            "high": 94.83,
+            "low": 20.7
+          },
+          "BPSK": {
+            "all": 70.86,
+            "high": 100.0,
+            "low": 36.4
+          },
+          "EQFM": {
+            "all": 90.5,
+            "high": 100.0,
+            "low": 79.1
+          },
+          "FRANK": {
+            "all": 71.23,
+            "high": 86.33,
+            "low": 53.9
+          },
+          "LFM": {
+            "all": 95.23,
+            "high": 100.0,
+            "low": 89.5
+          },
+          "NS": {
+            "all": 97.82,
+            "high": 100.0,
+            "low": 95.3
+          },
+          "SFM": {
+            "all": 62.5,
+            "high": 70.17,
+            "low": 41.3
+          },
+          "P1": {
+            "all": 68.55,
+            "high": 100.0,
+            "low": 31.0
+          },
+          "P2": {
+            "all": 51.23,
+            "high": 78.83,
+            "low": 18.2
+          },
+          "P3": {
+            "all": 79.41,
+            "high": 85.67,
+            "low": 71.1
+          },
+          "P4": {
+            "all": 83.82,
+            "high": 94.5,
+            "low": 71.1
+          },
+          "Costas": {
+            "all": 74.05,
+            "high": 81.83,
+            "low": 61.4
+          },
+          "T1": {
+            "all": 75.45,
+            "high": 91.17,
+            "low": 55.1
+          },
+          "T2": {
+            "all": 72.64,
+            "high": 100.0,
+            "low": 40.5
+          },
+          "T3": {
+            "all": 77.27,
+            "high": 100.0,
+            "low": 50.3
+          },
+          "T4": {
+            "all": 71.95,
+            "high": 98.0,
+            "low": 40.7
+          }
+        }
+      },
+      "student": {
+        "n": 37400,
+        "accuracy": 0.7339304812834224,
+        "high_n": 10200,
+        "high_accuracy": 0.8931372549019608,
+        "pair": [
+          {
+            "class": "P2",
+            "n": 600,
+            "correct": 473,
+            "to_rival": 127,
+            "to_other": 0
+          },
+          {
+            "class": "P4",
+            "n": 600,
+            "correct": 568,
+            "to_rival": 32,
+            "to_other": 0
+          }
+        ],
+        "per_snr": {
+          "-16": {
+            "n": 3400,
+            "correct": 576,
+            "accuracy": 0.16941176470588235,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 1,
+                "to_rival": 22,
+                "to_other": 177
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 49,
+                "to_rival": 0,
+                "to_other": 151
+              }
+            ]
+          },
+          "-14": {
+            "n": 3400,
+            "correct": 1070,
+            "accuracy": 0.31470588235294117,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 0,
+                "to_rival": 48,
+                "to_other": 152
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 124,
+                "to_rival": 1,
+                "to_other": 75
+              }
+            ]
+          },
+          "-12": {
+            "n": 3400,
+            "correct": 1809,
+            "accuracy": 0.5320588235294118,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 11,
+                "to_rival": 56,
+                "to_other": 133
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 172,
+                "to_rival": 4,
+                "to_other": 24
+              }
+            ]
+          },
+          "-10": {
+            "n": 3400,
+            "correct": 2611,
+            "accuracy": 0.7679411764705882,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 57,
+                "to_rival": 51,
+                "to_other": 92
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 183,
+                "to_rival": 6,
+                "to_other": 11
+              }
+            ]
+          },
+          "-8": {
+            "n": 3400,
+            "correct": 2977,
+            "accuracy": 0.8755882352941177,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 122,
+                "to_rival": 43,
+                "to_other": 35
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 186,
+                "to_rival": 12,
+                "to_other": 2
+              }
+            ]
+          },
+          "-6": {
+            "n": 3400,
+            "correct": 3110,
+            "accuracy": 0.9147058823529411,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 147,
+                "to_rival": 39,
+                "to_other": 14
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 187,
+                "to_rival": 13,
+                "to_other": 0
+              }
+            ]
+          },
+          "-4": {
+            "n": 3400,
+            "correct": 3096,
+            "accuracy": 0.9105882352941177,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 167,
+                "to_rival": 30,
+                "to_other": 3
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 186,
+                "to_rival": 14,
+                "to_other": 0
+              }
+            ]
+          },
+          "-2": {
+            "n": 3400,
+            "correct": 3090,
+            "accuracy": 0.9088235294117647,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 159,
+                "to_rival": 41,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 193,
+                "to_rival": 7,
+                "to_other": 0
+              }
+            ]
+          },
+          "0": {
+            "n": 3400,
+            "correct": 3042,
+            "accuracy": 0.8947058823529411,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 164,
+                "to_rival": 36,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 188,
+                "to_rival": 12,
+                "to_other": 0
+              }
+            ]
+          },
+          "2": {
+            "n": 3400,
+            "correct": 3037,
+            "accuracy": 0.893235294117647,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 156,
+                "to_rival": 44,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 188,
+                "to_rival": 12,
+                "to_other": 0
+              }
+            ]
+          },
+          "4": {
+            "n": 3400,
+            "correct": 3031,
+            "accuracy": 0.8914705882352941,
+            "pair": [
+              {
+                "class": "P2",
+                "n": 200,
+                "correct": 153,
+                "to_rival": 47,
+                "to_other": 0
+              },
+              {
+                "class": "P4",
+                "n": 200,
+                "correct": 192,
+                "to_rival": 8,
+                "to_other": 0
+              }
+            ]
+          }
+        },
+        "low_n": 17000,
+        "low_accuracy": 0.5319411764705883,
+        "very_low_n": 13600,
+        "very_low_accuracy": 0.4460294117647059,
+        "mid_accuracy": 0.9113725490196078,
+        "macro_f1": 0.740192327914801,
+        "low_macro_f1": 0.5379238968079152,
+        "high_macro_f1": 0.8943509127460504,
+        "nll": 0.919242262840271,
+        "ece": 0.0843180609273321,
+        "low_nll": 1.5387223958969116,
+        "high_nll": 0.470534086227417,
+        "aurc_maxprob": 0.0864392650015506,
+        "low_aurc_maxprob": 0.19318418892279293,
+        "gt_m6": 0.8997647058823529,
+        "le_m6": 0.595735294117647,
+        "aurc_ent": 0.08622173288537556,
+        "per_class": {
+          "2FSK": {
+            "all": 35.18,
+            "high": 36.83,
+            "low": 26.5
+          },
+          "4FSK": {
+            "all": 61.0,
+            "high": 94.83,
+            "low": 23.7
+          },
+          "BPSK": {
+            "all": 72.45,
+            "high": 100.0,
+            "low": 39.6
+          },
+          "EQFM": {
+            "all": 90.95,
+            "high": 100.0,
+            "low": 80.1
+          },
+          "FRANK": {
+            "all": 72.23,
+            "high": 86.5,
+            "low": 55.7
+          },
+          "LFM": {
+            "all": 94.86,
+            "high": 100.0,
+            "low": 88.7
+          },
+          "NS": {
+            "all": 97.32,
+            "high": 100.0,
+            "low": 94.1
+          },
+          "SFM": {
+            "all": 63.59,
+            "high": 70.5,
+            "low": 43.5
+          },
+          "P1": {
+            "all": 69.77,
+            "high": 100.0,
+            "low": 33.7
+          },
+          "P2": {
+            "all": 51.68,
+            "high": 78.83,
+            "low": 19.1
+          },
+          "P3": {
+            "all": 79.41,
+            "high": 85.5,
+            "low": 71.4
+          },
+          "P4": {
+            "all": 84.0,
+            "high": 94.67,
+            "low": 71.4
+          },
+          "Costas": {
+            "all": 74.86,
+            "high": 81.83,
+            "low": 63.4
+          },
+          "T1": {
+            "all": 75.73,
+            "high": 90.83,
+            "low": 56.0
+          },
+          "T2": {
+            "all": 73.77,
+            "high": 100.0,
+            "low": 42.8
+          },
+          "T3": {
+            "all": 78.5,
+            "high": 100.0,
+            "low": 53.0
+          },
+          "T4": {
+            "all": 72.36,
+            "high": 98.0,
+            "low": 41.6
+          }
+        }
+      }
+    }
+  },
+  "paired_mcnemar": {
+    "m3_full_minus_slim_d_mlp_ema": {
+      "delta_all_pp": 0.473,
+      "delta_gt_m6_pp": 0.565,
+      "delta_high_pp": 0.775,
+      "delta_low_pp": 0.4,
+      "delta_vlow_pp": 0.412,
+      "a_only_correct": 1226,
+      "b_only_correct": 1049,
+      "mcnemar_chi2": 13.62,
+      "mcnemar_z": 3.71
+    },
+    "m3_full_minus_hmi_ega_w0_ema": {
+      "delta_all_pp": 0.193,
+      "delta_gt_m6_pp": -0.376,
+      "delta_high_pp": -0.451,
+      "delta_low_pp": 0.741,
+      "delta_vlow_pp": 0.963,
+      "a_only_correct": 1079,
+      "b_only_correct": 1007,
+      "mcnemar_chi2": 2.42,
+      "mcnemar_z": 1.58
+    },
+    "m3_full_minus_s4_full_jsot_ema": {
+      "delta_all_pp": 0.187,
+      "delta_gt_m6_pp": -0.271,
+      "delta_high_pp": -0.304,
+      "delta_low_pp": 0.659,
+      "delta_vlow_pp": 0.912,
+      "a_only_correct": 1095,
+      "b_only_correct": 1025,
+      "mcnemar_chi2": 2.25,
+      "mcnemar_z": 1.52
+    },
+    "m3_full_minus_m2_hmi_only_ema": {
+      "delta_all_pp": 2.425,
+      "delta_gt_m6_pp": 0.447,
+      "delta_high_pp": 0.471,
+      "delta_low_pp": 4.559,
+      "delta_vlow_pp": 5.051,
+      "a_only_correct": 1861,
+      "b_only_correct": 954,
+      "mcnemar_chi2": 291.59,
+      "mcnemar_z": 17.09
+    },
+    "m3_full_minus_s2_add_jsot_ema": {
+      "delta_all_pp": 2.324,
+      "delta_gt_m6_pp": 0.224,
+      "delta_high_pp": 0.196,
+      "delta_low_pp": 4.671,
+      "delta_vlow_pp": 5.309,
+      "a_only_correct": 1906,
+      "b_only_correct": 1037,
+      "mcnemar_chi2": 256.01,
+      "mcnemar_z": 16.02
+    },
+    "m3_full_minus_s1_teacher_cls_ema": {
+      "delta_all_pp": 6.676,
+      "delta_gt_m6_pp": 4.471,
+      "delta_high_pp": 5.078,
+      "delta_low_pp": 9.624,
+      "delta_vlow_pp": 11.007,
+      "a_only_correct": 3375,
+      "b_only_correct": 878,
+      "mcnemar_chi2": 1464.85,
+      "mcnemar_z": 38.29
+    },
+    "m2_hmi_only_minus_s1_teacher_cls_ema": {
+      "delta_all_pp": 4.251,
+      "delta_gt_m6_pp": 4.024,
+      "delta_high_pp": 4.608,
+      "delta_low_pp": 5.065,
+      "delta_vlow_pp": 5.956,
+      "a_only_correct": 2542,
+      "b_only_correct": 952,
+      "mcnemar_chi2": 722.64,
+      "mcnemar_z": 26.9
+    },
+    "m2_hmi_only_minus_s2_add_jsot_ema": {
+      "delta_all_pp": -0.102,
+      "delta_gt_m6_pp": -0.224,
+      "delta_high_pp": -0.275,
+      "delta_low_pp": 0.112,
+      "delta_vlow_pp": 0.257,
+      "a_only_correct": 919,
+      "b_only_correct": 957,
+      "mcnemar_chi2": 0.73,
+      "mcnemar_z": -0.88
+    }
+  }
+}

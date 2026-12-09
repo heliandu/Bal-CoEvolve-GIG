@@ -1,0 +1,92 @@
+{
+  "status": "PASS",
+  "arm": "m2_hmi_only",
+  "spec": {
+    "use_proj": false,
+    "use_ega": false,
+    "feat_key": "h80",
+    "desc": "M2: Module 1 Slim Probed HMI-OT Only (no decoupled metric projector, no EGA-KL)"
+  },
+  "w0_sha256": "fca71d0da296de3ba60b4476e8b85757d8e5b823cd0d954d43a4709068727e5f",
+  "runner_sha": "2c612339e8f9417f7ca3746a9e78e2cb30a68ea63026f5b756c04f16dbce0b56",
+  "hmi_ot_decoupled_sha": "0f2f22a748f04634f9cc1ceb1a053592d862e20ebdf8b0e8baf4bf4b7e573837",
+  "unit_test": {
+    "status": "PASS",
+    "single_anchor_table": true,
+    "clean_to_noisy_ratio": 9.728,
+    "skew_l1_flat_vs_hmi": [
+      0.2507,
+      0.1686
+    ],
+    "balanced_ega_l_vs_u": [
+      4.5182,
+      2.9531
+    ],
+    "grad_norm_l_vs_u": [
+      0.4518,
+      0.1973
+    ]
+  },
+  "initial_val_accuracy": 0.587807486631016,
+  "train_only_metric_proj_params": 0,
+  "extra_infer_params": 0,
+  "infer_strip_diff": 0.0,
+  "resume_max_diff": 1.1593103408813477e-05,
+  "step0": {
+    "sup": 0.16321881115436554,
+    "sup_aux": 0.06322861462831497,
+    "cons": 0.4648134112358093,
+    "match": 0.0,
+    "pl": 0.10721393674612045,
+    "ega": -0.0,
+    "ega_l_raw": 0.0,
+    "ega_u_raw": 0.0,
+    "total": 0.7984747290611267,
+    "skipped": 0,
+    "pi_mean": 0.6472856402397156,
+    "agree_mean": 0.6236076354980469,
+    "w_cls_mean": 0.5091260075569153,
+    "w_ega_mean": 0.4255453646183014,
+    "gamma_mean": 0.32457107305526733,
+    "proj_delta_ratio": 0.0,
+    "h_z_cos": 1.0,
+    "ot_steps": 20,
+    "rho_cls": 0.90673,
+    "proj_res": 0.0022248225286602974,
+    "stationarity_res": 0.001814763993024826,
+    "log_v_std": 2.0115175247192383,
+    "cls_mass_min": 0.046122051775455475,
+    "cls_mass_max": 0.07468219101428986,
+    "class_mass_l1": 0.08008766174316406,
+    "u_anc_std": 0.28200075030326843
+  },
+  "step2": {
+    "sup": 0.17262811958789825,
+    "sup_aux": 0.06386206299066544,
+    "cons": 0.402498334646225,
+    "match": 0.00010612611367832869,
+    "pl": 0.11251100897789001,
+    "ega": 0.0,
+    "ega_l_raw": 0.0,
+    "ega_u_raw": 0.0,
+    "total": 0.7516056299209595,
+    "skipped": 0,
+    "pi_mean": 0.7068265676498413,
+    "agree_mean": 0.6434626579284668,
+    "w_cls_mean": 0.5503237843513489,
+    "w_ega_mean": 0.4662056565284729,
+    "gamma_mean": 0.3770272433757782,
+    "proj_delta_ratio": 0.0,
+    "h_z_cos": 1.0,
+    "ot_steps": 20,
+    "rho_cls": 0.91981,
+    "proj_res": 0.0021432768553495407,
+    "stationarity_res": 0.0017200824804604053,
+    "log_v_std": 1.58804190158844,
+    "cls_mass_min": 0.05266895145177841,
+    "cls_mass_max": 0.06524920463562012,
+    "class_mass_l1": 0.03516548126935959,
+    "u_anc_std": 0.28175246715545654
+  },
+  "peak_vram_mb": 3354.0
+}

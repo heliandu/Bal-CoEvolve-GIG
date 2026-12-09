@@ -1,6 +1,12 @@
 {
-  "binding": "f62ab57a8458bb8fd161e0953f0c9090d5f36b3ff7c4a274d66590507d19320b",
-  "arm": "hmi_ega_w0",
+  "binding": "9c0a246bf293da6150e8786045f64b4f06a85e0a174895fb9b417dd941bf746a",
+  "arm": "m2_hmi_only",
+  "spec": {
+    "use_proj": false,
+    "use_ega": false,
+    "feat_key": "h80",
+    "desc": "M2: Module 1 Slim Probed HMI-OT Only (no decoupled metric projector, no EGA-KL)"
+  },
   "config": {
     "data": "radar17_direct_m16_p4_v1",
     "label_fraction": 0.01,
@@ -14,10 +20,13 @@
     "ema": 0.97,
     "initial_lr": 0.05,
     "min_lr_ratio": 0.01,
+    "proj_hidden": 128,
+    "proj_lr_scale": 0.25,
     "label_smoothing": 0.02,
     "aux_branch_sup_weight": 0.1,
     "strong_noise_min": 0.4,
     "strong_noise_max": 0.55,
+    "strong_max_shift": 0,
     "trust_noise_span": 1.25,
     "trust_noise_power": 1.35,
     "labeled_noise_max": 0.2,
@@ -37,7 +46,6 @@
     "pl_weight": 0.55,
     "ega_temp": 0.12,
     "ega_weight": 0.08,
-    "extra_train_projector_params": 0,
     "extra_infer_params": 0,
     "snr_used_in_fit": false,
     "u_labels_read": false,
@@ -54,6 +62,6 @@
     "split_1pct.npz": "aed6174cb73af8e89e743fb0b9f273900c743246fdbcdb9cca94ae7b94a96f26",
     "manifest.json": "f80909a37c882d0af8ee6f9382a5f915a069aa450646827910ddcc44dc5f6bab"
   },
-  "runner_sha": "b0cbc65b6df842f441ee98451513eaa7b1cce5e4e642d08408ce03baaf92ed10",
-  "hmi_ot_w0_sha": "15c56aa8459679b5d2c9439dc2a2dec9c906a361af742cc03e3e14e5a72e2518"
+  "runner_sha": "2c612339e8f9417f7ca3746a9e78e2cb30a68ea63026f5b756c04f16dbce0b56",
+  "hmi_ot_decoupled_sha": "0f2f22a748f04634f9cc1ceb1a053592d862e20ebdf8b0e8baf4bf4b7e573837"
 }

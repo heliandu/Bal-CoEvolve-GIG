@@ -1,4 +1,5 @@
-"""Evaluation metrics: per-SNR accuracy, P2/P4 confusion, Macro-F1, NLL, ECE, AURC, paired delta."""
+"""Evaluation metrics: per-SNR accuracy, P2/P4 confusion, per-class recall, Macro-F1, NLL, ECE, AURC, paired McNemar."""
+import math
 import numpy as np
 from sklearn.metrics import f1_score
 
@@ -75,11 +76,15 @@ def rich_metrics(data, probs) -> dict:
     very_low_mask = data.snr <= -10
     mid_mask = (data.snr > -8) & (data.snr < 0)
     hi_mask = data.snr >= 0
+    gt_m6 = data.snr > -6
+    le_m6 = data.snr <= -6
     base["low_n"] = int(low_mask.sum())
     base["low_accuracy"] = float((pred[low_mask] == y[low_mask]).mean())
     base["very_low_n"] = int(very_low_mask.sum())
     base["very_low_accuracy"] = float((pred[very_low_mask] == y[very_low_mask]).mean())
     base["mid_accuracy"] = float((pred[mid_mask] == y[mid_mask]).mean())
+    base["gt_m6"] = float((pred[gt_m6] == y[gt_m6]).mean())
+    base["le_m6"] = float((pred[le_m6] == y[le_m6]).mean())
     base["macro_f1"] = float(f1_score(y, pred, average="macro"))
     base["low_macro_f1"] = float(f1_score(y[low_mask], pred[low_mask], average="macro"))
     base["high_macro_f1"] = float(f1_score(y[hi_mask], pred[hi_mask], average="macro"))
@@ -89,26 +94,47 @@ def rich_metrics(data, probs) -> dict:
     base["high_nll"] = compute_nll(probs[hi_mask], y[hi_mask])
     base["aurc_maxprob"] = risk_coverage_auc(probs.max(axis=1), pred == y)
     base["low_aurc_maxprob"] = risk_coverage_auc(probs[low_mask].max(axis=1), pred[low_mask] == y[low_mask])
+
+    cls_idx = {nm: idx for idx, nm in enumerate(data.names)}
+    for key, cname in (("fsk2_hi", "2FSK"), ("fsk4_hi", "4FSK"), ("sfm_hi", "SFM"), ("t2_hi", "T2")):
+        cid = cls_idx[cname]
+        cmask = (y == cid) & hi_mask
+        base[key] = float((pred[cmask] == cid).mean())
+
+    per_class = {}
+    for cid, nm in enumerate(data.names):
+        c_all = y == cid
+        c_hi = c_all & hi_mask
+        c_lo = c_all & low_mask
+        per_class[nm] = dict(
+            all=round(float((pred[c_all] == cid).mean()) * 100, 2),
+            high=round(float((pred[c_hi] == cid).mean()) * 100, 2),
+            low=round(float((pred[c_lo] == cid).mean()) * 100, 2),
+        )
+    base["per_class"] = per_class
     return base
 
 
-def paired_delta(a_probs, ref_probs, d) -> dict:
+def paired_mcnemar(a_probs, b_probs, d) -> dict:
     a_ok = a_probs.argmax(1) == d.truth
-    r_ok = ref_probs.argmax(1) == d.truth
+    b_ok = b_probs.argmax(1) == d.truth
+    b10 = int((a_ok & ~b_ok).sum())
+    b01 = int((~a_ok & b_ok).sum())
+    denom = max(b10 + b01, 1)
+    chi2 = (abs(b10 - b01) - 1.0) ** 2 / float(denom) if (b10 + b01) > 0 else 0.0
+    z = (b10 - b01) / math.sqrt(float(denom))
     gt6 = d.snr > -6
-    le6 = d.snr <= -6
+    hi = d.snr >= 0
     lo = d.snr <= -8
     vlo = d.snr <= -10
-    hi = d.snr >= 0
     return dict(
-        delta_acc_pp=round((float(a_ok.mean()) - float(r_ok.mean())) * 100, 3),
-        delta_gt_m6_pp=round((float(a_ok[gt6].mean()) - float(r_ok[gt6].mean())) * 100, 3),
-        delta_le_m6_pp=round((float(a_ok[le6].mean()) - float(r_ok[le6].mean())) * 100, 3),
-        delta_low_pp=round((float(a_ok[lo].mean()) - float(r_ok[lo].mean())) * 100, 3),
-        delta_vlow_pp=round((float(a_ok[vlo].mean()) - float(r_ok[vlo].mean())) * 100, 3),
-        delta_high_pp=round((float(a_ok[hi].mean()) - float(r_ok[hi].mean())) * 100, 3),
-        all_rescued=int((~r_ok & a_ok).sum()),
-        all_harmed=int((r_ok & ~a_ok).sum()),
-        low_rescued=int((~r_ok[lo] & a_ok[lo]).sum()),
-        low_harmed=int((r_ok[lo] & ~a_ok[lo]).sum()),
+        delta_all_pp=round((float(a_ok.mean()) - float(b_ok.mean())) * 100, 3),
+        delta_gt_m6_pp=round((float(a_ok[gt6].mean()) - float(b_ok[gt6].mean())) * 100, 3),
+        delta_high_pp=round((float(a_ok[hi].mean()) - float(b_ok[hi].mean())) * 100, 3),
+        delta_low_pp=round((float(a_ok[lo].mean()) - float(b_ok[lo].mean())) * 100, 3),
+        delta_vlow_pp=round((float(a_ok[vlo].mean()) - float(b_ok[vlo].mean())) * 100, 3),
+        a_only_correct=b10,
+        b_only_correct=b01,
+        mcnemar_chi2=round(chi2, 2),
+        mcnemar_z=round(z, 2),
     )

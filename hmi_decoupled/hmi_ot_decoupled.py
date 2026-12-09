@@ -1,10 +1,20 @@
-"""Zero-Architecture-Change Probed HMI-OT (Module 1) + Dual-Native-Space EGA-KL (Module 2b)
-built strictly on unmodified native ThreeHeadModel (h80 + f32 = fusion_projector(h80), 0 added modules).
+"""Balanced Single-Space Parallel Decoupled Slim HMI-OT (Module 1) + EGA-KL (Module 2).
+
+Architecture & Narrative (M3 Full / M2 HMI-OT Only):
+  - Shared encoder outputs trunk feature h80 (80-D), splitting into two parallel branches:
+    1) Classification branch: h80 -> fusion_projector (32-D) -> classifier (kept at inference)
+    2) Relational metric branch: h80 -> z = h80 + metric_proj(h80) (train-only, stripped at inference -> 0 extra params)
+  - Strictly ONE 80-D anchor table B = {(z_a, y_a, u_a)} (n_l = 1,122) with single fixed-noise (0.55) probed entropy u_a.
+  - Symmetric labeled / unlabeled normalization in EGA-KL:
+      L_ega = 0.5 * L_ega^(l)(z_l, P_l; w_l) + 0.5 * L_ega^(u)(z_u, P_u; w_ega)
+    ensuring the decoupled metric projector (which receives zero classification CE) maintains 1:1 true-label
+    geometric anchoring across all 40 epochs.
 """
 from __future__ import annotations
 
 import math
 import torch
+from torch import nn
 from torch.nn import functional as F
 
 
@@ -27,11 +37,22 @@ def jsd_agreement(p: torch.Tensor, q: torch.Tensor) -> tuple[torch.Tensor, torch
     return agree, d_js
 
 
-def dual_native_ega_kl_loss(
-    h80_s_all: torch.Tensor,
-    f32_s_all: torch.Tensor,
-    anc_h80: torch.Tensor,
-    anc_f32: torch.Tensor,
+def build_residual_mlp_projector(in_dim: int = 80, hidden_dim: int = 128, out_dim: int = 80) -> nn.Sequential:
+    """Lightweight train-only residual metric projector (small-init last layer, stripped at inference)."""
+    proj = nn.Sequential(
+        nn.LayerNorm(in_dim),
+        nn.Linear(in_dim, hidden_dim),
+        nn.GELU(),
+        nn.Linear(hidden_dim, out_dim),
+    )
+    nn.init.normal_(proj[-1].weight, std=0.02)
+    nn.init.zeros_(proj[-1].bias)
+    return proj
+
+
+def balanced_single_space_ega_kl_loss(
+    z_s_all: torch.Tensor,
+    anc_z: torch.Tensor,
     y_l: torch.Tensor,
     bank_y: torch.Tensor,
     c_cond: torch.Tensor,
@@ -39,80 +60,80 @@ def dual_native_ega_kl_loss(
     q_star_u: torch.Tensor,
     gamma_u_in: torch.Tensor,
     w_l: torch.Tensor,
-    w_u: torch.Tensor,
+    w_u_ega: torch.Tensor,
     num_classes: int = 17,
     temp: float = 0.12,
-) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-    """Unified Shared-Reference Peer-Core Margin-Gated EGA-KL directly on ThreeHeadModel's native
-    representations h80 (80-D) and f32 = fusion_projector(h80) (32-D), with zero extra projector modules.
-    """
-    h_s = F.normalize(h80_s_all.float(), dim=1)
-    f_s = F.normalize(f32_s_all.float(), dim=1)
-    ah = anc_h80.float()
-    af = anc_f32.float()
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Symmetric Labeled/Unlabeled Peer-Core Margin-Gated EGA-KL in single decoupled space z.
 
-    log_A_h = F.log_softmax((h_s @ ah.T) / float(temp), dim=1)
-    log_A_f = F.log_softmax((f_s @ af.T) / float(temp), dim=1)
+    Splits labeled anchor anchoring L_ega^(l) and unlabeled relational alignment L_ega^(u)
+    with equal 0.5 / 0.5 normalization (0 extra hyperparameters), preventing the 97 unlabeled
+    pulses from drowning out the 31 true labeled pulses inside the decoupled metric head.
+    """
+    n_l = len(y_l)
+    z_s = F.normalize(z_s_all.float(), dim=1)
+    az = anc_z.float()
+    log_A = F.log_softmax((z_s @ az.T) / float(temp), dim=1)
 
     with torch.no_grad():
         same_cls = (bank_y[:, None] == bank_y[None, :]).float()
         deg = (same_cls.sum(dim=1) - 1.0).clamp_min(1.0)
-        peer_cos = (((ah @ ah.T) * same_cls).sum(dim=1) - 1.0) / deg
+        peer_cos = (((az @ az.T) * same_cls).sum(dim=1) - 1.0) / deg
         raw_core = c_cond.float().clamp_min(1e-12) * torch.exp(peer_cos / float(temp))
         cls_sums = torch.stack([raw_core[bank_y == c].sum() for c in range(num_classes)])
         c_proto = (raw_core / cls_sums[bank_y].clamp_min(1e-12)).clamp_min(1e-12)
 
         P_l = (y_l[:, None] == bank_y[None, :]).float() * c_proto[None, :]
+        P_l = P_l / P_l.sum(dim=1, keepdim=True).clamp_min(1e-12)
+
         gamma_u = gamma_u_in.float().clamp(0.0, 1.0).unsqueeze(1)
         Q_sharp = Q_u.float().clamp_min(1e-12).pow(1.0 + gamma_u)
         Q_sharp = Q_sharp / Q_sharp.sum(dim=1, keepdim=True).clamp_min(1e-12)
         yhat_u = q_star_u.argmax(dim=1)
         H_dom = (yhat_u[:, None] == bank_y[None, :]).float() * c_proto[None, :]
         P_u = (1.0 - gamma_u) * Q_sharp + gamma_u * H_dom
+        P_u = P_u / P_u.sum(dim=1, keepdim=True).clamp_min(1e-12)
+
         P_target = torch.cat((P_l, P_u), dim=0)
-        P_target = P_target / P_target.sum(dim=1, keepdim=True).clamp_min(1e-12)
         log_P = torch.log(P_target.clamp_min(1e-12))
-        w_all = torch.cat((w_l.float().clamp(0.0, 1.0), w_u.float().clamp(0.0, 1.0)), dim=0)
+        wl = w_l.float().clamp(0.0, 1.0)
+        wu = w_u_ega.float().clamp(0.0, 1.0)
 
-    kl_h = (P_target * (log_P - log_A_h)).sum(dim=1)
-    kl_f = (P_target * (log_P - log_A_f)).sum(dim=1)
-    kl_dual = 0.5 * (kl_h + kl_f)
-    loss = (kl_dual * w_all).sum() / w_all.sum().clamp_min(1e-6)
-    return loss, gamma_u.squeeze(1).mean(), P_target
+    kl_all = (P_target * (log_P - log_A)).sum(dim=1)
+    kl_l = kl_all[:n_l]
+    kl_u = kl_all[n_l:]
+    loss_l = (kl_l * wl).sum() / wl.sum().clamp_min(1e-6)
+    loss_u = (kl_u * wu).sum() / wu.sum().clamp_min(1e-6)
+    loss = 0.5 * loss_l + 0.5 * loss_u
+    return loss, loss_l.detach(), loss_u.detach(), gamma_u.squeeze(1).mean(), P_target
 
 
-class ProbedHMIOTAnchorBank:
-    """Stores 1,122 true-labeled anchors in native h80 (80-D) and f32 (32-D) spaces with
-    non-collapsing perturbation-probed uncertainty u_eff, and solves two-scale KL chain-rule HMI-OT.
-    """
+class SingleSpaceHMIOTBank:
+    """Single-space anchor bank storing ONLY 1,122 80-D anchors z and single fixed-noise probed entropy u(a)."""
 
     def __init__(
         self,
         n_l: int = 1122,
-        h_dim: int = 80,
-        f_dim: int = 32,
+        dim: int = 80,
         num_classes: int = 17,
         momentum: float = 0.40,
         u_queue_size: int = 415,
         device: str = "cuda",
     ):
         self.n_l = int(n_l)
-        self.h_dim = int(h_dim)
-        self.f_dim = int(f_dim)
+        self.dim = int(dim)
         self.num_classes = int(num_classes)
         self.momentum = float(momentum)
         self.u_queue_size = int(u_queue_size)
         self.device = device
 
-        self.z = torch.zeros((self.n_l, self.h_dim), device=device, dtype=torch.float32)
-        self.f_metric = torch.zeros((self.n_l, self.f_dim), device=device, dtype=torch.float32)
+        self.z = torch.zeros((self.n_l, self.dim), device=device, dtype=torch.float32)
         self.u = torch.full((self.n_l,), 0.5, device=device, dtype=torch.float32)
-        self.u_init = torch.full((self.n_l,), 0.5, device=device, dtype=torch.float32)
         self.y = torch.zeros((self.n_l,), device=device, dtype=torch.long)
         self.y_oh = torch.zeros((self.n_l, self.num_classes), device=device, dtype=torch.float32)
         self._cls_idx: torch.Tensor | None = None
 
-        self.z_queue = torch.zeros((self.u_queue_size, self.h_dim), device=device, dtype=torch.float32)
+        self.z_queue = torch.zeros((self.u_queue_size, self.dim), device=device, dtype=torch.float32)
         self.p_queue = torch.full(
             (self.u_queue_size, self.num_classes),
             1.0 / float(self.num_classes),
@@ -121,7 +142,6 @@ class ProbedHMIOTAnchorBank:
         )
         self.u_ptr = 0
         self.u_filled = 0
-        self.last_gamma_u = torch.zeros((1,), device=device, dtype=torch.float32)
 
     @torch.no_grad()
     def _rebuild_class_index(self):
@@ -140,19 +160,25 @@ class ProbedHMIOTAnchorBank:
         return torch.stack([torch.logsumexp(vec[self.y == c], dim=0) for c in range(self.num_classes)])
 
     @torch.inference_mode()
-    def init_from_labeled_probed(self, teacher, adapter, forward_fn, augment_fn, base_seed: int = 20261121, probe_std: float = 0.55):
+    def init_from_labeled_probed(
+        self,
+        teacher,
+        adapter,
+        forward_fn,
+        augment_fn,
+        feat_key: str = "z_m",
+        base_seed: int = 20261121,
+        probe_std: float = 0.55,
+    ):
         was_training = teacher.training
         teacher.eval()
         probe_gen = torch.Generator(device=self.device).manual_seed(int(base_seed) + 77777)
-        zs_h80, fs_met, u_cleans, u_probes = [], [], [], []
+        zs, u_probes = [], []
         xl_all = adapter.x[adapter.lrows_gpu]
         for start in range(0, len(xl_all), 256):
             xb = xl_all[start : start + 256]
             out_c = forward_fn(teacher, xb)
-            p_c = out_c["fusion"][:, : self.num_classes].float().softmax(dim=1)
-            zs_h80.append(F.normalize(out_c["h80"].float(), dim=1))
-            fs_met.append(F.normalize(out_c["f32"].float(), dim=1))
-            u_cleans.append(norm_entropy(p_c, self.num_classes))
+            zs.append(F.normalize(out_c[feat_key].float(), dim=1))
 
             xb_p1 = augment_fn(xb, probe_gen, probe_std, probe_std, max_shift=0)
             xb_p2 = augment_fn(xb, probe_gen, probe_std, probe_std, max_shift=0)
@@ -160,11 +186,8 @@ class ProbedHMIOTAnchorBank:
             p_p2 = forward_fn(teacher, xb_p2)["fusion"][:, : self.num_classes].float().softmax(dim=1)
             u_probes.append(0.5 * (norm_entropy(p_p1, self.num_classes) + norm_entropy(p_p2, self.num_classes)))
 
-        self.z.copy_(torch.cat(zs_h80, dim=0))
-        self.f_metric.copy_(torch.cat(fs_met, dim=0))
-        u0 = (0.40 * torch.cat(u_cleans, dim=0) + 0.60 * torch.cat(u_probes, dim=0)).clamp(0.0, 1.0)
-        self.u_init.copy_(u0)
-        self.u.copy_(u0)
+        self.z.copy_(torch.cat(zs, dim=0))
+        self.u.copy_(torch.cat(u_probes, dim=0).clamp(0.0, 1.0))
         self.y.copy_(adapter.y_l)
         self.y_oh.copy_(F.one_hot(self.y, self.num_classes).float())
         self._rebuild_class_index()
@@ -176,17 +199,15 @@ class ProbedHMIOTAnchorBank:
             teacher.train()
 
     @torch.no_grad()
-    def update_labeled(self, lidx: torch.Tensor, h80_new: torch.Tensor, f32_new: torch.Tensor, u_probe_new: torch.Tensor):
+    def update_labeled(self, lidx: torch.Tensor, z_new: torch.Tensor, u_probe_new: torch.Tensor):
         m = self.momentum
-        hn = F.normalize(h80_new.detach().float(), dim=1)
-        fn = F.normalize(f32_new.detach().float(), dim=1)
-        self.z[lidx] = F.normalize(m * self.z[lidx] + (1.0 - m) * hn, dim=1)
-        self.f_metric[lidx] = F.normalize(m * self.f_metric[lidx] + (1.0 - m) * fn, dim=1)
+        zn = F.normalize(z_new.detach().float(), dim=1)
+        self.z[lidx] = F.normalize(m * self.z[lidx] + (1.0 - m) * zn, dim=1)
         self.u[lidx] = (m * self.u[lidx] + (1.0 - m) * u_probe_new.detach().float()).clamp(0.0, 1.0)
 
     @torch.no_grad()
-    def enqueue_unlabeled(self, h80_u_new: torch.Tensor, p_u_new: torch.Tensor):
-        zn = F.normalize(h80_u_new.detach().float(), dim=1)
+    def enqueue_unlabeled(self, z_u_new: torch.Tensor, p_u_new: torch.Tensor):
+        zn = F.normalize(z_u_new.detach().float(), dim=1)
         pn = p_u_new.detach().float()
         n = len(zn)
         cap = self.u_queue_size
@@ -210,35 +231,21 @@ class ProbedHMIOTAnchorBank:
         self.u_filled = min(cap, self.u_filled + n)
 
     @torch.no_grad()
-    def composite_uncertainty(self) -> torch.Tensor:
-        w_proto = torch.exp(-2.0 * self.u_init)
-        protos = []
-        for c in range(self.num_classes):
-            mc = self.y == c
-            wc = w_proto[mc].unsqueeze(1)
-            pc = F.normalize((self.z[mc] * wc).sum(dim=0, keepdim=True), dim=1)
-            protos.append(pc)
-        proto_mat = torch.cat(protos, dim=0)
-        cos_sim = (self.z * proto_mat[self.y]).sum(dim=1).clamp(-1.0, 1.0)
-        d_a = (0.5 * (1.0 - cos_sim)).clamp(0.0, 1.0)
-        return (0.45 * self.u_init + 0.35 * self.u + 0.20 * d_a).clamp(0.0, 1.0)
-
-    @torch.no_grad()
     def anchor_capacity_log_marginal(self, alpha: float = 2.50):
-        u_eff = self.composite_uncertainty()
-        raw = torch.exp(-float(alpha) * u_eff)
+        u_anc = self.u.float().clamp(0.0, 1.0)
+        raw = torch.exp(-float(alpha) * u_anc)
         if self._cls_idx is not None:
             sums = raw[self._cls_idx].sum(dim=1)
         else:
             sums = torch.stack([raw[self.y == c].sum() for c in range(self.num_classes)])
         c_cond = (raw / sums[self.y].clamp_min(1e-12)).clamp_min(1e-12)
         c_a = c_cond / float(self.num_classes)
-        return torch.log(c_a.clamp_min(1e-12)), torch.log(c_cond), c_cond, u_eff
+        return torch.log(c_a.clamp_min(1e-12)), torch.log(c_cond), c_cond, u_anc
 
     @torch.no_grad()
     def solve_hmi_ot(
         self,
-        h80_u_batch: torch.Tensor,
+        z_u_batch: torch.Tensor,
         p_u_batch: torch.Tensor,
         T_g: float = 0.08,
         tau_sem: float = 0.05,
@@ -249,8 +256,8 @@ class ProbedHMIOTAnchorBank:
         use_window: bool = True,
         override_rho_cls: float | None = None,
     ):
-        b_u = len(h80_u_batch)
-        zn = F.normalize(h80_u_batch.detach().float(), dim=1)
+        b_u = len(z_u_batch)
+        zn = F.normalize(z_u_batch.detach().float(), dim=1)
         pn = p_u_batch.detach().float().clamp_min(1e-12)
         if use_window and self.u_filled > 0:
             z_q = torch.cat((zn, self.z_queue[: self.u_filled]), dim=0)
@@ -261,7 +268,7 @@ class ProbedHMIOTAnchorBank:
         m = len(z_q)
         p_bar = p_q.mean(dim=0, keepdim=True).clamp_min(1e-3)
 
-        log_c, log_c_cond, c_cond, u_eff = self.anchor_capacity_log_marginal(alpha=alpha)
+        log_c, log_c_cond, c_cond, u_anc = self.anchor_capacity_log_marginal(alpha=alpha)
         sim = z_q @ self.z.T
         if float(tau_sem) > 0.0:
             p_deb = p_q / p_bar.sqrt()
@@ -305,6 +312,8 @@ class ProbedHMIOTAnchorBank:
         Q_u = Q_win[:b_u]
         q_star = q_star_w[:b_u]
         pi = q_star.max(dim=1).values
+
+        # Zero-hyperparameter teacher-transport marginal alignment (prevents 4FSK > 2FSK prior skew & improves ECE)
         q_bar = q_star_w.mean(dim=0, keepdim=True).clamp_min(1e-3)
         p_w_aligned = p_q * torch.sqrt(q_bar / p_bar)
         p_w_aligned = p_w_aligned / p_w_aligned.sum(dim=1, keepdim=True).clamp_min(1e-12)
@@ -312,14 +321,18 @@ class ProbedHMIOTAnchorBank:
 
         agree_w, _ = jsd_agreement(p_w_aligned, q_star_w)
         agree_u = agree_w[:b_u]
-        w_jsd = (pi * agree_u).clamp(0.0, 1.0)
+
+        a_col = (0.5 * agree_u.float().clamp(0.0, 1.0)).unsqueeze(1)
+        q_cls_u = (1.0 - a_col) * q_star + a_col * p_u_aligned
+        q_cls_u = q_cls_u / q_cls_u.sum(dim=1, keepdim=True).clamp_min(1e-12)
+
+        w_cls = (q_cls_u.max(dim=1).values * agree_u.sqrt()).clamp(0.0, 1.0)
+        w_ega = (pi * agree_u).clamp(0.0, 1.0)
 
         top2_w = q_star_w.topk(2, dim=1).values
         margin_lin_w = (top2_w[:, 0] - top2_w[:, 1]).clamp(0.0, 1.0)
-        yhat_w = q_star_w.argmax(dim=1)
-        modal_w = (p_w_aligned.argmax(dim=1) == yhat_w).float()
+        modal_w = (p_w_aligned.argmax(dim=1) == q_star_w.argmax(dim=1)).float()
         gamma_u = (modal_w[:b_u] * agree_u * margin_lin_w[:b_u]).clamp(0.0, 1.0)
-        self.last_gamma_u = gamma_u
 
         col_mass = Q_win.mean(dim=0)
         cls_mass = torch.stack([col_mass[self.y == c].sum() for c in range(self.num_classes)])
@@ -341,16 +354,14 @@ class ProbedHMIOTAnchorBank:
             cls_mass_min=float(cls_mass.min().item()),
             cls_mass_max=float(cls_mass.max().item()),
             class_mass_l1=float((cls_mass - 1.0 / self.num_classes).abs().sum().item()),
-            u_anc_std=float(u_eff.std(unbiased=False).item()),
+            u_anc_std=float(u_anc.std(unbiased=False).item()),
         )
-        return Q_u, q_star, pi, agree_u, w_jsd, gamma_u, c_cond, u_eff, p_u_aligned, stats
+        return Q_u, q_star, q_cls_u, p_u_aligned, pi, agree_u, w_cls, w_ega, gamma_u, c_cond, u_anc, stats
 
     def state_dict(self):
         return dict(
             z=self.z.cpu(),
-            f_metric=self.f_metric.cpu(),
             u=self.u.cpu(),
-            u_init=self.u_init.cpu(),
             y=self.y.cpu(),
             z_queue=self.z_queue.cpu(),
             p_queue=self.p_queue.cpu(),
@@ -360,9 +371,7 @@ class ProbedHMIOTAnchorBank:
 
     def load_state_dict(self, sd):
         self.z.copy_(sd["z"].to(self.device))
-        self.f_metric.copy_(sd["f_metric"].to(self.device))
         self.u.copy_(sd["u"].to(self.device))
-        self.u_init.copy_(sd["u_init"].to(self.device))
         self.y.copy_(sd["y"].to(self.device))
         self.y_oh.copy_(F.one_hot(self.y, self.num_classes).float())
         self._rebuild_class_index()
@@ -374,62 +383,70 @@ class ProbedHMIOTAnchorBank:
 
 def run_unit_tests(device: str = "cpu") -> dict:
     with torch.random.fork_rng(devices=[] if device == "cpu" else [torch.cuda.current_device()]):
-        torch.manual_seed(20261208)
-        bank = ProbedHMIOTAnchorBank(n_l=34, h_dim=16, f_dim=8, num_classes=17, momentum=0.4, u_queue_size=16, device=device)
+        torch.manual_seed(20261209)
+        bank = SingleSpaceHMIOTBank(n_l=34, dim=16, num_classes=17, momentum=0.4, u_queue_size=16, device=device)
         z_base = F.normalize(torch.randn((17, 16), device=device), dim=1)
-        f_base = F.normalize(torch.randn((17, 8), device=device), dim=1)
-        bank.z[:17].copy_(z_base); bank.z[17:].copy_(z_base)
-        bank.f_metric[:17].copy_(f_base); bank.f_metric[17:].copy_(f_base)
+        bank.z[:17].copy_(z_base)
+        bank.z[17:].copy_(z_base)
         bank.y.copy_(torch.arange(34, device=device) % 17)
         bank.y_oh.copy_(F.one_hot(bank.y, 17).float())
-        bank.u_init[:17].fill_(0.04); bank.u_init[17:].fill_(0.95)
-        bank.u[:17].fill_(0.04); bank.u[17:].fill_(0.95)
+        bank.u[:17].fill_(0.04)
+        bank.u[17:].fill_(0.95)
         bank._rebuild_class_index()
 
-        log_c, _, c_cond, _ = bank.anchor_capacity_log_marginal(alpha=2.5)
+        log_c, _, c_cond, u_anc = bank.anchor_capacity_log_marginal(alpha=2.5)
         c_a = log_c.exp()
         cls_c = torch.stack([c_a[bank.y == c].sum() for c in range(17)])
         assert torch.allclose(cls_c, torch.full((17,), 1.0 / 17.0, device=device), atol=1e-6)
         clean_ratio = float(c_a[:17].mean().item() / c_a[17:].mean().item())
-        assert clean_ratio > 6.0
+        assert clean_ratio > 8.0
 
         zq = F.normalize(torch.randn((40, 16), device=device), dim=1)
         pq = F.softmax(torch.randn((40, 17), device=device), dim=1)
-        _, _, _, _, _, _, _, _, _, st_flat = bank.solve_hmi_ot(
+        *_, st_fp = bank.solve_hmi_ot(
             zq, pq, T_g=0.08, tau_sem=0.05, rho_ot=0.88, max_iters=50, proj_tol=1e-7, use_window=False, override_rho_cls=0.88
         )
-        assert st_flat["stationarity_res"] < 1e-5
+        assert st_fp["stationarity_res"] < 1e-5
 
         p_skew = torch.full((510, 17), -4.0, device=device)
         p_skew[:, 0] = 2.5
         p_skew = F.softmax(p_skew, dim=1)
         z_skew = torch.cat([z_base.repeat(24, 1), z_base[0:1].repeat(102, 1)], dim=0)
-        _, _, _, _, _, _, _, _, _, st_flat_sk = bank.solve_hmi_ot(
+        *_, st_flat = bank.solve_hmi_ot(
             z_skew, p_skew, T_g=0.08, tau_sem=0.05, rho_ot=0.88, max_iters=60, proj_tol=1e-5, use_window=False, override_rho_cls=0.88
         )
-        _, _, _, _, _, _, _, _, _, st_hmi_sk = bank.solve_hmi_ot(
+        *_, st_hmi = bank.solve_hmi_ot(
             z_skew, p_skew, T_g=0.08, tau_sem=0.05, rho_ot=0.88, max_iters=60, proj_tol=1e-5, use_window=False
         )
-        assert st_hmi_sk["class_mass_l1"] < st_flat_sk["class_mass_l1"] * 0.90
+        assert st_hmi["class_mass_l1"] < st_flat["class_mass_l1"] * 0.90
 
-        hs = F.normalize(torch.randn((25, 16), device=device), dim=1).requires_grad_(True)
-        fs = F.normalize(torch.randn((25, 8), device=device), dim=1).requires_grad_(True)
+        proj = build_residual_mlp_projector(16, 32, 16).to(device)
+        h_l = torch.randn((5, 16), device=device, requires_grad=True)
+        h_u = torch.randn((20, 16), device=device, requires_grad=True)
+        h_in = torch.cat((h_l, h_u), dim=0)
+        z_out = h_in + proj(h_in)
         yl = torch.arange(5, device=device) % 17
-        Qu, q_u, _, _, w_j, gam_u, cc, ue, _, _ = bank.solve_hmi_ot(zq[:20], pq[:20], use_window=False)
-        wl = torch.exp(-2.5 * ue[:5])
-        loss_e, _, _ = dual_native_ega_kl_loss(
-            hs, fs, bank.z, bank.f_metric, yl, bank.y, cc, Qu, q_u, gam_u, wl, w_j, num_classes=17, temp=0.12
+        Qu, q_u, _, _, _, _, _, w_ega, gam_u, cc, ua, _ = bank.solve_hmi_ot(zq[:20], pq[:20], tau_sem=0.05, use_window=False)
+        wl = torch.exp(-2.5 * ua[:5])
+        loss_e, loss_l, loss_u, _, _ = balanced_single_space_ega_kl_loss(
+            z_out, bank.z, yl, bank.y, cc, Qu, q_u, gam_u, wl, w_ega, num_classes=17, temp=0.12
         )
         loss_e.backward()
-        assert torch.isfinite(hs.grad).all() and hs.grad.count_nonzero() > 0
-        assert torch.isfinite(fs.grad).all() and fs.grad.count_nonzero() > 0
+        assert torch.isfinite(h_l.grad).all() and h_l.grad.count_nonzero() > 0
+        assert torch.isfinite(h_u.grad).all() and h_u.grad.count_nonzero() > 0
+        # Verify balanced 0.5/0.5 split: total grad norm on 5 labeled pulses is comparable to 20 unlabeled pulses!
+        g_l_norm = float(h_l.grad.norm().item())
+        g_u_norm = float(h_u.grad.norm().item())
+        assert g_l_norm > 0.25 * g_u_norm, f"Labeled gradient starved: {g_l_norm} vs {g_u_norm}"
+        assert all(torch.isfinite(p.grad).all() and p.grad.count_nonzero() > 0 for p in proj.parameters() if p.ndim >= 2)
 
     return dict(
         status="PASS",
-        zero_added_network_modules=True,
+        single_anchor_table=True,
         clean_to_noisy_ratio=round(clean_ratio, 3),
-        skew_l1_flat_vs_hmi=[round(st_flat_sk["class_mass_l1"], 4), round(st_hmi_sk["class_mass_l1"], 4)],
-        dual_native_grad_finite=True,
+        skew_l1_flat_vs_hmi=[round(st_flat["class_mass_l1"], 4), round(st_hmi["class_mass_l1"], 4)],
+        balanced_ega_l_vs_u=[round(float(loss_l.item()), 4), round(float(loss_u.item()), 4)],
+        grad_norm_l_vs_u=[round(g_l_norm, 4), round(g_u_norm, 4)],
     )
 
 

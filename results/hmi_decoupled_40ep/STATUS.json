@@ -1,0 +1,40 @@
+{
+  "stage": "epoch_complete",
+  "timestamp": 1796768440.6473188,
+  "arm": "m2_hmi_only",
+  "epoch": 40,
+  "target_epoch": 40,
+  "ema_acc": 77.06,
+  "stu_acc": 76.99,
+  "high": 94.21,
+  "low": 57.19,
+  "vlow": 49.53,
+  "fsk2_hi": 68.2,
+  "fsk4_hi": 87.8,
+  "sfm_hi": 100.0,
+  "ece": 0.0494,
+  "proj_dr": 0.0,
+  "vs_unbal": {
+    "delta_ema_pp": -2.134,
+    "delta_stu_pp": -2.104,
+    "delta_high_pp": -0.088,
+    "delta_low_pp": -4.382,
+    "delta_vlow_pp": -4.801,
+    "delta_fsk2_hi_pp": 2.0,
+    "delta_fsk4_hi_pp": 1.5,
+    "delta_ece": -0.0045,
+    "delta_nll": 0.0538
+  },
+  "vs_hmi": {
+    "delta_ema_pp": -2.537,
+    "delta_stu_pp": -2.578,
+    "delta_high_pp": -1.029,
+    "delta_low_pp": -4.312,
+    "delta_vlow_pp": -4.596,
+    "delta_fsk2_hi_pp": -13.0,
+    "delta_fsk4_hi_pp": 0.33,
+    "delta_ece": 0.0095,
+    "delta_nll": 0.08
+  },
+  "elapsed_s": 236.0
+}

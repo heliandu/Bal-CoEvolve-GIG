@@ -149,6 +149,16 @@ def read_mat_signals(data_path: Path, split: str, n: int) -> torch.Tensor:
     return torch.from_numpy(x)
 
 
+def resolve_data_dir(project_root: Path, data_override: str | None = None) -> Path:
+    if data_override:
+        return Path(data_override).resolve()
+    for rel in ("datasets/radar17_direct_m16_p4_v1", "radar17_direct_m16_p4_v1"):
+        cand = project_root / rel
+        if cand.exists():
+            return cand
+    return project_root / "datasets/radar17_direct_m16_p4_v1"
+
+
 def resolve_split_1pct(project_root: Path, split_override: str | None = None) -> Path:
     if split_override:
         return Path(split_override).resolve()
@@ -159,8 +169,22 @@ def resolve_split_1pct(project_root: Path, split_override: str | None = None) ->
     return project_root / "radar17_direct_1pct_s2_s3_20261128/split_1pct.npz"
 
 
-def read_data_1pct(project_root: Path, split_override: str | None = None):
-    data_path = project_root / "datasets/radar17_direct_m16_p4_v1"
+def resolve_w0_ckpt(project_root: Path, w0_override: str | None = None) -> Path:
+    if w0_override:
+        return Path(w0_override).resolve()
+    for rel in (
+        "w0_sup_warmup/initialization_w0.pt",
+        "initialization_w0.pt",
+        "radar17_direct_1pct_jsot_warmup20_ablation_40ep_v2/w0_sup_warmup/initialization_w0.pt",
+    ):
+        cand = project_root / rel
+        if cand.exists():
+            return cand
+    return project_root / "w0_sup_warmup/initialization_w0.pt"
+
+
+def read_data_1pct(project_root: Path, split_override: str | None = None, data_override: str | None = None):
+    data_path = resolve_data_dir(project_root, data_override)
     split_1pct = resolve_split_1pct(project_root, split_override)
 
     manifest_path = data_path / "manifest.json"
