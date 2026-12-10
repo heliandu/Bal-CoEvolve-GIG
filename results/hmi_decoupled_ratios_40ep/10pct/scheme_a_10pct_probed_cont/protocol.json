@@ -1,0 +1,27 @@
+{
+  "binding": "9a98e6d0ffa2faadd85b3b76b5acbe05fb62f2b1c5e3b81c7f8a9fb6acb883a3",
+  "arm": "scheme_a_10pct_probed_cont",
+  "cfg": {
+    "base_arm": "scheme_a_10pct",
+    "cont_epochs": 16,
+    "warmup_epochs": 1,
+    "labeled_per_batch": 62,
+    "unlabeled_per_batch": 97,
+    "ref_batch_denom": 128.0,
+    "lr_start": 0.001,
+    "lr_peak": 0.0035,
+    "lr_min": 0.0003,
+    "proj_lr_scale": 0.25,
+    "sup_probe_beta": 1.5,
+    "ega_probe_alpha": 2.5,
+    "seed": 20261210,
+    "matching_used": false,
+    "sup_probe_weighted": true,
+    "extra_infer_params": 0,
+    "snr_used_in_fit": false,
+    "u_labels_read": false,
+    "test_opened": false
+  },
+  "source_ckpt_sha256": "02ec3472260e6dcca4316c970b1d22f49b4ebb66856b3ddf42ad8d7de770ee94",
+  "runner_sha": "e025ae9d4b6892bb70e05ce665e660e6d35a9969b3e97083dab35afd47a85b58"
+}

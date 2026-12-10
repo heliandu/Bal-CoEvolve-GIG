@@ -1,0 +1,15 @@
+{
+  "split_1pct_sha": "aed6174cb73af8e89e743fb0b9f273900c743246fdbcdb9cca94ae7b94a96f26",
+  "split_5pct_sha": "c0e7793dc14617cf5abc12459d4ec5b9bcfaa0eb3c51c9ff4756ff05471762dc",
+  "split_10pct_sha": "d872924520d57796962860669be72f8416d58fedf9de72be38eec3dcc3ddea84",
+  "l1_in_l5": 1122,
+  "l5_in_l10": 5610,
+  "per_class_counts": {
+    "p1": 66,
+    "p5": 330,
+    "p10": 660
+  },
+  "snr_used_in_fit": false,
+  "u_labels_read": false,
+  "test_opened": false
+}

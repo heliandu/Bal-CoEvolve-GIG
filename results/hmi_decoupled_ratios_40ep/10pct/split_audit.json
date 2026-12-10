@@ -1,0 +1,10 @@
+{
+  "ratio": "10pct",
+  "labeled_n": 11220,
+  "unlabeled_n": 100980,
+  "per_class": 660,
+  "split_sha256": "d872924520d57796962860669be72f8416d58fedf9de72be38eec3dcc3ddea84",
+  "u_labels_read": false,
+  "snr_used_in_fit": false,
+  "test_opened": false
+}

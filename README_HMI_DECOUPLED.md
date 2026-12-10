@@ -1,6 +1,8 @@
-# 单空间并行解耦 HMI-OT + EGA-KL (`hmi_decoupled`): 雷达脉内调制 1% 半监督识别
+# 单空间并行解耦 HMI-OT + EGA-KL (`hmi_decoupled`): 雷达脉内调制 1% / 5% / 10% 半监督识别
 
-本目录提供统一 `w0_sup_warmup`（20 轮 1% 三分支有监督热身，`initialization_w0.pt`，SHA256 `fca71d0da296de3ba60b4476e8b85757d8e5b823cd0d954d43a4709068727e5f`）起点下 **单空间并行解耦 HMI-OT + EGA-KL（`hmi_decoupled`）** 的独立模块化实现，以及 **M0 → M1 → M2 → M3** 完整 40-Epoch 渐进消融与未见测试集审计结果。
+本目录提供 **单空间并行解耦 HMI-OT + 对等锚定 EGA-KL（`hmi_decoupled`）** 的独立模块化实现，包含：
+1. **1% 标注（`1,122` 有标签脉冲）统一 `w0_sup_warmup` 起点下的 M0 → M1 → M2 → M3 40-Epoch 渐进消融实验**；
+2. **1% / 5% / 10% 严格嵌套划分（`1,122 ⊂ 5,610 ⊂ 11,220`）下的多标注比例实验、类内条件探针可靠性加权续训与未见测试集（`37,400` 脉冲）审计结果**。
 
 - **单空间并行解耦与零推理参数膨胀**：主干编码器输出共享特征 $\mathbf{h}_{80}$ 后并行分为分类支路（$\mathbf{h}_{80} \to \text{FusionProjector} \to \text{Classifier}$，推理期保留）与训练期残差关系度量支路（$\mathbf{h}_{80} \to \mathbf{z} = \mathbf{h}_{80} + g_{\text{proj}}(\mathbf{h}_{80})$，仅维护唯一 80 维锚点表）。推理阶段整支剥离训练期附加模块，以 `strict=True` 无损重载回原生单头 `ThreeHeadModel`（`extra_infer_params = 0`、`replay_max_prob_diff = 0.0`）。
 
@@ -11,21 +13,28 @@
 ```text
 hmi_decoupled/
 ├── __init__.py
-├── config.py                # w0_sup_warmup 起点协议与 M3 / M2 40-Epoch 超参配置
-├── models/                  # 原生 ThreeHeadModel 骨干与训练期双输出头定义
-├── data.py                  # 1% 划分严格隔离读取、SHA256 校验与雷达波形增强
-├── metrics.py               # 分 SNR 精度、逐类召回、P2/P4 混淆、Macro-F1、NLL、ECE、AURC 与配对 McNemar
-├── hmi_ot_decoupled.py      # 模块 1 (单空间精简 HMI-OT) 与模块 2 (对等锚定 EGA-KL) 及数学单元测试
-├── experiment.py            # 40-Epoch 预检、训练 (m3_full / m2_hmi_only) 与原生单头逐比特回放审计
-└── eval_test.py             # 37,400 脉冲未见测试集零参数膨胀评测与配对统计
+├── config.py                   # 1% / 5% / 10% 嵌套划分协议、w0 热身配置与方案 A 四损失超参
+├── models/                     # 原生 ThreeHeadModel 骨干与训练期双输出头定义
+├── data.py                     # 划分严格隔离读取、SHA256 校验与雷达波形增强
+├── metrics.py                  # 分 SNR 精度、逐类召回、P2/P4 混淆、Macro-F1、NLL、ECE、AURC 与配对 McNemar
+├── hmi_ot_decoupled.py         # 模块 1 (单空间精简 HMI-OT) 与模块 2 (O(N_l D) 对等锚定 EGA-KL) 及单元测试
+├── experiment.py               # 1% (M3 / M2) 40-Epoch 预检、训练与原生单头逐比特回放审计
+├── eval_test.py                # 1% (M3 / M2) 37,400 脉冲未见测试集零参数膨胀评测
+├── experiment_ratios.py        # 5% / 10% 有监督热身 (w0) 与方案 A 40-Epoch 半监督训练及回放审计
+├── continue_10pct_probed.py    # 10% 遍历补齐、类内条件探针可靠性加权续训与单模型轨迹权重平滑 (SWA)
+├── eval_test_ratios.py         # 1% / 5% / 10% 未见测试集统一零参数膨胀评估与配对统计
+└── plot_label_ratios.py        # 基于测试集审计 JSON 绘制不同标注率准确率曲线与导出 CSV
 
-results/hmi_decoupled_40ep/
-├── final_m3_m2_ablation_report.md   # M0 → M1 → M2 → M3 未见测试集渐进消融与对照汇总报告
-├── test_eval_m3_m2.json             # 37,400 脉冲未见测试集完整指标与配对 McNemar 检验
-├── split_audit.json                 # 1% 划分零泄漏审计记录
-├── STATUS.json                      # 训练完成状态摘要
-├── m3_full/                         # M3 完整方案 40 轮预检、协议、轨迹与回放审计 (PASS, diff=0.0)
-└── m2_hmi_only/                     # M2 仅模块 1 消融 40 轮预检、协议、轨迹与回放审计 (PASS, diff=0.0)
+docs/figures/
+├── label_ratio_accuracy_curves.png   # 1% / 5% / 10% 总体、分频段与逐信噪比准确率对比曲线 (300 DPI)
+└── label_ratio_accuracy_curves.pdf   # 矢量版准确率对比曲线
+
+results/
+├── hmi_decoupled_40ep/               # 1% M0 → M1 → M2 → M3 渐进消融轨迹、审计与测试集结果
+└── hmi_decoupled_ratios_40ep/        # 1% / 5% / 10% 嵌套划分审计、训练历史、回放审计 (PASS) 与测试集报告
+    ├── final_1_5_10pct_report.md
+    ├── test_eval_1_5_10pct.json
+    └── per_snr_1_5_10pct.csv
 ```
 
 ---
@@ -33,14 +42,45 @@ results/hmi_decoupled_40ep/
 ## 二、方法设计
 
 1. **模块 1：基于强噪探针容量与层次边际最优传输的伪标签生成（`HMI-OT`）**  
-   对 `1,122` 个真实有标签锚点施加固定强噪扰动（`std = 0.55`）计算预测香农熵 $u_a$，构建类内指数衰减容量先验 $c_{a|y_a} \propto \exp(-\alpha u_a)$，使高稳定性锚点获得更高传输容量并限制易混淆噪声锚点的质量吸纳；在单一解耦超球面空间 $\mathbf{z}$ 上结合窗口边际校准语义似然构建代价核，采用锚点级与类别级双尺度 KL 链式列松弛求解传输矩阵 $\mathbf{Q}_u$ 与类别后验 $\mathbf{q}^*_u$，保证非均匀锚点容量下的全局类别边际均衡；进一步通过教师预测与传输后验的 Jensen-Shannon 共识度融合软分类目标并生成连续样本信任度，提高伪标签生成的质量。
+   对真实有标签锚点施加固定强噪扰动（`std = 0.55`）计算预测香农熵 $u_a$，构建类内指数衰减容量先验 $c_{a|y_a} \propto \exp(-\alpha u_a)$，使高稳定性锚点获得更高传输容量并限制易混淆噪声锚点的质量吸纳；在单一解耦超球面空间 $\mathbf{z}$ 上结合窗口边际校准语义似然构建代价核，采用锚点级与类别级双尺度 KL 链式列松弛求解传输矩阵 $\mathbf{Q}_u$ 与类别后验 $\mathbf{q}^*_u$，保证非均匀锚点容量下的全局类别边际均衡；进一步通过教师预测与传输后验的 Jensen-Shannon 共识度融合软分类目标并生成连续样本信任度，提高伪标签生成的质量。
 
 2. **模块 2：单空间并行解耦与对等锚定同侪核心关系对齐（`EGA-KL`）**  
-   在共享主干 $\mathbf{h}_{80}$ 上并行接入轻量化残差投影头 $g_{\text{proj}}$，将锚点关系几何约束与线性分类超平面压缩隔离在不同支路，同时使抗噪几何梯度回传至共享主干；在解耦空间 $\mathbf{z}$ 内利用同类锚点同侪余弦中心度构建类核心分布，并依据模态一致性、JSD 共识度与主次类概率间隔 $(q^*_{(1)} - q^*_{(2)})$ 连续门控无标签目标从实例级软邻域分布向类核心分布的过渡；由于解耦投影头不直接接收分类交叉熵梯度，损失函数采用有标签锚定项与无标签对齐项 `0.5 / 0.5` 对等归一化，在保持真标签类原型边界稳定的同时提高无标签信号的利用效率。
+   在共享主干 $\mathbf{h}_{80}$ 上并行接入轻量化残差投影头 $g_{\text{proj}}$，将锚点关系几何约束与线性分类超平面压缩隔离在不同支路，同时使抗噪几何梯度回传至共享主干；在解耦空间 $\mathbf{z}$ 内采用 $O(N_l D)$ 线性复杂度代数恒等式精确计算同类锚点同侪余弦中心度以构建类核心分布，并依据模态一致性、JSD 共识度与主次类概率间隔 $(q^*_{(1)} - q^*_{(2)})$ 连续门控无标签目标从实例级软邻域分布向类核心分布的过渡；由于解耦投影头不直接接收分类交叉熵梯度，损失函数采用有标签锚定项与无标签对齐项 `0.5 / 0.5` 对等归一化，在保持真标签类原型边界稳定的同时提高无标签信号的利用效率。
+
+3. **四损失训练目标与类内条件探针可靠性有标签加权**  
+   整体训练损失由四项组成：$\mathcal{L} = \mathcal{L}_{\text{sup}} + \lambda_{\text{cons}}\mathcal{L}_{\text{cons}} + \lambda_{\text{pl}}\mathcal{L}_{\text{pl}} + \lambda_{\text{ega}}\mathcal{L}_{\text{ega}}$。针对高标注比例下包含大量极低信噪比有标签样本的特点，利用锚点库已维护的强噪探针熵 $u_a$ 对有标签交叉熵施加类内条件归一化权重 $w_{\text{sup}}(a) = \exp(-\beta u_a) / \mathbb{E}_{b:\,y_b=y_a}[\exp(-\beta u_b)]$，在每个调制类别内部根据样本抗噪稳定性赋予差异化监督强度，同时保证全部 17 个调制类别的总监督权重严格相等（每类均值恒为 `1.0`），兼顾有标签监督的抗噪泛化与类别均衡。
 
 ---
 
-## 三、统一起点（`w0_sup_warmup`）40-Epoch 未见测试集结果（`37,400` 脉冲）
+## 三、不同标注比例（1% / 5% / 10%）未见测试集结果与准确率曲线（`37,400` 脉冲）
+
+![不同标注比例下的准确率曲线](./docs/figures/label_ratio_accuracy_curves.png)
+
+### 1. 全频段与分频段核心指标对比
+
+| 标注比例 | 阶段 / 方案 | 有标签 / 无标签脉冲数 | Val All (EMA) | Test All (EMA / Stu) | High (`0..+4`) | Mid (`-6..-2`) | Low (`≤ -8`) | VLow (`≤ -10`) | Macro-F1 | `2FSK_hi` / `4FSK_hi` / `SFM_hi` / `T2_hi` | 高信噪比 `P2 / P4` (`/600`) | ECE ↓ | NLL ↓ | AURC ↓ |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **1%** | 有监督热身起点 (`w0_sup_1pct`) | `1,122 / 111,078` | 59.35% | 58.80% | 86.66% | 77.01% | 31.16% | 24.80% | 58.92% | 46.5% / 81.3% / 93.7% / 94.5% | 515 / 428 | 0.0771 | 1.2946 | 0.1593 |
+| **1%** | **本文半监督 (`ssl_1pct`)** | `1,122 / 111,078` | 79.51% | **79.45% / 79.41%** | 94.40% | 94.44% | 61.48% | 54.01% | 79.30% | 78.8% / 86.5% / 99.5% / 100.0% | 478 / 552 | 0.0527 | 0.6828 | 0.0464 |
+| **5%** | 有监督热身起点 (`w0_sup_5pct`) | `5,610 / 106,590` | 61.90% | 61.77% | 88.56% | 80.17% | 34.66% | 28.07% | 61.63% | 73.8% / 65.7% / 96.3% / 94.5% | 512 / 477 | 0.0486 | 1.1381 | 0.1317 |
+| **5%** | **本文半监督 (`scheme_a_5pct`)** | `5,610 / 106,590` | 82.59% | **82.51% / 82.48%** | 98.74% | 97.74% | **63.64%** | **55.92%** | 82.39% | 97.0% / 92.8% / **99.8%** / 100.0% | 573 / 597 | 0.0220 | 0.5381 | 0.0249 |
+| **10%** | 有监督热身起点 (`w0_sup_10pct`) | `11,220 / 100,980` | 65.95% | 65.78% | 93.11% | 85.79% | 37.36% | 29.59% | 65.84% | 74.0% / 73.2% / 95.0% / 98.5% | 483 / 546 | 0.0524 | 1.0307 | 0.0977 |
+| **10%** | **本文半监督 (`scheme_a_10pct_probed_swa`)** | `11,220 / 100,980` | **82.63%** | **82.53% / 82.52%** | **99.37%** | **98.75%** | 62.70% | 54.52% | **82.48%** | **97.8% / 95.8%** / 97.3% / **100.0%** | **600 / 600** | **0.0162** | **0.5323** | **0.0234** |
+
+### 2. 逐信噪比测试集识别准确率（%，每信噪比点 `3,400` 脉冲）
+
+| 方案 | `-16 dB` | `-14 dB` | `-12 dB` | `-10 dB` | `-8 dB` | `-6 dB` | `-4 dB` | `-2 dB` | `0 dB` | `+2 dB` | `+4 dB` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `w0_sup_1pct` (1% 有监督) | 9.97 | 16.62 | 28.32 | 44.29 | 56.62 | 69.18 | 78.71 | 83.15 | 86.09 | 86.74 | 87.15 |
+| **`ssl_1pct` (1% 本文半监督)** | 23.53 | 43.00 | 65.24 | 84.26 | 91.35 | 94.24 | 94.68 | 94.41 | 94.06 | 94.29 | 94.85 |
+| `w0_sup_5pct` (5% 有监督) | 11.62 | 22.35 | 32.18 | 46.12 | 61.06 | 73.41 | 81.88 | 85.21 | 88.29 | 88.94 | 88.44 |
+| **`scheme_a_5pct` (5% 本文半监督)** | **25.41** | **44.74** | **67.32** | **86.21** | 94.53 | 97.12 | 97.91 | 98.18 | 98.41 | 98.82 | 98.97 |
+| `w0_sup_10pct` (10% 有监督) | 10.82 | 21.44 | 34.82 | 51.26 | 68.47 | 79.50 | 87.41 | 90.47 | 93.12 | 92.85 | 93.35 |
+| **`scheme_a_10pct_probed_swa` (10% 本文半监督)** | 23.97 | 42.62 | 66.00 | 85.50 | **95.41** | **98.00** | **99.15** | **99.09** | **99.18** | **99.41** | **99.53** |
+
+---
+
+## 四、1% 标注统一起点（`w0_sup_warmup`）40-Epoch 渐进消融结果（`37,400` 脉冲）
 
 | 阶段 | 配置说明 | 模块 1 (`HMI-OT`) | 模块 2 (并行解耦 `EGA-KL`) | Test All (EMA / Stu) | High (`0..+4`) | Mid (`-6..-2`) | Low (`≤ -8`) | VLow (`≤ -10`) | Macro-F1 | `2FSK_hi` / `4FSK_hi` / `SFM_hi` / `T2_hi` | ECE ↓ | NLL ↓ | AURC ↓ |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -51,21 +91,28 @@ results/hmi_decoupled_40ep/
 
 ---
 
-## 四、运行命令
+## 五、运行命令
 
 ```bash
 export PROJECT_ROOT=/path/to/workspace
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 
-# 1) 数学单元测试与 GPU 预检（校验数据 SHA、剥离零误差与断点确定性）
+# 1) 1% 渐进消融：预检、40 轮训练与未见测试集评测
 python -u hmi_decoupled/experiment.py --mode preflight --arms m3_full,m2_hmi_only
-
-# 2) 运行 M3 完整方案 40 轮半监督训练与原生单头回放审计
-python -u hmi_decoupled/experiment.py --mode train --arms m3_full --passes 40 --stop-epoch 40
-
-# 3) 运行 M2（仅模块 1）40 轮渐进消融训练与回放审计
-python -u hmi_decoupled/experiment.py --mode train --arms m2_hmi_only --passes 40 --stop-epoch 40
-
-# 4) 未见测试集（37,400 脉冲）零参数膨胀评估与配对 McNemar 统计
+python -u hmi_decoupled/experiment.py --mode train --arms m3_full,m2_hmi_only --passes 40 --stop-epoch 40
 python -u hmi_decoupled/eval_test.py
+
+# 2) 5% 与 10% 严格嵌套标注比例：20 轮有监督热身 + 40 轮方案 A 半监督训练
+python -u hmi_decoupled/experiment_ratios.py --mode preflight --ratios 5pct,10pct
+python -u hmi_decoupled/experiment_ratios.py --mode train --ratios 5pct,10pct --passes 40
+
+# 3) 10% 类内条件探针可靠性加权续训与单模型轨迹权重平滑 (SWA)
+python -u hmi_decoupled/continue_10pct_probed.py --stage s1 --mode train
+python -u hmi_decoupled/continue_10pct_probed.py --stage s2 --mode train
+python -u hmi_decoupled/continue_10pct_probed.py --stage s3 --mode train
+python -u hmi_decoupled/continue_10pct_probed.py --stage swa --mode audit
+
+# 4) 1% / 5% / 10% 未见测试集统一评估与准确率对比曲线复现
+python -u hmi_decoupled/eval_test_ratios.py
+python -u hmi_decoupled/plot_label_ratios.py
 ```

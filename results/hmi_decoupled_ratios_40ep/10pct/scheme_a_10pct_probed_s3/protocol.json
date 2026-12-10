@@ -1,0 +1,33 @@
+{
+  "binding": "afb8fcec844dfade866d4ed68a9e94eb8798b21dbc2987668d1b09dd341e02f5",
+  "arm": "scheme_a_10pct_probed_s3",
+  "stage": "s3",
+  "cfg": {
+    "arm": "scheme_a_10pct_probed_s3",
+    "source_rel": "10pct/scheme_a_10pct_probed_s2/last.pt",
+    "expected_src_epochs": 6,
+    "base_epoch_offset": 62,
+    "cont_epochs": 8,
+    "warmup_epochs": 1,
+    "labeled_per_batch": 62,
+    "unlabeled_per_batch": 97,
+    "ref_batch_denom": 128.0,
+    "lr_start": 0.0004,
+    "lr_peak": 0.0012,
+    "lr_min": 8e-05,
+    "proj_lr_scale": 0.25,
+    "ema_decay": 0.99,
+    "sup_probe_beta": 1.8,
+    "within_class_sup_norm": true,
+    "clean_gate_slope": 2.5,
+    "mod_noise_span": 1.45,
+    "sharpen_pbar": true,
+    "ega_probe_alpha": 2.5,
+    "init_teacher_from_student": true,
+    "ot_cls_weight_scale": 0.5,
+    "cons_ot_beta_override": null,
+    "seed": 20261230
+  },
+  "source_ckpt_sha256": "7d35a6007c9783df5db3c64be83f406c45c5f0e355a8786920f77b8391624a99",
+  "runner_sha": "6e77297cbd9fc14e9dc48fd5aa2c102b167d95b3a133b3b4936169d4e8e4a913"
+}

@@ -1,0 +1,29 @@
+{
+  "binding": "6b0e3480996e2686953a3f30b5b7fa7741b46184532d14cff08adae927f5cc33",
+  "arm": "scheme_a_10pct_probed_s2",
+  "stage": "s2",
+  "cfg": {
+    "arm": "scheme_a_10pct_probed_s2",
+    "source_rel": "10pct/scheme_a_10pct_probed_cont/last.pt",
+    "expected_src_epochs": 16,
+    "base_epoch_offset": 56,
+    "cont_epochs": 6,
+    "warmup_epochs": 1,
+    "labeled_per_batch": 62,
+    "unlabeled_per_batch": 97,
+    "ref_batch_denom": 128.0,
+    "lr_start": 0.0005,
+    "lr_peak": 0.0014,
+    "lr_min": 0.00012,
+    "proj_lr_scale": 0.25,
+    "ema_decay": 0.995,
+    "sup_probe_beta": 1.8,
+    "within_class_sup_norm": true,
+    "mod_noise_span": 0.35,
+    "sharpen_pbar": true,
+    "ega_probe_alpha": 2.5,
+    "seed": 20261220
+  },
+  "source_ckpt_sha256": "d59e642d7105cb083b7c5dec267ece087198028dc3798ad6b7ebab943492aa7d",
+  "runner_sha": "03f20aebfd0202c5eb589c1259b231c4ca45e8bb6f968ed79b6dd71886a474e3"
+}

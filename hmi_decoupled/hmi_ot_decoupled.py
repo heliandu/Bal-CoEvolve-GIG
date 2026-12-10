@@ -50,6 +50,20 @@ def build_residual_mlp_projector(in_dim: int = 80, hidden_dim: int = 128, out_di
     return proj
 
 
+def compute_peer_cos_linear(az: torch.Tensor, bank_y: torch.Tensor, num_classes: int = 17) -> torch.Tensor:
+    """Exact O(N_l * D) algebraic identity for within-class peer cosine centrality on unit-norm anchors az:
+        sum_{b: y_b = y_a, b != a} <z_a, z_b> / (K_{y_a} - 1) = (<z_a, sum_{b: y_b = y_a} z_b> - 1) / (K_{y_a} - 1).
+    Scales seamlessly across 1% (1,122), 5% (5,610), and 10% (11,220) anchors without O(N_l^2) matrices.
+    """
+    az_n = F.normalize(az.float(), dim=1)
+    cls_vec_sums = torch.zeros((num_classes, az_n.size(1)), device=az_n.device, dtype=torch.float32)
+    cls_vec_sums.index_add_(0, bank_y, az_n)
+    cls_counts = torch.bincount(bank_y, minlength=num_classes).float()
+    deg = (cls_counts[bank_y] - 1.0).clamp_min(1.0)
+    dot_sum = (az_n * cls_vec_sums[bank_y]).sum(dim=1)
+    return (dot_sum - 1.0) / deg
+
+
 def balanced_single_space_ega_kl_loss(
     z_s_all: torch.Tensor,
     anc_z: torch.Tensor,
@@ -76,11 +90,10 @@ def balanced_single_space_ega_kl_loss(
     log_A = F.log_softmax((z_s @ az.T) / float(temp), dim=1)
 
     with torch.no_grad():
-        same_cls = (bank_y[:, None] == bank_y[None, :]).float()
-        deg = (same_cls.sum(dim=1) - 1.0).clamp_min(1.0)
-        peer_cos = (((az @ az.T) * same_cls).sum(dim=1) - 1.0) / deg
+        peer_cos = compute_peer_cos_linear(az, bank_y, num_classes=num_classes)
         raw_core = c_cond.float().clamp_min(1e-12) * torch.exp(peer_cos / float(temp))
-        cls_sums = torch.stack([raw_core[bank_y == c].sum() for c in range(num_classes)])
+        cls_sums = torch.zeros((num_classes,), device=az.device, dtype=torch.float32)
+        cls_sums.index_add_(0, bank_y, raw_core)
         c_proto = (raw_core / cls_sums[bank_y].clamp_min(1e-12)).clamp_min(1e-12)
 
         P_l = (y_l[:, None] == bank_y[None, :]).float() * c_proto[None, :]
@@ -335,7 +348,8 @@ class SingleSpaceHMIOTBank:
         gamma_u = (modal_w[:b_u] * agree_u * margin_lin_w[:b_u]).clamp(0.0, 1.0)
 
         col_mass = Q_win.mean(dim=0)
-        cls_mass = torch.stack([col_mass[self.y == c].sum() for c in range(self.num_classes)])
+        cls_mass = torch.zeros((self.num_classes,), device=col_mass.device, dtype=torch.float32)
+        cls_mass.index_add_(0, self.y, col_mass)
 
         log_u_ret = -log_m - torch.logsumexp(log_k + (log_v + log_c).unsqueeze(0), dim=1)
         log_col_ret = torch.logsumexp(log_k + log_u_ret.unsqueeze(1), dim=0)
@@ -384,6 +398,15 @@ class SingleSpaceHMIOTBank:
 def run_unit_tests(device: str = "cpu") -> dict:
     with torch.random.fork_rng(devices=[] if device == "cpu" else [torch.cuda.current_device()]):
         torch.manual_seed(20261209)
+        az_test = F.normalize(torch.randn((340, 80), device=device), dim=1)
+        by_test = torch.arange(340, device=device) % 17
+        same_cls = (by_test[:, None] == by_test[None, :]).float()
+        deg = (same_cls.sum(dim=1) - 1.0).clamp_min(1.0)
+        peer_exact = (((az_test @ az_test.T) * same_cls).sum(dim=1) - 1.0) / deg
+        peer_fast = compute_peer_cos_linear(az_test, by_test, num_classes=17)
+        peer_diff = float((peer_exact - peer_fast).abs().max().item())
+        assert peer_diff < 1e-5, f"Linear peer_cos mismatch: {peer_diff}"
+
         bank = SingleSpaceHMIOTBank(n_l=34, dim=16, num_classes=17, momentum=0.4, u_queue_size=16, device=device)
         z_base = F.normalize(torch.randn((17, 16), device=device), dim=1)
         bank.z[:17].copy_(z_base)

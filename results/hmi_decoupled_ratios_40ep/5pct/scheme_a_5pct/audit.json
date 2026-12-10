@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "ratio": "5pct",
+  "arm": "scheme_a_5pct",
+  "epoch": 40,
+  "matching_used": false,
+  "w0_sha256": "ea8f049512d4a7092b4282d41e5db527afa041a06652ac22d4faea4084777872",
+  "extra_infer_params": 0,
+  "max_prob_diff": 0.0,
+  "test_opened": false,
+  "u_labels_read": false,
+  "snr_used_in_fit": false,
+  "val_accuracy": 0.8258823529411765,
+  "high_accuracy": 0.9869607843137255,
+  "low_accuracy": 0.6391176470588236,
+  "very_low_accuracy": 0.5636764705882353,
+  "sfm_hi": 1.0,
+  "fsk4_hi": 0.9116666666666666,
+  "fsk2_hi": 0.965,
+  "ece": 0.021920351412764834,
+  "nll": 0.535790741443634,
+  "skipped_total": 11
+}

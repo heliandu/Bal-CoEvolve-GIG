@@ -90,3 +90,20 @@ CONFIG = dict(
     u_labels_read=False,
     test_opened=False,
 )
+
+# Strictly nested multi-ratio splits: L_1% (1,122) ⊂ L_5% (5,610) ⊂ L_10% (11,220)
+SPLIT_5PCT_SHA = "c0e7793dc14617cf5abc12459d4ec5b9bcfaa0eb3c51c9ff4756ff05471762dc"
+SPLIT_10PCT_SHA = "d872924520d57796962860669be72f8416d58fedf9de72be38eec3dcc3ddea84"
+
+RATIO_SPECS = {
+    "1pct": dict(fraction=0.01, per_class=66, labeled_n=1122, unlabeled_n=111078, steps_per_epoch=1145),
+    "5pct": dict(fraction=0.05, per_class=330, labeled_n=5610, unlabeled_n=106590, steps_per_epoch=1098),
+    "10pct": dict(fraction=0.10, per_class=660, labeled_n=11220, unlabeled_n=100980, steps_per_epoch=1041),
+}
+
+# Scheme A (4-loss configuration for 5% & 10%: removes redundant <0.2%-grad `match` term)
+SCHEME_A_CONFIG = dict(
+    CONFIG,
+    matching_weight=0.0,
+    matching_used=False,
+)
