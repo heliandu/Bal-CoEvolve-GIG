@@ -95,8 +95,8 @@ def build_figure(json_path: Path, png_out: Path, pdf_out: Path, csv_out: Path) -
                 snrs,
                 y_snr,
                 color=col,
-                linestyle="-",
-                linewidth=2.1,
+                linestyle="--",
+                linewidth=2.0,
                 marker=mk,
                 markersize=6.2,
                 label=label,
@@ -116,16 +116,16 @@ def build_figure(json_path: Path, png_out: Path, pdf_out: Path, csv_out: Path) -
         ax.legend(
             loc="upper left",
             fontsize=10.0,
-            handlelength=2.3,
+            handlelength=2.6,
             frameon=True,
             facecolor="white",
             framealpha=0.96,
             edgecolor="#CCCCCC",
         )
 
-        # Inset zoom on -8 .. +4 dB in the open lower-right area
-        axins = ax.inset_axes([0.45, 0.10, 0.51, 0.41])
-        zoom_mask = snrs >= -8
+        # Inset zoom on -12 .. -6 dB in the open lower-right area
+        axins = ax.inset_axes([0.45, 0.10, 0.51, 0.44])
+        zoom_mask = (snrs >= -12) & (snrs <= -6)
         for _, _, ssl_k, col, mk in series_spec:
             m_ssl = stages[ssl_k]["ema"]
             y_snr = np.array([m_ssl["per_snr"][k]["accuracy"] * 100 for k in snr_keys])
@@ -133,15 +133,15 @@ def build_figure(json_path: Path, png_out: Path, pdf_out: Path, csv_out: Path) -
                 snrs[zoom_mask],
                 y_snr[zoom_mask],
                 color=col,
-                linestyle="-",
-                linewidth=1.8,
+                linestyle="--",
+                linewidth=1.75,
                 marker=mk,
-                markersize=4.8,
+                markersize=5.0,
             )
-        axins.set_xlim(-8.4, 4.4)
-        axins.set_ylim(90.8, 100.2)
-        axins.set_xticks([-8, -6, -4, -2, 0, 2, 4])
-        axins.set_yticks([92, 94, 96, 98, 100])
+        axins.set_xlim(-12.35, -5.65)
+        axins.set_ylim(63.2, 99.6)
+        axins.set_xticks([-12, -10, -8, -6])
+        axins.set_yticks([65, 70, 75, 80, 85, 90, 95, 100])
         axins.tick_params(labelsize=8.2)
         axins.grid(True, linestyle=":", alpha=0.75)
 
