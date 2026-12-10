@@ -26,8 +26,8 @@ hmi_decoupled/
 └── plot_label_ratios.py        # 基于测试集审计 JSON 绘制不同标注率准确率曲线与导出 CSV
 
 docs/figures/
-├── label_ratio_accuracy_curves.png   # 1% / 5% / 10% 总体、分频段与逐信噪比准确率对比曲线 (300 DPI)
-└── label_ratio_accuracy_curves.pdf   # 矢量版准确率对比曲线
+├── label_ratio_accuracy_curves.png   # 1% / 5% / 10% 半监督逐信噪比准确率对比曲线 (300 DPI)
+└── label_ratio_accuracy_curves.pdf   # 矢量版逐信噪比准确率对比曲线
 
 results/
 ├── hmi_decoupled_40ep/               # 1% M0 → M1 → M2 → M3 渐进消融轨迹、审计与测试集结果

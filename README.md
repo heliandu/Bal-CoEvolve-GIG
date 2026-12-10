@@ -53,8 +53,8 @@ Bal-CoEvolve-GIG/
 ├── bal_coevolve_gig/                          # 历史方案：Bal-CoEvolve-GIG
 ├── docs/
 │   ├── figures/
-│   │   ├── label_ratio_accuracy_curves.png    # 1% / 5% / 10% 总体与逐信噪比准确率曲线 (PNG)
-│   │   ├── label_ratio_accuracy_curves.pdf    # 1% / 5% / 10% 总体与逐信噪比准确率曲线 (矢量 PDF)
+│   │   ├── label_ratio_accuracy_curves.png    # 1% / 5% / 10% 半监督逐信噪比准确率曲线 (PNG)
+│   │   ├── label_ratio_accuracy_curves.pdf    # 1% / 5% / 10% 半监督逐信噪比准确率曲线 (矢量 PDF)
 │   │   └── jsot_framework.png
 │   ├── JS-OT_方法说明.md
 │   ├── UCOT-SSL_方法说明.md
