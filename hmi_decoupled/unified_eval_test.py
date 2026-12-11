@@ -79,17 +79,11 @@ def pick_cjk_font() -> str | None:
 
 
 def build_ratio_figure(stages: dict, png_out: Path, pdf_out: Path, csv_out: Path) -> None:
-    required = ("1pct_m3_full", "5pct_m3_full", "10pct_m3_full")
-    if not all(k in stages for k in required):
-        missing = [k for k in required if k not in stages]
-        print(f"Skipping 1%/5%/10% curve plot; missing audited stages: {missing}", flush=True)
-        return
-
     snr_keys = ["-16", "-14", "-12", "-10", "-8", "-6", "-4", "-2", "0", "2", "4"]
     snrs = np.array([int(k) for k in snr_keys], dtype=np.int32)
     cjk_font = pick_cjk_font()
     if cjk_font:
-        series_spec = [
+        all_specs = [
             ("1% 标注", 1122, "1pct_m3_full", "#0072B2", "^"),
             ("5% 标注", 5610, "5pct_m3_full", "#D55E00", "s"),
             ("10% 标注", 11220, "10pct_m3_full", "#009E73", "o"),
@@ -97,13 +91,18 @@ def build_ratio_figure(stages: dict, png_out: Path, pdf_out: Path, csv_out: Path
         xlabel, ylabel = "信噪比 SNR (dB)", "识别准确率 (%)"
         font_list = [cjk_font, "DejaVu Sans"]
     else:
-        series_spec = [
+        all_specs = [
             ("1% Labeled", 1122, "1pct_m3_full", "#0072B2", "^"),
             ("5% Labeled", 5610, "5pct_m3_full", "#D55E00", "s"),
             ("10% Labeled", 11220, "10pct_m3_full", "#009E73", "o"),
         ]
         xlabel, ylabel = "SNR (dB)", "Recognition Accuracy (%)"
         font_list = ["DejaVu Sans", "Arial"]
+
+    series_spec = [spec for spec in all_specs if spec[2] in stages]
+    if not series_spec:
+        print("Skipping label-ratio curve plot; no audited M3 stages present.", flush=True)
+        return
 
     csv_out.parent.mkdir(parents=True, exist_ok=True)
     with csv_out.open("w", encoding="utf-8", newline="") as f:
