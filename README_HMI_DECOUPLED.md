@@ -116,3 +116,15 @@ python -u hmi_decoupled/continue_10pct_probed.py --stage swa --mode audit
 python -u hmi_decoupled/eval_test_ratios.py
 python -u hmi_decoupled/plot_label_ratios.py
 ```
+
+---
+
+## 六、统一无自适应加噪重构版（Colab Pro 复现入口）
+
+针对全章对比实验、1% 渐进消融（`M0 → M1 → M2 → M3`）与 1% / 5% / 10% 多标注率（统一固定强增强 `[0.40, 0.55]`、零 `augment_radar_trust_snr`、统一 `1,145` 步/轮 × 40 轮 = `45,800` 步与类内探针加权 $w_{\text{sup}}(a)$），提供独立模块化入口与 Colab Pro 笔记本：
+
+- `hmi_decoupled/unified_config.py`：统一起点 SHA256、三比例配置及零自适应加噪超参表；
+- `hmi_decoupled/unified_core.py`：`UnifiedHMIOTBank`、类内条件探针权重 $w_{\text{sup}}(a)$、有界残差映射与软类核心 `EGA-KL`；
+- `hmi_decoupled/unified_experiment.py`：支持 `--runs` 选择、`--stop-epoch` 分阶段门控以及 `--drive-sync-dir` 每轮断点同步；
+- `hmi_decoupled/unified_eval_test.py`：37,400 未见测试脉冲一次性评测（`extra_infer_params = 0`）、McNemar 检验与实线逐信噪比曲线绘制；
+- `notebooks/HMI_OT_CG_EGA_Unified_NoAdapt_40ep_ColabPro.ipynb`：Colab Pro 一键执行笔记本（支持多会话并行跑 1% / 5% / 10%）。
