@@ -274,7 +274,14 @@ def main() -> None:
         probs_ema["s1_teacher_cls"] = qt_s1
         stages["s1_teacher_cls"] = dict(desc="M1: 1% Base Teacher-Student Classifier (40ep)", ema=rich_metrics(d, qt_s1), student=rich_metrics(d, qs_s1))
 
-    for run_tag in ("1pct_m2_hmi_only", "1pct_m3_full", "5pct_m3_full", "10pct_m3_full"):
+    run_specs = (
+        ("1pct_m2_hmi_only", args.allow_epoch),
+        ("1pct_m3_full", args.allow_epoch),
+        ("5pct_m3_full", args.allow_epoch),
+        ("10pct_m3_full", args.allow_epoch),
+        ("10pct_m3_full_cont10", 50),
+    )
+    for run_tag, exp_ep in run_specs:
         run_dir = work_root / run_tag
         if not (run_dir / "last.pt").exists() and drive_sync_dir and (drive_sync_dir / run_tag / "last.pt").exists():
             run_dir = drive_sync_dir / run_tag
@@ -285,13 +292,13 @@ def main() -> None:
         assert aud_p.exists(), f"Missing replay audit for {run_tag}: {aud_p}"
         aud = json.loads(aud_p.read_text(encoding="utf-8"))
         assert aud.get("status") == "PASS" and aud.get("extra_infer_params") == 0 and aud.get("max_prob_diff") == 0.0
-        assert aud.get("epoch", 0) == args.allow_epoch, f"Expected epoch {args.allow_epoch} in {aud_p}, got {aud.get('epoch')}"
+        assert aud.get("epoch", 0) == exp_ep, f"Expected epoch {exp_ep} in {aud_p}, got {aud.get('epoch')}"
         ck = torch.load(ck_p, map_location="cpu", weights_only=False)
         qt = infer_vanilla_probs(ck["teacher"], d.val)
         qs = infer_vanilla_probs(ck["model"], d.val)
         probs_ema[run_tag] = qt
         stages[run_tag] = dict(
-            desc=f"Unified No-Adapt {run_tag} (epoch {args.allow_epoch})",
+            desc=f"Unified No-Adapt {run_tag} (epoch {exp_ep})",
             ema=rich_metrics(d, qt),
             student=rich_metrics(d, qs),
         )
@@ -304,6 +311,9 @@ def main() -> None:
         ("1pct_m3_full", "w0_sup_1pct"),
         ("5pct_m3_full", "w0_sup_5pct"),
         ("10pct_m3_full", "w0_sup_10pct"),
+        ("10pct_m3_full_cont10", "w0_sup_10pct"),
+        ("10pct_m3_full_cont10", "10pct_m3_full"),
+        ("10pct_m3_full_cont10", "5pct_m3_full"),
         ("5pct_m3_full", "1pct_m3_full"),
         ("10pct_m3_full", "5pct_m3_full"),
         ("10pct_m3_full", "1pct_m3_full"),
