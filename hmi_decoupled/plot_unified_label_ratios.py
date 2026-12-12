@@ -4,8 +4,8 @@ for the Unified Zero-Adaptive-Noise experiments (37,400 unseen test pulses).
 Data sources (zero adaptive noise, fixed [0.40, 0.55] strong aug, extra_infer_params=0):
   - 1% (1,122 L): `1pct_m3_full` in test_eval_unified.json if present,
                   otherwise `m3_route1_cont` in test_eval_m3_m2.json (77.25%).
-  - 5% (5,610 L): `5pct_m3_full` in test_eval_unified.json (81.68%).
-  - 10% (11,220 L): `10pct_m3_full` in test_eval_unified.json (81.90%).
+  - 5% (5,610 L): `5pct_m3_full_ep35` (81.34%) > `5pct_m3_full_ep30` (80.63%) > `5pct_m3_full` (81.68%).
+  - 10% (11,220 L): `10pct_m3_full_cont30` (82.32%) > `10pct_m3_full_cont10` (82.13%) > `10pct_m3_full` (81.90%).
 
 Outputs:
   - docs/figures/unified_no_adapt_label_ratio_curves.png (300 DPI opaque RGB PNG)
@@ -36,13 +36,24 @@ def load_series_stages(json_unified: Path, json_1pct: Path) -> list[tuple[str, i
         key_1pct = "m3_route1_cont"
         m_1pct = d1["stages"][key_1pct]["ema"]
 
-    m_5pct = u_stages["5pct_m3_full"]["ema"]
-    key_10pct = "10pct_m3_full_cont10" if "10pct_m3_full_cont10" in u_stages else "10pct_m3_full"
+    if "5pct_m3_full_ep35" in u_stages:
+        key_5pct = "5pct_m3_full_ep35"
+    elif "5pct_m3_full_ep30" in u_stages:
+        key_5pct = "5pct_m3_full_ep30"
+    else:
+        key_5pct = "5pct_m3_full"
+    m_5pct = u_stages[key_5pct]["ema"]
+    if "10pct_m3_full_cont30" in u_stages:
+        key_10pct = "10pct_m3_full_cont30"
+    elif "10pct_m3_full_cont10" in u_stages:
+        key_10pct = "10pct_m3_full_cont10"
+    else:
+        key_10pct = "10pct_m3_full"
     m_10pct = u_stages[key_10pct]["ema"]
 
     return [
         ("1% 标注", 1122, key_1pct, m_1pct, "#0072B2", "^"),
-        ("5% 标注", 5610, "5pct_m3_full", m_5pct, "#D55E00", "s"),
+        ("5% 标注", 5610, key_5pct, m_5pct, "#D55E00", "s"),
         ("10% 标注", 11220, key_10pct, m_10pct, "#009E73", "o"),
     ]
 
@@ -147,9 +158,9 @@ def build_figure(
             edgecolor="#CCCCCC",
         )
 
-        # Inset zoom on -12 .. -6 dB in the open lower-right area
-        axins = ax.inset_axes([0.45, 0.10, 0.51, 0.44])
-        zoom_mask = (snrs >= -12) & (snrs <= -6)
+        # Inset zoom on -4 .. +4 dB in the open lower-right area
+        axins = ax.inset_axes([0.45, 0.10, 0.51, 0.46])
+        zoom_mask = (snrs >= -4) & (snrs <= 4)
         for _, _, _, m_ssl, col, mk in series_spec:
             y_snr = np.array([m_ssl["per_snr"][k]["accuracy"] * 100 for k in snr_keys])
             axins.plot(
@@ -159,12 +170,12 @@ def build_figure(
                 linestyle="-",
                 linewidth=1.8,
                 marker=mk,
-                markersize=5.0,
+                markersize=4.8,
             )
-        axins.set_xlim(-12.35, -5.65)
-        axins.set_ylim(57.0, 100.0)
-        axins.set_xticks([-12, -10, -8, -6])
-        axins.set_yticks([60, 65, 70, 75, 80, 85, 90, 95, 100])
+        axins.set_xlim(-4.45, 4.45)
+        axins.set_ylim(92.6, 100.4)
+        axins.set_xticks([-4, -2, 0, 2, 4])
+        axins.set_yticks([93, 94, 95, 96, 97, 98, 99, 100])
         axins.tick_params(labelsize=8.2)
         axins.grid(True, linestyle=":", alpha=0.75)
 
