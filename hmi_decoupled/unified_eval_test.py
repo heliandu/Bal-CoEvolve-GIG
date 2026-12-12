@@ -280,6 +280,7 @@ def main() -> None:
         ("5pct_m3_full", args.allow_epoch),
         ("10pct_m3_full", args.allow_epoch),
         ("10pct_m3_full_cont10", 50),
+        ("10pct_m3_full_cont30", 70),
     )
     for run_tag, exp_ep in run_specs:
         run_dir = work_root / run_tag
@@ -314,6 +315,10 @@ def main() -> None:
         ("10pct_m3_full_cont10", "w0_sup_10pct"),
         ("10pct_m3_full_cont10", "10pct_m3_full"),
         ("10pct_m3_full_cont10", "5pct_m3_full"),
+        ("10pct_m3_full_cont30", "w0_sup_10pct"),
+        ("10pct_m3_full_cont30", "10pct_m3_full_cont10"),
+        ("10pct_m3_full_cont30", "10pct_m3_full"),
+        ("10pct_m3_full_cont30", "5pct_m3_full"),
         ("5pct_m3_full", "1pct_m3_full"),
         ("10pct_m3_full", "5pct_m3_full"),
         ("10pct_m3_full", "1pct_m3_full"),

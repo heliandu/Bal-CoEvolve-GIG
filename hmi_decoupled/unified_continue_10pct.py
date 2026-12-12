@@ -90,10 +90,16 @@ def lr_at_cont_step(c_step: int, per_ep: int, cont_epochs: int, warmup_epochs: i
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--source-tag", type=str, default=CONT_CFG["source_tag"])
+    ap.add_argument("--run-tag", type=str, default=CONT_CFG["run_tag"])
+    ap.add_argument("--base-epoch", type=int, default=CONT_CFG["base_epoch"])
     ap.add_argument("--cont-epochs", type=int, default=CONT_CFG["cont_epochs"])
+    ap.add_argument("--warmup-epochs", type=int, default=CONT_CFG["warmup_epochs"])
+    ap.add_argument("--lr-start", type=float, default=CONT_CFG["lr_start"])
     ap.add_argument("--lr-peak", type=float, default=CONT_CFG["lr_peak"])
     ap.add_argument("--lr-min", type=float, default=CONT_CFG["lr_min"])
     ap.add_argument("--ema", type=float, default=CONT_CFG["ema"])
+    ap.add_argument("--batch-seed", type=int, default=CONT_CFG["batch_seed"])
     ap.add_argument("--project-root", type=str, default=os.environ.get("PROJECT_ROOT", "."))
     ap.add_argument("--data-dir", type=str, default=None)
     ap.add_argument("--splits-dir", type=str, default=None)
@@ -104,9 +110,9 @@ def main() -> None:
 
     ratio = CONT_CFG["ratio"]
     arm = CONT_CFG["arm"]
-    src_tag = CONT_CFG["source_tag"]
-    run_tag = CONT_CFG["run_tag"]
-    base_ep = CONT_CFG["base_epoch"]
+    src_tag = str(args.source_tag)
+    run_tag = str(args.run_tag)
+    base_ep = int(args.base_epoch)
     cont_ep = int(args.cont_epochs)
     target_ep = base_ep + cont_ep
 
@@ -120,7 +126,7 @@ def main() -> None:
     torch.use_deterministic_algorithms(False)
     run_unit_tests("cuda")
 
-    # Ensure audited 40-epoch source checkpoint is present locally
+    # Ensure audited source checkpoint is present locally
     sync_from_drive(work_root, drive_sync_dir, src_tag)
     src_pt = work_root / src_tag / "last.pt"
     src_aud_p = work_root / src_tag / "audit.json"
@@ -143,7 +149,7 @@ def main() -> None:
         d.lrows,
         d.urows,
         cont_ep,
-        CONT_CFG["batch_seed"],
+        int(args.batch_seed),
         rspec["labeled_per_batch"],
         rspec["unlabeled_per_batch"],
         steps_per_epoch=per,
@@ -153,12 +159,13 @@ def main() -> None:
     cont_cfg = dict(
         UNIFIED_CONFIG,
         ema=float(args.ema),
+        base_epoch=base_ep,
         cont_epochs=cont_ep,
-        lr_start=float(CONT_CFG["lr_start"]),
+        lr_start=float(args.lr_start),
         lr_peak=float(args.lr_peak),
         lr_min=float(args.lr_min),
-        warmup_epochs=int(CONT_CFG["warmup_epochs"]),
-        batch_seed=int(CONT_CFG["batch_seed"]),
+        warmup_epochs=int(args.warmup_epochs),
+        batch_seed=int(args.batch_seed),
     )
     proto = dict(
         run_tag=run_tag,
@@ -201,7 +208,9 @@ def main() -> None:
         emit(work_root, run_tag, "cont_resumed", ratio=ratio, arm=arm, from_epoch=base_ep + len(history), target_epoch=target_ep)
     else:
         src_ck = torch.load(src_pt, map_location="cpu", weights_only=False)
-        assert len(src_ck["history"]) == base_ep, f"Expected {base_ep} epochs in source, got {len(src_ck['history'])}"
+        assert src_ck["history"][-1]["epoch"] == base_ep, (
+            f"Expected source last epoch {base_ep}, got {src_ck['history'][-1]['epoch']}"
+        )
         model.load_state_dict(src_ck["model"], strict=True)
         teacher.load_state_dict(src_ck["teacher"], strict=True)
         scaler.load_state_dict(src_ck["scaler"])
