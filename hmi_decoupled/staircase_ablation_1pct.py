@@ -199,6 +199,12 @@ ABLATION_ARMS = {
     ),
 }
 
+ABLATION_ARMS["m3_adapt_soft_g0"] = {
+    **ABLATION_ARMS["m3_adapt_soft"],
+    "zero_gamma_u": True,
+    "desc": "M3-AdaptSoft with gamma_u fixed to zero (unlabeled target Q_u)",
+}
+
 
 def forward_ablation(
     net: nn.Module,
@@ -422,7 +428,9 @@ def step_ablation(
                 proj_tol=ccfg["ot_proj_tol"],
                 use_window=True,
             )
-            if adaptive_soft_core:
+            if spec.get("zero_gamma_u", False):
+                gamma_u = torch.zeros_like(gamma_u)
+            elif adaptive_soft_core:
                 top2_q = q_star.topk(2, dim=1).values
                 gamma_u = (agree_u * (top2_q[:, 0] - top2_q[:, 1]).clamp(0.0, 1.0)).clamp(0.0, 1.0)
             w_sup_l = within_class_mean1_probe_weights(bank, u_anc, beta=ccfg["sup_probe_beta"])[lidx].detach()
@@ -486,7 +494,7 @@ def step_ablation(
     if use_ega:
         ega_w = float(spec.get("ega_weight_override", ccfg["ega_weight"]))
         if adaptive_soft_core:
-            raw_ega, _l, _u, gamma_mean, _ = adaptive_soft_core_ega_kl_loss(
+            raw_ega, _l, _u, gamma_mean, rel_target = adaptive_soft_core_ega_kl_loss(
                 out_s["z_m"],
                 anc_z_rel,
                 anc_z,
@@ -501,6 +509,10 @@ def step_ablation(
                 num_classes=C,
                 temp=ccfg["ega_temp"],
             )
+            if smoke and spec.get("zero_gamma_u", False):
+                assert torch.count_nonzero(gamma_u).item() == 0
+                torch.testing.assert_close(rel_target[n_l:], Q_u, atol=1e-6, rtol=1e-5)
+                torch.testing.assert_close(w_ega_vec, pi * agree_u)
             g_mean_val = float(gamma_mean.item())
         elif soft_core:
             raw_ega, _l, _u = soft_core_ega_kl_loss(
