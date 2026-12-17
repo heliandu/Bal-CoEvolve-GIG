@@ -86,7 +86,17 @@ ABLATION_ARMS = {
         single_head_cons=True,
         sym_weak_u=True,
         feat_key="h80",
-        desc="M1-Orig (Sym): Original Mean Teacher (L_sup + L_cons only, pl=0, single-head MSE, sym [0.05, 0.15])",
+        desc="M1-Orig (Single-Head Sym): Original Mean Teacher (L_sup + L_cons only, pl=0, single-head MSE, sym [0.05, 0.15])",
+    ),
+    "mt_dual_sym": dict(
+        use_ot=False,
+        use_ega=False,
+        use_proj=False,
+        use_pl=False,
+        single_head_cons=False,
+        sym_weak_u=True,
+        feat_key="h80",
+        desc="M1-MT (Dual-Head Orig): Standard Dual-Head Original Mean Teacher (L_sup + L_cons only, pl=0, dual-head MSE, sym [0.05, 0.15])",
     ),
     "mt_orig_strong": dict(
         use_ot=False,

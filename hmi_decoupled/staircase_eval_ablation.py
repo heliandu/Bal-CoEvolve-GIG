@@ -84,7 +84,8 @@ def main() -> None:
     stages["w0_sup_1pct"] = dict(desc="M0: 1% 20ep Supervised Warm-up (w0)", ema=em0)
 
     arm_specs = (
-        ("ablation_1pct_mt_orig_sym", "M1-Orig (Sym): Original Mean Teacher (L_sup+L_cons, pl=0, sym [0.05,0.15])"),
+        ("ablation_1pct_mt_orig_sym", "M1-Orig (Single-Head Sym): Single-Head Original Mean Teacher (pl=0, sym [0.05,0.15])"),
+        ("ablation_1pct_mt_dual_sym", "M1-MT (Dual-Head Orig): Standard Dual-Head Original Mean Teacher (pl=0, sym [0.05,0.15])"),
         ("ablation_1pct_mt_orig_strong", "M1-Orig (Strong): Original Mean Teacher (L_sup+L_cons, pl=0, strong [0.40,0.55])"),
         ("ablation_1pct_m1_base", "M1-PL: Base Teacher-Student Self-Training (OT=x, EGA=x)"),
         ("ablation_1pct_m2b_only_ega", "M2': + Adaptive Relational Distillation Only (OT=x, EGA=v)"),
@@ -118,6 +119,11 @@ def main() -> None:
     paired = {}
     for a, b, key in (
         ("ablation_1pct_mt_orig_sym", "w0_sup_1pct", "mt_sym_minus_w0"),
+        ("ablation_1pct_mt_dual_sym", "w0_sup_1pct", "mt_dual_minus_w0"),
+        ("ablation_1pct_m1_base", "ablation_1pct_mt_dual_sym", "m1pl_minus_mt_dual"),
+        ("ablation_1pct_m2_hmiot", "ablation_1pct_mt_dual_sym", "m2_minus_mt_dual"),
+        ("clean_1pct", "ablation_1pct_mt_dual_sym", "m3_minus_mt_dual"),
+        ("ablation_1pct_m3_clean_soft", "ablation_1pct_mt_dual_sym", "m3clean_minus_mt_dual"),
         ("ablation_1pct_mt_orig_strong", "w0_sup_1pct", "mt_str_minus_w0"),
         ("ablation_1pct_m1_base", "ablation_1pct_mt_orig_strong", "m1pl_minus_mt_str"),
         ("ablation_1pct_m2_hmiot", "ablation_1pct_mt_orig_sym", "m2_minus_mt_sym"),
