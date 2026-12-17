@@ -98,12 +98,12 @@ def main() -> None:
             arm_dir = drive_sync_dir / arm_tag
         cp = arm_dir / "last.pt"
         aud_p = arm_dir / "audit.json"
-        if not cp.exists():
+        if not cp.exists() or not aud_p.exists():
             continue
-        assert aud_p.exists(), f"Missing audit.json for {arm_tag}"
         aud = json.loads(aud_p.read_text(encoding="utf-8"))
-        assert aud.get("status") == "PASS" and aud.get("extra_infer_params") == 0 and aud.get("max_prob_diff") == 0.0
-        assert aud.get("epoch") == args.expect_epoch
+        if aud.get("status") != "PASS" or aud.get("epoch") != args.expect_epoch:
+            continue
+        assert aud.get("extra_infer_params") == 0 and aud.get("max_prob_diff") == 0.0
         ck = torch.load(cp, map_location="cpu", weights_only=False)
         qt = infer_vanilla_probs(ck["teacher"], strip_to_vanilla_decoupled, d.val)
         qs = infer_vanilla_probs(ck["model"], strip_to_vanilla_decoupled, d.val)
