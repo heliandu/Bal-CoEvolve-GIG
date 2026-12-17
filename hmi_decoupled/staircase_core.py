@@ -375,10 +375,17 @@ class SingleSpaceHMIOTBank:
         self.y.copy_(sd["y"].to(self.device))
         self.y_oh.copy_(F.one_hot(self.y, self.num_classes).float())
         self._rebuild_class_index()
-        self.z_queue.copy_(sd["z_queue"].to(self.device))
-        self.p_queue.copy_(sd["p_queue"].to(self.device))
-        self.u_ptr = int(sd["u_ptr"])
-        self.u_filled = int(sd["u_filled"])
+        zq = sd["z_queue"].to(self.device)
+        pq = sd["p_queue"].to(self.device)
+        cap = self.u_queue_size
+        filled = min(int(sd["u_filled"]), len(zq), cap)
+        self.z_queue.zero_()
+        self.p_queue.fill_(1.0 / float(self.num_classes))
+        if filled > 0:
+            self.z_queue[:filled].copy_(zq[:filled])
+            self.p_queue[:filled].copy_(pq[:filled])
+        self.u_filled = filled
+        self.u_ptr = (int(sd["u_ptr"]) % cap) if filled < cap else 0
 
 
 def run_unit_tests(device: str = "cpu") -> dict:

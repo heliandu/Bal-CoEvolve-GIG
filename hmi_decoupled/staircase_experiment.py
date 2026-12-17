@@ -782,6 +782,7 @@ def run_one_ratio(
     splits_dir: str | None,
     weights_dir: str | None,
     drive_sync_dir: Path | None,
+    allow_rebind_resume: bool = False,
 ) -> None:
     rspec = RATIO_SPECS[ratio]
     arm = f"clean_{ratio}"
@@ -841,7 +842,7 @@ def run_one_ratio(
 
     if last_pt.exists():
         ck_r = torch.load(last_pt, map_location="cpu", weights_only=False)
-        if ck_r.get("binding") == binding and ck_r.get("w0_sha256") == w0_sha:
+        if (ck_r.get("binding") == binding or allow_rebind_resume) and ck_r.get("w0_sha256") == w0_sha:
             model.load_state_dict(ck_r["model"])
             teacher.load_state_dict(ck_r["teacher"])
             teacher.eval()
@@ -999,12 +1000,39 @@ def run_one_ratio(
     torch.cuda.empty_cache()
 
 
+def apply_batch_size_scaling(ccfg: dict, batch_size: int, steps_override: int | None = None) -> dict:
+    cfg = dict(ccfg)
+    bs = int(batch_size)
+    if bs == 128:
+        if steps_override is not None:
+            cfg["steps_per_epoch"] = int(steps_override)
+        return cfg
+    if bs % 128 != 0:
+        raise ValueError(f"batch_size must be a multiple of 128 (e.g., 128 or 256), got {bs}")
+    scale = bs // 128
+    l_bs = 31 * scale
+    u_bs = 97 * scale
+    cfg["labeled_per_batch"] = l_bs
+    cfg["unlabeled_per_batch"] = u_bs
+    cfg["sup_denom"] = float(bs)
+    # Preserve exact OT window size M = 512 when possible (or M >= u_bs + 128)
+    cfg["u_queue_size"] = max(512 - u_bs, 128)
+    # Keep 1 epoch = ~101,850 unlabeled samples (exact same data budget per epoch)
+    cfg["steps_per_epoch"] = int(steps_override) if steps_override is not None else max(1050 // scale, 1)
+    # Sqrt-scaled LR (0.05 -> 0.065 at bs=256) preserving continuous cosine progress ep/target_ep
+    cfg["initial_lr"] = 0.065 if scale == 2 else round(0.05 * math.sqrt(float(scale)), 4)
+    cfg["lr_warmup_epochs"] = 0
+    return cfg
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ratio", choices=["1pct", "5pct", "10pct", "all"], default="all")
     ap.add_argument("--mode", choices=["preflight", "train", "audit"], default="train")
     ap.add_argument("--passes", type=int, default=38)
-    ap.add_argument("--steps-per-epoch", type=int, default=1050)
+    ap.add_argument("--batch-size", type=int, default=128)
+    ap.add_argument("--steps-per-epoch", type=int, default=None)
+    ap.add_argument("--allow-rebind-resume", action="store_true")
     ap.add_argument("--project-root", type=str, default=os.environ.get("PROJECT_ROOT", "."))
     ap.add_argument("--data-dir", type=str, default=None)
     ap.add_argument("--splits-dir", type=str, default=None)
@@ -1013,7 +1041,11 @@ def main() -> None:
     ap.add_argument("--drive-sync-dir", type=str, default=None)
     args = ap.parse_args()
 
-    ccfg = dict(CLEAN_STAIR_CFG, passes=int(args.passes), steps_per_epoch=int(args.steps_per_epoch))
+    ccfg = apply_batch_size_scaling(
+        dict(CLEAN_STAIR_CFG, passes=int(args.passes)),
+        batch_size=int(args.batch_size),
+        steps_override=args.steps_per_epoch,
+    )
     project_root = Path(args.project_root).resolve()
     work_root = Path(args.work_dir).resolve() if args.work_dir else (project_root / "work_results" / "clean_staircase_38ep")
     work_root.mkdir(parents=True, exist_ok=True)
@@ -1026,12 +1058,16 @@ def main() -> None:
 
     verify_nested_splits(project_root, args.splits_dir, work_root, args.ratio)
     data_path = resolve_data_dir(project_root, args.data_dir)
-    emit(work_root, f"clean_{args.ratio}" if args.ratio != "all" else None, "loading_tensors", ratio=args.ratio, mode=args.mode)
+    emit(work_root, f"clean_{args.ratio}" if args.ratio != "all" else None, "loading_tensors", ratio=args.ratio, mode=args.mode, batch_size=args.batch_size)
     base = load_base_tensors(data_path)
 
     ratios = ["1pct", "5pct", "10pct"] if args.ratio == "all" else [args.ratio]
     for r in ratios:
-        run_one_ratio(work_root, project_root, base, r, args.mode, ccfg, args.splits_dir, args.weights_dir, drive_sync_dir)
+        run_one_ratio(
+            work_root, project_root, base, r, args.mode, ccfg,
+            args.splits_dir, args.weights_dir, drive_sync_dir,
+            allow_rebind_resume=bool(args.allow_rebind_resume),
+        )
 
 
 if __name__ == "__main__":

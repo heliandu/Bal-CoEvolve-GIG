@@ -60,7 +60,9 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ratios", type=str, default="1pct,5pct,10pct")
     ap.add_argument("--passes", type=int, default=38)
-    ap.add_argument("--steps-per-epoch", type=int, default=1050)
+    ap.add_argument("--batch-size", type=int, default=128)
+    ap.add_argument("--steps-per-epoch", type=int, default=None)
+    ap.add_argument("--allow-rebind-resume", action="store_true")
     ap.add_argument("--project-root", type=str, default="/content/workspace")
     ap.add_argument("--work-dir", type=str, default="/content/work_results/clean_staircase_38ep")
     ap.add_argument("--drive-root", type=str, default="/content/drive/MyDrive/Radar17_Unified_NoAdapt")
@@ -110,8 +112,8 @@ def main() -> None:
             "train",
             "--passes",
             str(args.passes),
-            "--steps-per-epoch",
-            str(args.steps_per_epoch),
+            "--batch-size",
+            str(args.batch_size),
             "--project-root",
             str(workspace),
             "--work-dir",
@@ -119,6 +121,10 @@ def main() -> None:
             "--drive-sync-dir",
             str(drive_sync),
         ]
+        if args.steps_per_epoch is not None:
+            cmd.extend(["--steps-per-epoch", str(args.steps_per_epoch)])
+        if args.allow_rebind_resume:
+            cmd.append("--allow-rebind-resume")
         p = subprocess.Popen(
             cmd,
             cwd=str(repo_root),
