@@ -84,10 +84,13 @@ def main() -> None:
     stages["w0_sup_1pct"] = dict(desc="M0: 1% 20ep Supervised Warm-up (w0)", ema=em0)
 
     arm_specs = (
-        ("ablation_1pct_m1_base", "M1: Base Teacher-Student Self-Training (OT=x, EGA=x)"),
-        ("ablation_1pct_m2_hmiot", "M2: + Dual-Scale Column-Relaxed OT (OT=v, EGA=x)"),
+        ("ablation_1pct_mt_orig_sym", "M1-Orig (Sym): Original Mean Teacher (L_sup+L_cons, pl=0, sym [0.05,0.15])"),
+        ("ablation_1pct_mt_orig_strong", "M1-Orig (Strong): Original Mean Teacher (L_sup+L_cons, pl=0, strong [0.40,0.55])"),
+        ("ablation_1pct_m1_base", "M1-PL: Base Teacher-Student Self-Training (OT=x, EGA=x)"),
         ("ablation_1pct_m2b_only_ega", "M2': + Adaptive Relational Distillation Only (OT=x, EGA=v)"),
-        ("clean_1pct", "M3: Full Method (OT=v, EGA=v)"),
+        ("ablation_1pct_m2_hmiot", "M2: + Dual-Scale Column-Relaxed OT (OT=v, EGA=x)"),
+        ("clean_1pct", "M3-Hard: Dual-Scale OT + Hard-Core EGA (clean_1pct)"),
+        ("ablation_1pct_m3_clean_soft", "M3-Clean: Dual-Scale OT + Bounded Soft-Core EGA + Token Mask (OT=v, EGA=v)"),
     )
     for arm_tag, desc in arm_specs:
         arm_dir = work_root / arm_tag
@@ -114,13 +117,19 @@ def main() -> None:
 
     paired = {}
     for a, b, key in (
-        ("ablation_1pct_m1_base", "w0_sup_1pct", "m1_minus_w0"),
+        ("ablation_1pct_mt_orig_sym", "w0_sup_1pct", "mt_sym_minus_w0"),
+        ("ablation_1pct_mt_orig_strong", "w0_sup_1pct", "mt_str_minus_w0"),
+        ("ablation_1pct_m1_base", "ablation_1pct_mt_orig_strong", "m1pl_minus_mt_str"),
+        ("ablation_1pct_m2_hmiot", "ablation_1pct_mt_orig_sym", "m2_minus_mt_sym"),
+        ("ablation_1pct_m2_hmiot", "ablation_1pct_mt_orig_strong", "m2_minus_mt_str"),
         ("ablation_1pct_m2_hmiot", "ablation_1pct_m1_base", "m2_minus_m1"),
         ("ablation_1pct_m2b_only_ega", "ablation_1pct_m1_base", "m2b_minus_m1"),
+        ("ablation_1pct_m3_clean_soft", "ablation_1pct_m2_hmiot", "m3clean_minus_m2"),
+        ("ablation_1pct_m3_clean_soft", "ablation_1pct_mt_orig_strong", "m3clean_minus_mt_str"),
+        ("ablation_1pct_m3_clean_soft", "ablation_1pct_mt_orig_sym", "m3clean_minus_mt_sym"),
+        ("ablation_1pct_m3_clean_soft", "ablation_1pct_m1_base", "m3clean_minus_m1"),
         ("clean_1pct", "ablation_1pct_m2_hmiot", "m3_minus_m2"),
-        ("clean_1pct", "ablation_1pct_m2b_only_ega", "m3_minus_m2b"),
         ("clean_1pct", "ablation_1pct_m1_base", "m3_minus_m1"),
-        ("clean_1pct", "w0_sup_1pct", "m3_minus_w0"),
     ):
         if a in probs_ema and b in probs_ema:
             paired[key] = paired_mcnemar(probs_ema[a], probs_ema[b], d)

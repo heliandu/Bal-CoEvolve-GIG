@@ -72,22 +72,49 @@ from hmi_decoupled.staircase_experiment import (
 from hmi_decoupled.metrics import rich_metrics
 from hmi_decoupled.data import EVAL_BATCH
 from hmi_decoupled.unified_config import BASE_SEED, NUM_CLASSES, SPLIT_SHAS, W0_SHAS
+from hmi_decoupled.unified_core import apply_bounded_residual, soft_core_ega_kl_loss
 from hmi_decoupled.unified_experiment import forward_vanilla, resolve_w0_file
 
 C = NUM_CLASSES
 
 ABLATION_ARMS = {
+    "mt_orig_sym": dict(
+        use_ot=False,
+        use_ega=False,
+        use_proj=False,
+        use_pl=False,
+        single_head_cons=True,
+        sym_weak_u=True,
+        feat_key="h80",
+        desc="M1-Orig (Sym): Original Mean Teacher (L_sup + L_cons only, pl=0, single-head MSE, sym [0.05, 0.15])",
+    ),
+    "mt_orig_strong": dict(
+        use_ot=False,
+        use_ega=False,
+        use_proj=False,
+        use_pl=False,
+        single_head_cons=True,
+        sym_weak_u=False,
+        feat_key="h80",
+        desc="M1-Orig (Strong): Original Mean Teacher (L_sup + L_cons only, pl=0, single-head MSE, strong [0.40, 0.55])",
+    ),
     "m1_base": dict(
         use_ot=False,
         use_ega=False,
         use_proj=False,
+        use_pl=True,
+        single_head_cons=False,
+        sym_weak_u=False,
         feat_key="h80",
-        desc="M1: Base Teacher-Student self-training (fixed [0.40, 0.55], aux=0.0, no OT, no EGA)",
+        desc="M1-PL: Base Teacher-Student self-training (L_sup + L_cons + L_pl, fixed [0.40, 0.55], no OT/EGA)",
     ),
     "m2_hmiot": dict(
         use_ot=True,
         use_ega=False,
         use_proj=False,
+        use_pl=True,
+        single_head_cons=False,
+        sym_weak_u=False,
         feat_key="h80",
         desc="M2: + Dual-Scale Column-Relaxed OT on native h80 (q_star & pi, probe w_sup, no EGA/proj)",
     ),
@@ -95,13 +122,40 @@ ABLATION_ARMS = {
         use_ot=False,
         use_ega=True,
         use_proj=True,
+        use_pl=True,
+        single_head_cons=False,
+        sym_weak_u=False,
         feat_key="z_m",
         desc="M2': + Adaptive Relational Distillation & residual projector w/o Dual-Scale OT",
+    ),
+    "m3_clean_soft": dict(
+        use_ot=True,
+        use_ega=True,
+        use_proj=True,
+        use_pl=True,
+        single_head_cons=False,
+        sym_weak_u=False,
+        soft_core_ega=True,
+        bounded_proj=True,
+        max_delta_ratio=0.25,
+        token_drop_p=0.25,
+        ega_weight_override=0.20,
+        core_blend=0.75,
+        feat_key="z_m",
+        desc="M3-Clean: Dual-Scale OT (clean q_star/pi) + Bounded-Residual Soft-Core EGA-KL + Token Mask",
     ),
 }
 
 
-def forward_ablation(net: nn.Module, iq: torch.Tensor, use_proj: bool) -> dict:
+def forward_ablation(
+    net: nn.Module,
+    iq: torch.Tensor,
+    use_proj: bool,
+    bounded_proj: bool = False,
+    max_delta_ratio: float = 0.25,
+    token_drop_p: float = 0.0,
+    gen: torch.Generator | None = None,
+) -> dict:
     amp_ctx = torch.amp.autocast("cuda", dtype=torch.float16) if iq.is_cuda else nullcontext()
     noamp_ctx = torch.amp.autocast("cuda", enabled=False) if iq.is_cuda else nullcontext()
     with amp_ctx:
@@ -116,8 +170,18 @@ def forward_ablation(net: nn.Module, iq: torch.Tensor, use_proj: bool) -> dict:
         f32 = net.fusion_projector(h80)
         logits = net.heads["fusion"](f32)
         if use_proj:
-            delta_z = net.metric_proj(h80)
-            z_m = h80 + delta_z
+            if net.training and float(token_drop_p) > 0.0:
+                keep = 1.0 - float(token_drop_p)
+                rnd = torch.rand((fused.size(0), fused.size(1), 1), device=fused.device, generator=gen)
+                mask = (rnd < keep).float() / keep
+                h80_rel = (fused * mask).mean(dim=1)
+            else:
+                h80_rel = h80
+            if bounded_proj:
+                z_m, delta_z = apply_bounded_residual(h80_rel, net.metric_proj, max_delta_ratio=max_delta_ratio)
+            else:
+                delta_z = net.metric_proj(h80_rel)
+                z_m = h80_rel + delta_z
         else:
             delta_z = torch.zeros_like(h80)
             z_m = h80
@@ -184,7 +248,9 @@ def build_ablation_ssl(arm_key: str, ccfg: dict, w0_weights: dict, n_l: int):
 def init_ablation_bank(arm_key: str, ccfg: dict, bank: SingleSpaceHMIOTBank, teacher: nn.Module, adapter):
     spec = ABLATION_ARMS[arm_key]
     use_proj = bool(spec["use_proj"])
-    fn = lambda net, x: forward_ablation(net, x, use_proj=use_proj)
+    bounded_proj = bool(spec.get("bounded_proj", False))
+    max_dr = float(spec.get("max_delta_ratio", 0.25))
+    fn = lambda net, x: forward_ablation(net, x, use_proj=use_proj, bounded_proj=bounded_proj, max_delta_ratio=max_dr)
     bank.init_from_labeled_probed(
         teacher,
         adapter,
@@ -220,6 +286,13 @@ def step_ablation(
     use_ot = bool(spec["use_ot"])
     use_ega = bool(spec["use_ega"])
     use_proj = bool(spec["use_proj"])
+    use_pl = bool(spec.get("use_pl", True))
+    single_head_cons = bool(spec.get("single_head_cons", False))
+    sym_weak_u = bool(spec.get("sym_weak_u", False))
+    soft_core = bool(spec.get("soft_core_ega", False))
+    bounded_proj = bool(spec.get("bounded_proj", False))
+    max_dr = float(spec.get("max_delta_ratio", 0.25))
+    drop_p = float(spec.get("token_drop_p", 0.0))
     feat_key = spec["feat_key"]
 
     opt.zero_grad(set_to_none=True)
@@ -234,7 +307,7 @@ def step_ablation(
 
     teacher.eval()
     with torch.no_grad():
-        out_t = forward_ablation(teacher, t_view, use_proj=use_proj)
+        out_t = forward_ablation(teacher, t_view, use_proj=use_proj, bounded_proj=bounded_proj, max_delta_ratio=max_dr)
         p_t_all = out_t["fusion"][:, :C].float().softmax(dim=1)
         z_t_all = F.normalize(out_t[feat_key].float(), dim=1)
         p_u_raw = p_t_all[n_l:]
@@ -242,7 +315,9 @@ def step_ablation(
 
         if use_ot:
             x_l_probe = augment_radar(x_l, noise, ccfg["probe_noise_std"], ccfg["probe_noise_std"], 0)
-            p_l_probe = forward_ablation(teacher, x_l_probe, use_proj=use_proj)["fusion"][:, :C].float().softmax(dim=1)
+            p_l_probe = forward_ablation(
+                teacher, x_l_probe, use_proj=use_proj, bounded_proj=bounded_proj, max_delta_ratio=max_dr
+            )["fusion"][:, :C].float().softmax(dim=1)
             u_l_probe = norm_entropy(p_l_probe, C)
 
             (
@@ -253,8 +328,8 @@ def step_ablation(
                 pi,
                 agree_u,
                 _w_cls,
-                _w_ega,
-                _gamma_u,
+                w_ega_vec,
+                gamma_u,
                 c_cond,
                 u_anc,
                 ot_stats,
@@ -270,6 +345,7 @@ def step_ablation(
                 use_window=True,
             )
             w_sup_l = within_class_mean1_probe_weights(bank, u_anc, beta=ccfg["sup_probe_beta"])[lidx].detach()
+            w_l_rel = torch.exp(-float(ccfg["ot_alpha"]) * u_anc[lidx])
             q_pl_target = q_star
             w_pl_vec = pi
             q_cons_all = p_t_all
@@ -284,7 +360,6 @@ def step_ablation(
             agree_u = torch.ones_like(w_pl_vec)
             ot_stats = dict(ot_steps=0, class_mass_l1=0.0)
             if use_ega:
-                # Without Dual-Scale OT: uniform anchor capacity & direct cosine softmax affinity
                 sim_u = z_t_all[n_l:] @ anc_z.T
                 Q_u = F.softmax(sim_u / float(ccfg["ot_T_g"]), dim=1)
                 q_star = p_u_raw
@@ -296,34 +371,70 @@ def step_ablation(
                 gamma_u = (top2[:, 0] - top2[:, 1]).clamp(0.0, 1.0)
                 bank.update_labeled(lidx, z_t_all[:n_l], torch.full((n_l,), 0.5, device=x_l.device))
 
-    strong_u = augment_radar(x_u, noise, ccfg["strong_noise_min"], ccfg["strong_noise_max"], 0)
-    out_s = forward_ablation(model, torch.cat((s_l, strong_u), dim=0), use_proj=use_proj)
+    if sym_weak_u:
+        strong_u = augment_radar(x_u, noise, ccfg["tview_noise_min"], ccfg["tview_noise_max"], 0)
+    else:
+        strong_u = augment_radar(x_u, noise, ccfg["strong_noise_min"], ccfg["strong_noise_max"], 0)
+
+    out_s = forward_ablation(
+        model,
+        torch.cat((s_l, strong_u), dim=0),
+        use_proj=use_proj,
+        bounded_proj=bounded_proj,
+        max_delta_ratio=max_dr,
+        token_drop_p=drop_p,
+        gen=noise,
+    )
     logits, other = out_s["fusion"].split(C, dim=1)
     ls = float(ccfg["label_smoothing"])
 
     ce_l = F.cross_entropy(logits[:n_l].float(), y_l, reduction="none", label_smoothing=ls)
     sup = (ce_l * w_sup_l).sum() / sup_denom
-    cons = float(cons_w) * (other.float().softmax(dim=1) - q_cons_all.detach()).square().mean()
-    ce_u = -(q_pl_target.detach() * F.log_softmax(logits[n_l:].float(), dim=1)).sum(dim=1)
-    pl = float(ccfg["pl_weight"]) * float(ramp) * ((ce_u * w_pl_vec.detach()).sum() / n_all)
+
+    cons_logits = logits if single_head_cons else other
+    cons = float(cons_w) * (cons_logits.float().softmax(dim=1) - q_cons_all.detach()).square().mean()
+
+    if use_pl:
+        ce_u = -(q_pl_target.detach() * F.log_softmax(logits[n_l:].float(), dim=1)).sum(dim=1)
+        pl = float(ccfg["pl_weight"]) * float(ramp) * ((ce_u * w_pl_vec.detach()).sum() / n_all)
+    else:
+        pl = logits.sum() * 0.0
 
     if use_ega:
-        raw_ega, _l, _u, gamma_mean, _ = balanced_single_space_ega_kl_loss(
-            out_s["z_m"],
-            anc_z,
-            y_l,
-            bank.y,
-            c_cond,
-            Q_u,
-            q_star,
-            gamma_u,
-            w_l_rel,
-            w_ega_vec,
-            num_classes=C,
-            temp=ccfg["ega_temp"],
-        )
-        ega = float(ccfg["ega_weight"]) * float(ramp) * raw_ega
-        g_mean_val = float(gamma_mean.item())
+        ega_w = float(spec.get("ega_weight_override", ccfg["ega_weight"]))
+        if soft_core:
+            raw_ega, _l, _u = soft_core_ega_kl_loss(
+                out_s["z_m"],
+                anc_z,
+                y_l,
+                bank.y,
+                c_cond,
+                Q_u,
+                q_star,
+                w_l_rel,
+                w_ega_vec,
+                core_blend=float(spec.get("core_blend", 0.75)),
+                num_classes=C,
+                temp=ccfg["ega_temp"],
+            )
+            g_mean_val = float(w_ega_vec.mean().item())
+        else:
+            raw_ega, _l, _u, gamma_mean, _ = balanced_single_space_ega_kl_loss(
+                out_s["z_m"],
+                anc_z,
+                y_l,
+                bank.y,
+                c_cond,
+                Q_u,
+                q_star,
+                gamma_u,
+                w_l_rel,
+                w_ega_vec,
+                num_classes=C,
+                temp=ccfg["ega_temp"],
+            )
+            g_mean_val = float(gamma_mean.item())
+        ega = ega_w * float(ramp) * raw_ega
     else:
         ega = logits.sum() * 0.0
         g_mean_val = 0.0
@@ -338,9 +449,10 @@ def step_ablation(
         assert g_iq is None and g_tfi is None, "aux heads must receive zero grad"
         check_params = [
             ("fusion.classifier", model.heads["fusion"].classifier.weight),
-            ("fusion.consistency", model.heads["fusion"].consistency.weight),
             ("fusion_projector", model.fusion_projector[1].weight),
         ]
+        if not single_head_cons:
+            check_params.append(("fusion.consistency", model.heads["fusion"].consistency.weight))
         if use_proj:
             check_params.append(("metric_proj", model.metric_proj[-1].weight))
             g_ega_fp = torch.autograd.grad(ega, model.fusion_projector[1].weight, retain_graph=True, allow_unused=True)[0]
