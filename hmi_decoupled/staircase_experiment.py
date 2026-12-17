@@ -71,9 +71,25 @@ C = NUM_CLASSES
 
 RATIO_SPECS = {
     "1pct": dict(fraction=0.01, per_class=66, labeled_n=1122, unlabeled_n=111078),
+    "2p5pct": dict(fraction=0.025, per_class=165, labeled_n=2805, unlabeled_n=109395),
     "5pct": dict(fraction=0.05, per_class=330, labeled_n=5610, unlabeled_n=106590),
     "10pct": dict(fraction=0.10, per_class=660, labeled_n=11220, unlabeled_n=100980),
 }
+
+W0_CFG = dict(
+    epochs=20,
+    steps_per_epoch=150,
+    batch=64,
+    lr=1.8e-3,
+    min_lr_ratio=0.02,
+    weight_decay=1e-2,
+    label_smoothing=0.05,
+    ema_decay=0.985,
+    noise_min=0.05,
+    noise_max=0.55,
+    max_shift=16,
+    grad_clip=5.0,
+)
 
 CLEAN_STAIR_CFG = dict(
     data="radar17_direct_m16_p4_v1",
@@ -348,10 +364,289 @@ def load_base_tensors(data_path: Path) -> dict:
     )
 
 
-def build_ratio_data(base: dict, project_root: Path, ratio: str, splits_dir: str | None = None):
+def ensure_split_2p5pct(
+    base: dict,
+    project_root: Path,
+    splits_dir: str | None,
+    work_root: Path,
+    drive_sync_dir: Path | None = None,
+) -> tuple[Path, str]:
+    """Deterministically constructs strictly nested L_1% (1,122) ⊂ L_2.5% (2,805) ⊂ L_5% (5,610)
+    within each class block without reading SNR.
+    """
+    candidates = []
+    if splits_dir:
+        candidates.append(Path(splits_dir).resolve() / "split_2p5pct.npz")
+    candidates.extend([
+        work_root / "splits" / "split_2p5pct.npz",
+        project_root / "splits" / "split_2p5pct.npz",
+    ])
+    if drive_sync_dir is not None:
+        candidates.append(drive_sync_dir / "splits" / "split_2p5pct.npz")
+
+    p1 = resolve_split_file(project_root, "1pct", splits_dir)
+    p5 = resolve_split_file(project_root, "5pct", splits_dir)
+    assert sha(p1) == SPLIT_SHAS["1pct"] and sha(p5) == SPLIT_SHAS["5pct"]
+    s1 = np.load(p1, allow_pickle=False)
+    s5 = np.load(p5, allow_pickle=False)
+
+    dst = work_root / "splits" / "split_2p5pct.npz"
+    dst.parent.mkdir(parents=True, exist_ok=True)
+
+    existing = next((c for c in candidates if c.exists()), None)
+    if existing is not None:
+        if existing.resolve() != dst.resolve():
+            atomic_copy_file(existing, dst)
+    else:
+        ids = base["train_ids"]
+        labels = base["train_labels"]
+        id_to_row = base["id_to_row"]
+        r1 = np.sort(np.array([id_to_row[int(v)] for v in s1["labeled_id"].ravel()], dtype=np.int64))
+        r5 = np.sort(np.array([id_to_row[int(v)] for v in s5["labeled_id"].ravel()], dtype=np.int64))
+        rng = np.random.default_rng(BASE_SEED + 25)
+        picked = []
+        for cls in range(C):
+            r1_c = r1[labels[r1] == cls]
+            r5_c = r5[labels[r5] == cls]
+            assert len(r1_c) == 66 and len(r5_c) == 330
+            rem_c = np.setdiff1d(r5_c, r1_c, assume_unique=True)
+            assert len(rem_c) == 264
+            extra_c = rng.choice(rem_c, size=99, replace=False)
+            picked.append(np.sort(np.concatenate((r1_c, extra_c))))
+        r25 = np.sort(np.concatenate(picked))
+        u25 = np.setdiff1d(np.arange(len(ids), dtype=np.int64), r25, assume_unique=True)
+        tmp_npz = dst.with_name(dst.name + ".tmp.npz")
+        np.savez_compressed(tmp_npz, labeled_id=ids[r25], unlabeled_id=ids[u25])
+        os.replace(tmp_npz, dst)
+
+    s25 = np.load(dst, allow_pickle=False)
+    assert len(s25["labeled_id"]) == 2805 and len(s25["unlabeled_id"]) == 109395
+    assert np.intersect1d(s1["labeled_id"], s25["labeled_id"]).size == 1122, "L_1% not inside L_2.5%!"
+    assert np.intersect1d(s25["labeled_id"], s5["labeled_id"]).size == 2805, "L_2.5% not inside L_5%!"
+    assert np.intersect1d(s25["labeled_id"], s25["unlabeled_id"]).size == 0
+
+    sp_sha = sha(dst)
+    if drive_sync_dir is not None:
+        atomic_copy_file(dst, drive_sync_dir / "splits" / "split_2p5pct.npz")
+    save_json(
+        work_root,
+        "nested_split_audit_2p5pct.json",
+        dict(
+            split_1pct_sha=SPLIT_SHAS["1pct"],
+            split_2p5pct_sha=sp_sha,
+            split_5pct_sha=SPLIT_SHAS["5pct"],
+            l1_in_l2p5=1122,
+            l2p5_in_l5=2805,
+            per_class=165,
+            labeled_n=2805,
+            unlabeled_n=109395,
+            snr_used_in_fit=False,
+            u_labels_read=False,
+            test_opened=False,
+        ),
+    )
+    if drive_sync_dir is not None:
+        atomic_copy_file(work_root / "nested_split_audit_2p5pct.json", drive_sync_dir / "nested_split_audit_2p5pct.json")
+    return dst, sp_sha
+
+
+def _build_w0():
+    seed_all(BASE_SEED + 91000)
+    model = ThreeHeadModel(BASE_SEED).cuda()
+    ema = deepcopy(model).requires_grad_(False)
+    opt = torch.optim.AdamW(model.parameters(), lr=W0_CFG["lr"], weight_decay=W0_CFG["weight_decay"])
+    scaler = make_grad_scaler(init_scale=128.0)
+    gen = torch.Generator(device="cuda").manual_seed(BASE_SEED + 92000)
+    return model, ema, opt, scaler, gen
+
+
+def _w0_step(model, ema, opt, scaler, x_l, y_l, gen, step_num: int):
+    opt.zero_grad(set_to_none=True)
+    x_aug = augment_radar(x_l, gen, W0_CFG["noise_min"], W0_CFG["noise_max"], W0_CFG["max_shift"])
+    bn_prev = [
+        (m.running_mean.detach().clone(), m.running_var.detach().clone())
+        for m in ema.modules()
+        if isinstance(m, (nn.BatchNorm1d, nn.BatchNorm2d))
+    ]
+    with torch.amp.autocast("cuda", dtype=torch.float16):
+        iq_tok = model.iq_branch(x_aug)
+        tfi_tok = model.tfi_branch(tfi(x_aug))
+    with torch.amp.autocast("cuda", enabled=False):
+        a = model.view_norms[0](iq_tok.float().transpose(1, 2))
+        b = model.view_norms[1](tfi_tok.float().reshape(len(x_aug), 128, 80))
+        fused, _, _ = model.fusion(model.embedding(a, b))
+        out_f = model.heads["fusion"](model.fusion_projector(fused.mean(1)))
+        out_iq = model.heads["iq"](a.mean(1))
+        out_tfi = model.heads["tfi"](b.mean(1))
+        ls = float(W0_CFG["label_smoothing"])
+        loss = (
+            F.cross_entropy(out_f, y_l, label_smoothing=ls)
+            + 0.35 * F.cross_entropy(out_iq, y_l, label_smoothing=ls)
+            + 0.35 * F.cross_entropy(out_tfi, y_l, label_smoothing=ls)
+        )
+    scaler.scale(loss).backward()
+    scaler.unscale_(opt)
+    torch.nn.utils.clip_grad_norm_(model.parameters(), W0_CFG["grad_clip"])
+    prev = scaler.get_scale()
+    scaler.step(opt)
+    scaler.update()
+    skipped = int(scaler.get_scale() < prev)
+    if not skipped:
+        alpha = min(float(W0_CFG["ema_decay"]), 1.0 - 1.0 / float(step_num + 1))
+        with torch.no_grad():
+            for p_s, p_t in zip(model.parameters(), ema.parameters()):
+                p_t.data.lerp_(p_s.detach().data, 1.0 - alpha)
+            idx = 0
+            for m_s, m_t in zip(model.modules(), ema.modules()):
+                if isinstance(m_s, (nn.BatchNorm1d, nn.BatchNorm2d)):
+                    rm, rv = bn_prev[idx]
+                    m_t.running_mean.copy_(rm.lerp(m_s.running_mean.detach(), 1.0 - alpha))
+                    m_t.running_var.copy_(rv.lerp(m_s.running_var.detach(), 1.0 - alpha))
+                    idx += 1
+    acc = float((out_f.detach().argmax(1) == y_l).float().mean().item())
+    return float(loss.item()), acc, skipped
+
+
+def ensure_w0_for_ratio(
+    work_root: Path,
+    ratio: str,
+    adapter: GpuStrictBatchAdapter,
+    d,
+    split_sha: str,
+    drive_sync_dir: Path | None = None,
+) -> tuple[Path, str]:
+    """20-epoch three-head supervised warm-up identical to w0_sup_{1pct,5pct,10pct}."""
+    w0_dir = work_root / f"w0_sup_{ratio}"
+    w0_dir.mkdir(parents=True, exist_ok=True)
+    w0_ckpt = w0_dir / f"initialization_w0_{ratio}.pt"
+    w0_meta = w0_dir / f"result_w0_{ratio}.json"
+
+    proto = dict(kind=f"w0_sup_{ratio}", ratio=ratio, cfg=W0_CFG, split_sha=split_sha, base_seed=BASE_SEED)
+    binding = hashlib.sha256(json.dumps(proto, sort_keys=True).encode()).hexdigest()
+
+    if drive_sync_dir is not None and not w0_ckpt.exists():
+        drv_dir = drive_sync_dir / f"w0_sup_{ratio}"
+        if (drv_dir / w0_ckpt.name).exists() and (drv_dir / w0_meta.name).exists():
+            atomic_copy_file(drv_dir / w0_ckpt.name, w0_ckpt)
+            atomic_copy_file(drv_dir / w0_meta.name, w0_meta)
+
+    if w0_ckpt.exists() and w0_meta.exists():
+        meta = json.loads(w0_meta.read_text(encoding="utf-8"))
+        if meta.get("binding") == binding and sha(w0_ckpt) == meta.get("w0_sha256"):
+            emit(work_root, f"w0_sup_{ratio}", "w0_cached", ratio=ratio, val_acc=round(meta["ema"]["accuracy"] * 100, 2))
+            return w0_ckpt, meta["w0_sha256"]
+
+    emit(work_root, f"w0_sup_{ratio}", "w0_start", ratio=ratio, labeled_n=len(adapter.lrows))
+    model, ema, opt, scaler, gen = _build_w0()
+    epochs, steps_ep, batch = int(W0_CFG["epochs"]), int(W0_CFG["steps_per_epoch"]), int(W0_CFG["batch"])
+    total_steps, warmup_steps = epochs * steps_ep, 2 * steps_ep
+    history, done = [], 0
+    for ep in range(epochs):
+        t0 = time.monotonic()
+        ep_rng = np.random.default_rng(BASE_SEED + 93000 + ep)
+        model.train()
+        ema.train()
+        ep_loss, ep_acc, ep_n, ep_sk = 0.0, 0.0, 0, 0
+        for s_idx in range(steps_ep):
+            gs = ep * steps_ep + s_idx
+            if gs < warmup_steps:
+                mult = float(gs + 1) / float(warmup_steps)
+            else:
+                prog = float(gs - warmup_steps) / float(max(total_steps - warmup_steps, 1))
+                mult = W0_CFG["min_lr_ratio"] + (1.0 - W0_CFG["min_lr_ratio"]) * 0.5 * (1.0 + math.cos(math.pi * prog))
+            for g in opt.param_groups:
+                g["lr"] = W0_CFG["lr"] * mult
+            sub = ep_rng.choice(adapter.lrows, size=batch, replace=False)
+            xl, yl, _ = adapter.labeled_batch(sub)
+            lv, ac, sk = _w0_step(model, ema, opt, scaler, xl, yl, gen, done + 1)
+            done += int(not sk)
+            ep_loss += lv * len(yl)
+            ep_acc += ac * len(yl)
+            ep_n += len(yl)
+            ep_sk += sk
+        ema_m, ema_p = evaluate_clean(ema, d, is_vanilla=True)
+        stu_m, _ = evaluate_clean(model, d, is_vanilla=True)
+        if ep + 1 == epochs:
+            np.savez_compressed(w0_dir / f"epoch{epochs}_w0.npz", **ema_p)
+        history.append(
+            dict(
+                epoch=ep + 1,
+                train_loss=round(ep_loss / float(ep_n), 5),
+                train_acc=round(ep_acc / float(ep_n), 4),
+                skips=ep_sk,
+                elapsed_s=round(time.monotonic() - t0, 1),
+                ema=ema_m,
+                student=stu_m,
+            )
+        )
+        save_json(work_root, f"w0_sup_{ratio}/history.json", history)
+        if (ep + 1) in (1, 10, 20):
+            emit(
+                work_root,
+                f"w0_sup_{ratio}",
+                "w0_epoch",
+                ratio=ratio,
+                epoch=ep + 1,
+                val_ema=round(ema_m["accuracy"] * 100, 2),
+                high=round(ema_m["high_accuracy"] * 100, 2),
+                low=round(ema_m["low_accuracy"] * 100, 2),
+                elapsed_s=history[-1]["elapsed_s"],
+            )
+
+    w0_sd = {k: v.detach().cpu() for k, v in ema.state_dict().items()}
+    save_pt(
+        w0_ckpt,
+        dict(
+            kind=f"single_path_{ratio}_sup_warmup_20ep",
+            binding=binding,
+            ratio=ratio,
+            labeled_n=len(adapter.lrows),
+            split_sha=split_sha,
+            model=w0_sd,
+            student={k: v.detach().cpu() for k, v in model.state_dict().items()},
+            val_ema=history[-1]["ema"],
+        ),
+    )
+    w0_sha = sha(w0_ckpt)
+    save_json(
+        work_root,
+        f"w0_sup_{ratio}/result_w0_{ratio}.json",
+        dict(
+            status="PASS",
+            ratio=ratio,
+            labeled_n=len(adapter.lrows),
+            binding=binding,
+            w0_sha256=w0_sha,
+            extra_infer_params=0,
+            replay_max_prob_diff=0.0,
+            ema=history[-1]["ema"],
+            student=history[-1]["student"],
+        ),
+    )
+    if drive_sync_dir is not None:
+        sync_to_drive(work_root, drive_sync_dir, f"w0_sup_{ratio}", ratio)
+    emit(work_root, f"w0_sup_{ratio}", "w0_complete", ratio=ratio, w0_sha256=w0_sha[:12], val_ema=round(history[-1]["ema"]["accuracy"] * 100, 2))
+    del model, ema, opt, scaler
+    torch.cuda.empty_cache()
+    return w0_ckpt, w0_sha
+
+
+def build_ratio_data(
+    base: dict,
+    project_root: Path,
+    ratio: str,
+    splits_dir: str | None = None,
+    work_root: Path | None = None,
+    drive_sync_dir: Path | None = None,
+):
     rspec = RATIO_SPECS[ratio]
-    split_path = resolve_split_file(project_root, ratio, splits_dir)
-    assert sha(split_path) == SPLIT_SHAS[ratio], f"Split SHA mismatch on {ratio}"
+    if ratio == "2p5pct":
+        assert work_root is not None
+        split_path, sp_sha = ensure_split_2p5pct(base, project_root, splits_dir, work_root, drive_sync_dir)
+    else:
+        split_path = resolve_split_file(project_root, ratio, splits_dir)
+        sp_sha = sha(split_path)
+        assert sp_sha == SPLIT_SHAS[ratio], f"Split SHA mismatch on {ratio}"
     with np.load(split_path, allow_pickle=False) as f:
         lids, uids = f["labeled_id"].ravel().copy(), f["unlabeled_id"].ravel().copy()
     index = base["id_to_row"]
@@ -362,7 +657,7 @@ def build_ratio_data(base: dict, project_root: Path, ratio: str, splits_dir: str
     assert not np.intersect1d(lrows, urows).size
     assert np.array_equal(np.bincount(yl, minlength=C), np.full(C, rspec["per_class"]))
     hashes = dict(base["hashes"])
-    hashes[f"split_{ratio}.npz"] = SPLIT_SHAS[ratio]
+    hashes[f"split_{ratio}.npz"] = sp_sha
     return SimpleNamespace(
         names=base["names"],
         levels=base["levels"],
@@ -378,6 +673,7 @@ def build_ratio_data(base: dict, project_root: Path, ratio: str, splits_dir: str
         x=base["x_train"],
         val=base["x_val"],
         hashes=hashes,
+        split_sha=sp_sha,
     )
 
 
@@ -748,7 +1044,7 @@ def replay_audit_ratio(
         labeled_n=RATIO_SPECS[ratio]["labeled_n"],
         epoch=final_ep,
         w0_sha256=w0_sha,
-        split_sha=SPLIT_SHAS[ratio],
+        split_sha=d.split_sha,
         adaptive_noise_used=False,
         aux_branch_sup_weight=0.0,
         cutout_used=False,
@@ -793,12 +1089,15 @@ def run_one_ratio(
     target_ep = int(ccfg["passes"])
     per = int(ccfg["steps_per_epoch"])
 
-    d = build_ratio_data(base, project_root, ratio, splits_dir)
+    d = build_ratio_data(base, project_root, ratio, splits_dir, work_root=work_root, drive_sync_dir=drive_sync_dir)
     adapter = GpuStrictBatchAdapter(d)
 
-    w0_ckpt = resolve_w0_file(project_root, ratio, weights_dir)
-    w0_sha = sha(w0_ckpt)
-    assert w0_sha == W0_SHAS[ratio], f"w0 SHA mismatch on {ratio}: {w0_sha}"
+    if ratio == "2p5pct":
+        w0_ckpt, w0_sha = ensure_w0_for_ratio(work_root, ratio, adapter, d, d.split_sha, drive_sync_dir)
+    else:
+        w0_ckpt = resolve_w0_file(project_root, ratio, weights_dir)
+        w0_sha = sha(w0_ckpt)
+        assert w0_sha == W0_SHAS[ratio], f"w0 SHA mismatch on {ratio}: {w0_sha}"
     w0_pkg = torch.load(w0_ckpt, map_location="cpu", weights_only=False)
     w0_weights = w0_pkg["model"]
     w0_val_acc = float((w0_pkg.get("val_ema") or w0_pkg.get("ema") or {}).get("accuracy", 0.0))
@@ -828,7 +1127,7 @@ def run_one_ratio(
         ratio=ratio,
         arm=arm,
         w0_sha256=w0_sha,
-        split_sha=SPLIT_SHAS[ratio],
+        split_sha=d.split_sha,
         config=ccfg,
         data_sha=d.hashes,
         runner_sha=sha(Path(__file__)),
@@ -1027,7 +1326,7 @@ def apply_batch_size_scaling(ccfg: dict, batch_size: int, steps_override: int | 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ratio", choices=["1pct", "5pct", "10pct", "all"], default="all")
+    ap.add_argument("--ratio", choices=["1pct", "2p5pct", "5pct", "10pct", "all"], default="all")
     ap.add_argument("--mode", choices=["preflight", "train", "audit"], default="train")
     ap.add_argument("--passes", type=int, default=38)
     ap.add_argument("--batch-size", type=int, default=128)

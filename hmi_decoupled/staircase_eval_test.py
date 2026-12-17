@@ -98,6 +98,7 @@ def build_staircase_figure(stages: dict, png_out: Path, pdf_out: Path, csv_out: 
     if cjk:
         all_specs = [
             ("1% 标注", 1122, "clean_1pct", "#0072B2", "^"),
+            ("2.5% 标注", 2805, "clean_2p5pct", "#CC79A7", "D"),
             ("5% 标注", 5610, "clean_5pct", "#D55E00", "s"),
             ("10% 标注", 11220, "clean_10pct", "#009E73", "o"),
         ]
@@ -106,6 +107,7 @@ def build_staircase_figure(stages: dict, png_out: Path, pdf_out: Path, csv_out: 
     else:
         all_specs = [
             ("1% Labeled", 1122, "clean_1pct", "#0072B2", "^"),
+            ("2.5% Labeled", 2805, "clean_2p5pct", "#CC79A7", "D"),
             ("5% Labeled", 5610, "clean_5pct", "#D55E00", "s"),
             ("10% Labeled", 11220, "clean_10pct", "#009E73", "o"),
         ]
@@ -235,7 +237,7 @@ def main() -> None:
 
     probs_ema, stages, per_snr_direct = {}, {}, {}
 
-    for ratio in ("1pct", "5pct", "10pct"):
+    for ratio in ("1pct", "2p5pct", "5pct", "10pct"):
         arm = f"clean_{ratio}"
         arm_dir = work_root / arm
         if not (arm_dir / "last.pt").exists() and drive_sync_dir and (drive_sync_dir / arm / "last.pt").exists():
@@ -259,10 +261,17 @@ def main() -> None:
         sm["ge_m6_pct"] = ge_m6_acc(qs, d.truth, d.snr)
         stages[arm] = dict(desc=f"{ratio} Unified Pure 4-Term M3 ({args.expect_epoch}ep)", ema=em, student=sm)
 
-    for ratio in ("1pct", "5pct", "10pct"):
+    for ratio in ("1pct", "2p5pct", "5pct", "10pct"):
         try:
-            w0_p = resolve_w0_file(project_root, ratio, args.weights_dir)
-            assert sha(w0_p) == W0_SHAS[ratio]
+            if ratio == "2p5pct":
+                w0_p = work_root / "w0_sup_2p5pct" / "initialization_w0_2p5pct.pt"
+                if not w0_p.exists() and drive_sync_dir:
+                    w0_p = drive_sync_dir / "w0_sup_2p5pct" / "initialization_w0_2p5pct.pt"
+                if not w0_p.exists():
+                    continue
+            else:
+                w0_p = resolve_w0_file(project_root, ratio, args.weights_dir)
+                assert sha(w0_p) == W0_SHAS[ratio]
             qw = infer_vanilla_probs(torch.load(w0_p, map_location="cpu", weights_only=False)["model"], lambda s: dict(s), d.val)
             k = f"w0_sup_{ratio}"
             probs_ema[k] = qw
@@ -275,10 +284,14 @@ def main() -> None:
 
     paired = {}
     for a, b, key in (
+        ("clean_2p5pct", "clean_1pct", "2p5pct_minus_1pct"),
+        ("clean_5pct", "clean_2p5pct", "5pct_minus_2p5pct"),
+        ("clean_10pct", "clean_2p5pct", "10pct_minus_2p5pct"),
         ("clean_5pct", "clean_1pct", "5pct_minus_1pct"),
         ("clean_10pct", "clean_5pct", "10pct_minus_5pct"),
         ("clean_10pct", "clean_1pct", "10pct_minus_1pct"),
         ("clean_1pct", "w0_sup_1pct", "1pct_minus_w0"),
+        ("clean_2p5pct", "w0_sup_2p5pct", "2p5pct_minus_w0"),
         ("clean_5pct", "w0_sup_5pct", "5pct_minus_w0"),
         ("clean_10pct", "w0_sup_10pct", "10pct_minus_w0"),
     ):
