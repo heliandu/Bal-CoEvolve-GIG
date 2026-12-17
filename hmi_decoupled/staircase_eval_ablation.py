@@ -86,12 +86,15 @@ def main() -> None:
     arm_specs = (
         ("ablation_1pct_mt_orig_sym", "M1-Orig (Single-Head Sym): Single-Head Original Mean Teacher (pl=0, sym [0.05,0.15])"),
         ("ablation_1pct_mt_dual_sym", "M1-MT (Dual-Head Orig): Standard Dual-Head Original Mean Teacher (pl=0, sym [0.05,0.15])"),
+        ("ablation_1pct_mt_dual_strong", "M1 (Strong-Weak MT): Dual-Head Mean Teacher under unified strong-weak views (L_sup+L_cons, pl=0)"),
         ("ablation_1pct_mt_orig_strong", "M1-Orig (Strong): Original Mean Teacher (L_sup+L_cons, pl=0, strong [0.40,0.55])"),
         ("ablation_1pct_m1_base", "M1-PL: Base Teacher-Student Self-Training (OT=x, EGA=x)"),
-        ("ablation_1pct_m2b_only_ega", "M2': + Adaptive Relational Distillation Only (OT=x, EGA=v)"),
+        ("ablation_1pct_m2b_ega_nopl", "M2' (+EGA only): Strong-Weak Mean Teacher + Adaptive Relational Distillation (OT=x, EGA=v, pl=0)"),
+        ("ablation_1pct_m2b_only_ega", "M2'-PL: + Adaptive Relational Distillation Only with PL (OT=x, EGA=v)"),
         ("ablation_1pct_m2_hmiot", "M2: + Dual-Scale Column-Relaxed OT (OT=v, EGA=x)"),
         ("clean_1pct", "M3-Hard: Dual-Scale OT + Hard-Core EGA (clean_1pct)"),
         ("ablation_1pct_m3_clean_soft", "M3-Clean: Dual-Scale OT + Bounded Soft-Core EGA + Token Mask (OT=v, EGA=v)"),
+        ("ablation_1pct_m3_adapt_soft", "M3-AdaptSoft: Dual-Scale OT (h80) + Dual-Adaptive Soft-Core EGA-KL (bounded z_m)"),
     )
     for arm_tag, desc in arm_specs:
         arm_dir = work_root / arm_tag
@@ -120,6 +123,14 @@ def main() -> None:
     for a, b, key in (
         ("ablation_1pct_mt_orig_sym", "w0_sup_1pct", "mt_sym_minus_w0"),
         ("ablation_1pct_mt_dual_sym", "w0_sup_1pct", "mt_dual_minus_w0"),
+        ("ablation_1pct_mt_dual_strong", "w0_sup_1pct", "mt_sw_minus_w0"),
+        ("ablation_1pct_mt_dual_strong", "ablation_1pct_mt_dual_sym", "mt_sw_minus_mt_sym"),
+        ("ablation_1pct_m2b_ega_nopl", "ablation_1pct_mt_dual_strong", "m2b_nopl_minus_mt_sw"),
+        ("ablation_1pct_m2_hmiot", "ablation_1pct_mt_dual_strong", "m2_minus_mt_sw"),
+        ("clean_1pct", "ablation_1pct_mt_dual_strong", "m3_minus_mt_sw"),
+        ("ablation_1pct_m3_clean_soft", "ablation_1pct_mt_dual_strong", "m3clean_minus_mt_sw"),
+        ("ablation_1pct_m3_clean_soft", "ablation_1pct_m2b_ega_nopl", "m3clean_minus_m2b_nopl"),
+        ("ablation_1pct_m1_base", "ablation_1pct_mt_dual_strong", "m1pl_minus_mt_sw"),
         ("ablation_1pct_m1_base", "ablation_1pct_mt_dual_sym", "m1pl_minus_mt_dual"),
         ("ablation_1pct_m2_hmiot", "ablation_1pct_mt_dual_sym", "m2_minus_mt_dual"),
         ("clean_1pct", "ablation_1pct_mt_dual_sym", "m3_minus_mt_dual"),
@@ -136,6 +147,11 @@ def main() -> None:
         ("ablation_1pct_m3_clean_soft", "ablation_1pct_m1_base", "m3clean_minus_m1"),
         ("clean_1pct", "ablation_1pct_m2_hmiot", "m3_minus_m2"),
         ("clean_1pct", "ablation_1pct_m1_base", "m3_minus_m1"),
+        ("ablation_1pct_m3_adapt_soft", "w0_sup_1pct", "m3adapt_minus_w0"),
+        ("ablation_1pct_m3_adapt_soft", "ablation_1pct_m1_base", "m3adapt_minus_m1"),
+        ("ablation_1pct_m3_adapt_soft", "ablation_1pct_m2_hmiot", "m3adapt_minus_m2"),
+        ("ablation_1pct_m3_adapt_soft", "clean_1pct", "m3adapt_minus_m3hard"),
+        ("ablation_1pct_m3_adapt_soft", "ablation_1pct_mt_dual_sym", "m3adapt_minus_mt_dual"),
     ):
         if a in probs_ema and b in probs_ema:
             paired[key] = paired_mcnemar(probs_ema[a], probs_ema[b], d)

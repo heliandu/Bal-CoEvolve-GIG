@@ -47,6 +47,7 @@ from hmi_decoupled.data import (
 from hmi_decoupled.models import ThreeHeadModel, tfi
 from hmi_decoupled.staircase_core import (
     SingleSpaceHMIOTBank,
+    adaptive_soft_core_ega_kl_loss,
     balanced_single_space_ega_kl_loss,
     build_residual_mlp_projector,
     norm_entropy,
@@ -98,6 +99,16 @@ ABLATION_ARMS = {
         feat_key="h80",
         desc="M1-MT (Dual-Head Orig): Standard Dual-Head Original Mean Teacher (L_sup + L_cons only, pl=0, dual-head MSE, sym [0.05, 0.15])",
     ),
+    "mt_dual_strong": dict(
+        use_ot=False,
+        use_ega=False,
+        use_proj=False,
+        use_pl=False,
+        single_head_cons=False,
+        sym_weak_u=False,
+        feat_key="h80",
+        desc="M1 (Strong-Weak MT): Dual-Head Mean Teacher under unified strong-weak views (L_sup + L_cons, pl=0, strong [0.40, 0.55])",
+    ),
     "mt_orig_strong": dict(
         use_ot=False,
         use_ega=False,
@@ -138,6 +149,22 @@ ABLATION_ARMS = {
         feat_key="z_m",
         desc="M2': + Adaptive Relational Distillation & residual projector w/o Dual-Scale OT",
     ),
+    "m2b_ega_nopl": dict(
+        use_ot=False,
+        use_ega=True,
+        use_proj=True,
+        use_pl=False,
+        single_head_cons=False,
+        sym_weak_u=False,
+        soft_core_ega=True,
+        bounded_proj=True,
+        max_delta_ratio=0.25,
+        token_drop_p=0.25,
+        ega_weight_override=0.20,
+        core_blend=0.75,
+        feat_key="z_m",
+        desc="M2' (+EGA only): Strong-Weak Mean Teacher + Adaptive Relational Distillation (L_sup + L_cons + L_ega, OT=x, pl=0)",
+    ),
     "m3_clean_soft": dict(
         use_ot=True,
         use_ega=True,
@@ -153,6 +180,22 @@ ABLATION_ARMS = {
         core_blend=0.75,
         feat_key="z_m",
         desc="M3-Clean: Dual-Scale OT (clean q_star/pi) + Bounded-Residual Soft-Core EGA-KL + Token Mask",
+    ),
+    "m3_adapt_soft": dict(
+        use_ot=True,
+        use_ega=True,
+        use_proj=True,
+        use_pl=True,
+        single_head_cons=False,
+        sym_weak_u=False,
+        adaptive_soft_core_ega=True,
+        bounded_proj=True,
+        max_delta_ratio=0.25,
+        token_drop_p=0.20,
+        ega_weight_override=0.20,
+        feat_key="h80",
+        rel_feat_key="z_m",
+        desc="M3-AdaptSoft: Dual-Scale OT on h80 (clean q_star/pi) + Dual-Adaptive Soft-Core EGA-KL on bounded z_m",
     ),
 }
 
@@ -260,6 +303,7 @@ def init_ablation_bank(arm_key: str, ccfg: dict, bank: SingleSpaceHMIOTBank, tea
     use_proj = bool(spec["use_proj"])
     bounded_proj = bool(spec.get("bounded_proj", False))
     max_dr = float(spec.get("max_delta_ratio", 0.25))
+    rel_feat_key = spec.get("rel_feat_key", spec["feat_key"])
     fn = lambda net, x: forward_ablation(net, x, use_proj=use_proj, bounded_proj=bounded_proj, max_delta_ratio=max_dr)
     bank.init_from_labeled_probed(
         teacher,
@@ -267,6 +311,7 @@ def init_ablation_bank(arm_key: str, ccfg: dict, bank: SingleSpaceHMIOTBank, tea
         fn,
         augment_radar,
         feat_key=spec["feat_key"],
+        rel_feat_key=rel_feat_key,
         base_seed=BASE_SEED,
         probe_std=ccfg["probe_noise_std"],
     )
@@ -300,10 +345,13 @@ def step_ablation(
     single_head_cons = bool(spec.get("single_head_cons", False))
     sym_weak_u = bool(spec.get("sym_weak_u", False))
     soft_core = bool(spec.get("soft_core_ega", False))
+    adaptive_soft_core = bool(spec.get("adaptive_soft_core_ega", False))
     bounded_proj = bool(spec.get("bounded_proj", False))
     max_dr = float(spec.get("max_delta_ratio", 0.25))
     drop_p = float(spec.get("token_drop_p", 0.0))
     feat_key = spec["feat_key"]
+    rel_feat_key = spec.get("rel_feat_key", feat_key)
+    use_separate_rel = rel_feat_key != feat_key
 
     opt.zero_grad(set_to_none=True)
     x_l, y_l, lidx = adapter.labeled_batch(l_ids)
@@ -322,13 +370,33 @@ def step_ablation(
         z_t_all = F.normalize(out_t[feat_key].float(), dim=1)
         p_u_raw = p_t_all[n_l:]
         anc_z = bank.z.detach().clone()
+        if use_separate_rel:
+            z_rel_t_all = F.normalize(out_t[rel_feat_key].float(), dim=1)
+            anc_z_rel = bank.z_rel.detach().clone()
+        else:
+            z_rel_t_all = z_t_all
+            anc_z_rel = anc_z
 
         if use_ot:
+            if smoke:
+                assert not teacher.training
+                bn_before_probe = [
+                    m_t.running_mean.detach().clone()
+                    for m_t in teacher.modules()
+                    if isinstance(m_t, (nn.BatchNorm1d, nn.BatchNorm2d))
+                ]
             x_l_probe = augment_radar(x_l, noise, ccfg["probe_noise_std"], ccfg["probe_noise_std"], 0)
             p_l_probe = forward_ablation(
                 teacher, x_l_probe, use_proj=use_proj, bounded_proj=bounded_proj, max_delta_ratio=max_dr
             )["fusion"][:, :C].float().softmax(dim=1)
             u_l_probe = norm_entropy(p_l_probe, C)
+            if smoke:
+                bn_after_probe = [
+                    m_t.running_mean.detach().clone()
+                    for m_t in teacher.modules()
+                    if isinstance(m_t, (nn.BatchNorm1d, nn.BatchNorm2d))
+                ]
+                assert all(torch.equal(a, b) for a, b in zip(bn_before_probe, bn_after_probe))
 
             (
                 Q_u,
@@ -354,12 +422,17 @@ def step_ablation(
                 proj_tol=ccfg["ot_proj_tol"],
                 use_window=True,
             )
+            if adaptive_soft_core:
+                top2_q = q_star.topk(2, dim=1).values
+                gamma_u = (agree_u * (top2_q[:, 0] - top2_q[:, 1]).clamp(0.0, 1.0)).clamp(0.0, 1.0)
             w_sup_l = within_class_mean1_probe_weights(bank, u_anc, beta=ccfg["sup_probe_beta"])[lidx].detach()
             w_l_rel = torch.exp(-float(ccfg["ot_alpha"]) * u_anc[lidx])
             q_pl_target = q_star
             w_pl_vec = pi
             q_cons_all = p_t_all
             bank.update_labeled(lidx, z_t_all[:n_l], u_l_probe)
+            if use_separate_rel:
+                bank.update_labeled_rel(lidx, z_rel_t_all[:n_l])
             bank.enqueue_unlabeled(z_t_all[n_l:], p_u_raw)
         else:
             w_sup_l = torch.ones((n_l,), device=x_l.device, dtype=torch.float32)
@@ -412,10 +485,27 @@ def step_ablation(
 
     if use_ega:
         ega_w = float(spec.get("ega_weight_override", ccfg["ega_weight"]))
-        if soft_core:
+        if adaptive_soft_core:
+            raw_ega, _l, _u, gamma_mean, _ = adaptive_soft_core_ega_kl_loss(
+                out_s["z_m"],
+                anc_z_rel,
+                anc_z,
+                y_l,
+                bank.y,
+                c_cond,
+                Q_u,
+                q_star,
+                gamma_u,
+                w_l_rel,
+                w_ega_vec,
+                num_classes=C,
+                temp=ccfg["ega_temp"],
+            )
+            g_mean_val = float(gamma_mean.item())
+        elif soft_core:
             raw_ega, _l, _u = soft_core_ega_kl_loss(
                 out_s["z_m"],
-                anc_z,
+                anc_z_rel,
                 y_l,
                 bank.y,
                 c_cond,
@@ -431,7 +521,7 @@ def step_ablation(
         else:
             raw_ega, _l, _u, gamma_mean, _ = balanced_single_space_ega_kl_loss(
                 out_s["z_m"],
-                anc_z,
+                anc_z_rel,
                 y_l,
                 bank.y,
                 c_cond,
@@ -467,6 +557,14 @@ def step_ablation(
             check_params.append(("metric_proj", model.metric_proj[-1].weight))
             g_ega_fp = torch.autograd.grad(ega, model.fusion_projector[1].weight, retain_graph=True, allow_unused=True)[0]
             assert g_ega_fp is None
+            g_ega_proj = torch.autograd.grad(ega, model.metric_proj[-1].weight, retain_graph=True)[0]
+            g_ega_back = torch.autograd.grad(ega, model.fusion.fnn[0].weight, retain_graph=True)[0]
+            assert torch.isfinite(g_ega_proj).all() and g_ega_proj.count_nonzero() > 0
+            assert torch.isfinite(g_ega_back).all() and g_ega_back.count_nonzero() > 0
+            if bounded_proj:
+                h_rel = out_s["z_m"] - out_s["delta_z"]
+                ratios = out_s["delta_z"].norm(dim=1) / h_rel.norm(dim=1).clamp_min(1e-6)
+                assert float(ratios.max().item()) <= max_dr + 1e-4, f"Bounded residual violated: {ratios.max().item()}"
         for name, param in check_params:
             g = torch.autograd.grad(loss, param, retain_graph=True)[0]
             assert torch.isfinite(g).all() and g.count_nonzero() > 0, f"Zero/nonfinite grad on {name}"
@@ -503,6 +601,7 @@ def run_single_arm(
     splits_dir: str | None,
     weights_dir: str | None,
     drive_sync_dir: Path | None,
+    preflight_only: bool = False,
 ) -> None:
     spec = ABLATION_ARMS[arm_key]
     use_proj = bool(spec["use_proj"])
@@ -550,6 +649,11 @@ def run_single_arm(
             init_ablation_bank(arm_key, ccfg, b_pf, t_pf, adapter)
         m_pf.train()
         t_pf.eval()
+        torch.cuda.reset_peak_memory_stats()
+        iq_w_before = m_pf.heads["iq"].weight.detach().clone()
+        tfi_w_before = m_pf.heads["tfi"].weight.detach().clone()
+        proj_w_before = m_pf.metric_proj[-1].weight.detach().clone() if use_proj else None
+        cls_w_before = m_pf.heads["fusion"].classifier.weight.detach().clone()
         rows = [
             step_ablation(
                 arm_key, ccfg, m_pf, t_pf, o_pf, sc_pf, a_pf, n_pf, adapter,
@@ -559,6 +663,37 @@ def run_single_arm(
             for i in range(3)
         ]
         assert not any(r["skipped"] for r in rows)
+        assert torch.equal(m_pf.heads["iq"].weight, iq_w_before), "iq aux head mutated!"
+        assert torch.equal(m_pf.heads["tfi"].weight, tfi_w_before), "tfi aux head mutated!"
+        assert not torch.equal(m_pf.heads["fusion"].classifier.weight, cls_w_before), "classifier did not update!"
+        if use_proj:
+            assert not torch.equal(m_pf.metric_proj[-1].weight, proj_w_before), "metric_proj did not update!"
+        # Verify full checkpoint save/reload round-trip including metric_proj, optimizer & bank.z_rel
+        pf_ckpt = arm_dir / "_preflight_resume_test.pt"
+        save_pt(
+            pf_ckpt,
+            dict(
+                model=m_pf.state_dict(),
+                teacher=t_pf.state_dict(),
+                opt=o_pf.state_dict(),
+                scaler=sc_pf.state_dict(),
+                bank=b_pf.state_dict(),
+            ),
+        )
+        m_rt, t_rt, o_rt, sc_rt, _, _, b_rt = build_ablation_ssl(arm_key, ccfg, w0_weights, len(d.lrows))
+        ck_rt = torch.load(pf_ckpt, map_location="cpu", weights_only=False)
+        m_rt.load_state_dict(ck_rt["model"], strict=True)
+        t_rt.load_state_dict(ck_rt["teacher"], strict=True)
+        o_rt.load_state_dict(ck_rt["opt"])
+        sc_rt.load_state_dict(ck_rt["scaler"])
+        b_rt.load_state_dict(ck_rt["bank"])
+        assert torch.equal(b_rt.z, b_pf.z) and torch.equal(b_rt.z_rel, b_pf.z_rel), "bank round-trip mismatch!"
+        if use_proj:
+            assert torch.equal(m_rt.metric_proj[-1].weight, m_pf.metric_proj[-1].weight), "proj round-trip mismatch!"
+            assert len(o_rt.param_groups) == 2 and len(o_rt.state) > 0, "optimizer proj group missing!"
+        del m_rt, t_rt, o_rt, sc_rt, b_rt, ck_rt
+        pf_ckpt.unlink(missing_ok=True)
+        peak_mem_mb = round(torch.cuda.max_memory_allocated() / (1024.0 * 1024.0), 1)
         save_json(
             work_root,
             f"{arm_tag}/preflight.json",
@@ -570,18 +705,23 @@ def run_single_arm(
                 w0_val_accuracy=init_m["accuracy"],
                 extra_infer_params=0,
                 infer_strip_diff=sdiff,
+                resume_roundtrip="PASS",
                 adaptive_noise_used=False,
                 aux_branch_sup_weight=0.0,
+                peak_mem_mb=peak_mem_mb,
                 unit_test=ut,
                 step0=rows[0],
             ),
         )
-        emit(work_root, arm_tag, "preflight_pass", arm_key=arm_key, w0_val=round(init_m["accuracy"] * 100, 2))
+        emit(work_root, arm_tag, "preflight_pass", arm_key=arm_key, w0_val=round(init_m["accuracy"] * 100, 2), peak_mem_mb=peak_mem_mb)
         sync_to_drive(work_root, drive_sync_dir, arm_tag, f"ablation_{arm_key}")
         del m_pf, t_pf, o_pf, sc_pf, b_pf
         torch.cuda.empty_cache()
     elif w0_val_acc == 0.0:
         w0_val_acc = float(json.loads((arm_dir / "preflight.json").read_text(encoding="utf-8"))["w0_val_accuracy"])
+
+    if preflight_only:
+        return
 
     proto = dict(
         ratio="1pct",
@@ -893,6 +1033,7 @@ def main() -> None:
     ap.add_argument("--work-dir", type=str, default="/content/work_results/clean_staircase_38ep")
     ap.add_argument("--drive-root", type=str, default="/content/drive/MyDrive/Radar17_Unified_NoAdapt")
     ap.add_argument("--drive-sync-dir", type=str, default=None)
+    ap.add_argument("--preflight-only", action="store_true")
     args = ap.parse_args()
 
     if args.arms:
@@ -915,7 +1056,10 @@ def main() -> None:
     data_path = resolve_data_dir(project_root, args.data_dir)
     emit(work_root, f"ablation_1pct_{args.arm}", "loading_tensors", arm_key=args.arm, batch_size=args.batch_size)
     base = load_base_tensors(data_path)
-    run_single_arm(args.arm, work_root, project_root, base, ccfg, args.splits_dir, args.weights_dir, drive_sync_dir)
+    run_single_arm(
+        args.arm, work_root, project_root, base, ccfg, args.splits_dir, args.weights_dir, drive_sync_dir,
+        preflight_only=bool(args.preflight_only),
+    )
 
 
 if __name__ == "__main__":
