@@ -45,6 +45,8 @@ from hmi_decoupled.data import (
     sha,
 )
 from hmi_decoupled.models import ThreeHeadModel, tfi
+from hmi_decoupled.ot_contrast import check_ot_contrast, ot_contrast_loss
+from hmi_decoupled.ot_mixup import check_ot_mixup, ot_manifold_mixup_loss
 from hmi_decoupled.staircase_core import (
     SingleSpaceHMIOTBank,
     adaptive_soft_core_ega_kl_loss,
@@ -59,6 +61,7 @@ from hmi_decoupled.staircase_experiment import (
     apply_batch_size_scaling,
     build_ratio_data,
     emit,
+    ensure_w0_for_ratio,
     load_base_tensors,
     make_equal_step_batches,
     save_json,
@@ -210,6 +213,45 @@ ABLATION_ARMS["m3_adapt_soft_g0_uonly"] = {
     "ega_labeled_share": 0.0,
     "ega_unlabeled_share": 0.5,
     "desc": "Scheme C: M3-AdaptSoft (gamma_u=0) with unlabeled-only EGA distillation (labeled=0.0, unlabeled=0.1)",
+}
+
+# Both arms keep the M2 feature path, augmentations and sampling stream.
+# The fourth loss replaces the original relation KL. Only the positive set changes.
+for _mode in ("single", "multi"):
+    ABLATION_ARMS[f"m3_ot_{_mode}"] = {
+        **ABLATION_ARMS["m2_hmiot"],
+        "use_ega": True,
+        "use_proj": True,
+        "bounded_proj": True,
+        "max_delta_ratio": 0.25,
+        "rel_feat_key": "z_m",
+        "token_drop_p": 0.0,
+        "contrast": dict(multi=_mode == "multi", tail_mass=0.05, margin=0.5, top_k=3),
+        "desc": f"M3 OT contrast ({_mode} positive), unlabeled queries only",
+    }
+
+ABLATION_ARMS["m3_ot_mixup"] = {
+    **ABLATION_ARMS["m2_hmiot"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.35,
+    "mixup": dict(guided=True, explore=0.10, partner_power=2.0),
+    "desc": "M3-OT-MixUp: Dual-Scale OT on h80 + OT-Guided Confusable-Boundary Manifold MixUp (0 extra params)",
+}
+
+ABLATION_ARMS["m3_ot_mixup_v2"] = {
+    **ABLATION_ARMS["m2_hmiot"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.20,
+    "mixup": dict(guided=True, explore=0.10, partner_power=2.0, class_balanced_partner=True, lam_min=0.75),
+    "desc": "M3-OT-MixUp-v2: Dual-Scale OT on h80 + Hierarchical Class-Balanced Local-Boundary MixUp (lam in [0.75,1], w=0.20)",
+}
+
+ABLATION_ARMS["m3_rand_mixup"] = {
+    **ABLATION_ARMS["m3_ot_mixup"],
+    "mixup": dict(guided=False, explore=0.10, partner_power=2.0),
+    "desc": "M3-Rand-MixUp: Dual-Scale OT on h80 + Uniform Cross-Class Manifold MixUp ablation control",
 }
 
 
@@ -498,9 +540,52 @@ def step_ablation(
     else:
         pl = logits.sum() * 0.0
 
+    contrast_stats = {}
     if use_ega:
         ega_w = float(spec.get("ega_weight_override", ccfg["ega_weight"]))
-        if adaptive_soft_core:
+        if "mixup" in spec:
+            raw_ega, diagnostic = ot_manifold_mixup_loss(
+                out_s["h80"],
+                model.fusion_projector,
+                model.heads["fusion"].classifier,
+                y_l,
+                q_star,
+                p_t_all[:n_l],
+                w_l_rel,
+                pi,
+                num_classes=C,
+                label_smoothing=ls,
+                gen=noise,
+                **spec["mixup"],
+            )
+            contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
+            g_mean_val = float(contrast_stats["mix_top2_hit"])
+            if smoke:
+                g_mix_h80 = torch.autograd.grad(raw_ega, out_s["h80"], retain_graph=True)[0]
+                g_mix_fp = torch.autograd.grad(raw_ega, model.fusion_projector[1].weight, retain_graph=True)[0]
+                g_mix_cls = torch.autograd.grad(raw_ega, model.heads["fusion"].classifier.weight, retain_graph=True)[0]
+                g_mix_cons = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].consistency.weight, retain_graph=True, allow_unused=True
+                )[0]
+                assert torch.isfinite(g_mix_h80).all() and g_mix_h80.count_nonzero() > 0
+                assert torch.isfinite(g_mix_fp).all() and g_mix_fp.count_nonzero() > 0
+                assert torch.isfinite(g_mix_cls).all() and g_mix_cls.count_nonzero() > 0
+                assert g_mix_cons is None, "MixUp loss must not leak into consistency head!"
+                assert not q_star.requires_grad and not p_t_all.requires_grad and not pi.requires_grad
+        elif "contrast" in spec:
+            raw_ega, diagnostic = ot_contrast_loss(
+                out_s["z_m"][n_l:], z_rel_t_all[n_l:], anc_z_rel, bank.y,
+                q_star, Q_u, p_u_raw, temp=ccfg["ega_temp"], **spec["contrast"],
+            )
+            contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
+            g_mean_val = 0.0
+            if smoke:
+                grad = torch.autograd.grad(raw_ega, out_s["z_m"], retain_graph=True)[0]
+                assert grad[:n_l].count_nonzero() == 0 and torch.isfinite(grad).all()
+                assert grad[n_l:].count_nonzero() > 0
+                assert not z_rel_t_all.requires_grad and not anc_z_rel.requires_grad
+                assert not Q_u.requires_grad and not q_star.requires_grad
+        elif adaptive_soft_core:
             ega_l_share = float(spec.get("ega_labeled_share", 0.5))
             ega_u_share = float(spec.get("ega_unlabeled_share", 0.5))
             raw_ega, _l, _u, gamma_mean, rel_target = adaptive_soft_core_ega_kl_loss(
@@ -616,6 +701,7 @@ def step_ablation(
         pi_mean=float(pi.mean().item()),
         agree_mean=float(agree_u.mean().item()),
         gamma_mean=g_mean_val,
+        **contrast_stats,
         **ot_stats,
     )
 
@@ -630,22 +716,27 @@ def run_single_arm(
     weights_dir: str | None,
     drive_sync_dir: Path | None,
     preflight_only: bool = False,
+    ratio: str = "1pct",
 ) -> None:
     spec = ABLATION_ARMS[arm_key]
     use_proj = bool(spec["use_proj"])
-    arm_tag = f"ablation_1pct_{arm_key}"
+    arm_tag = f"ablation_{ratio}_{arm_key}"
+    sync_tag = f"ablation_{arm_key}" if ratio == "1pct" else ratio
     arm_dir = work_root / arm_tag
     arm_dir.mkdir(parents=True, exist_ok=True)
     sync_from_drive(work_root, drive_sync_dir, arm_tag)
 
     target_ep = int(ccfg["passes"])
     per = int(ccfg["steps_per_epoch"])
-    d = build_ratio_data(base, project_root, "1pct", splits_dir)
+    d = build_ratio_data(base, project_root, ratio, splits_dir, work_root=work_root, drive_sync_dir=drive_sync_dir)
     adapter = GpuStrictBatchAdapter(d)
 
-    w0_ckpt = resolve_w0_file(project_root, "1pct", weights_dir)
-    w0_sha = sha(w0_ckpt)
-    assert w0_sha == W0_SHAS["1pct"]
+    if ratio == "2p5pct":
+        w0_ckpt, w0_sha = ensure_w0_for_ratio(work_root, ratio, adapter, d, d.split_sha, drive_sync_dir=drive_sync_dir)
+    else:
+        w0_ckpt = resolve_w0_file(project_root, ratio, weights_dir)
+        w0_sha = sha(w0_ckpt)
+        assert w0_sha == W0_SHAS[ratio]
     w0_pkg = torch.load(w0_ckpt, map_location="cpu", weights_only=False)
     w0_weights = w0_pkg["model"]
     w0_val_acc = float((w0_pkg.get("val_ema") or w0_pkg.get("ema") or {}).get("accuracy", 0.0))
@@ -659,6 +750,10 @@ def run_single_arm(
     if not (arm_dir / "preflight.json").exists():
         emit(work_root, arm_tag, "preflight_start", arm_key=arm_key)
         ut = run_unit_tests("cuda")
+        if "contrast" in spec:
+            ut["ot_contrast"] = check_ot_contrast("cuda")
+        if "mixup" in spec:
+            ut["ot_mixup"] = check_ot_mixup("cuda")
         m_pf, t_pf, o_pf, sc_pf, a_pf, n_pf, b_pf = build_ablation_ssl(arm_key, ccfg, w0_weights, len(d.lrows))
         van = ThreeHeadModel(BASE_SEED).cuda()
         van.load_state_dict(strip_to_vanilla_decoupled(t_pf.state_dict()), strict=True)
@@ -741,8 +836,8 @@ def run_single_arm(
                 step0=rows[0],
             ),
         )
-        emit(work_root, arm_tag, "preflight_pass", arm_key=arm_key, w0_val=round(init_m["accuracy"] * 100, 2), peak_mem_mb=peak_mem_mb)
-        sync_to_drive(work_root, drive_sync_dir, arm_tag, f"ablation_{arm_key}")
+        emit(work_root, arm_tag, "preflight_pass", arm_key=arm_key, ratio=ratio, w0_val=round(init_m["accuracy"] * 100, 2), peak_mem_mb=peak_mem_mb)
+        sync_to_drive(work_root, drive_sync_dir, arm_tag, sync_tag)
         del m_pf, t_pf, o_pf, sc_pf, b_pf
         torch.cuda.empty_cache()
     elif w0_val_acc == 0.0:
@@ -752,12 +847,12 @@ def run_single_arm(
         return
 
     proto = dict(
-        ratio="1pct",
+        ratio=ratio,
         arm=arm_tag,
         arm_key=arm_key,
         spec=spec,
         w0_sha256=w0_sha,
-        split_sha=SPLIT_SHAS["1pct"],
+        split_sha=d.split_sha,
         config=ccfg,
         data_sha=d.hashes,
     )
@@ -784,8 +879,8 @@ def run_single_arm(
             done = int(ck_r["done"])
             start_ep = int(ck_r.get("last_ep", 0))
             if start_ep >= target_ep and (arm_dir / "audit.json").exists():
-                emit(work_root, arm_tag, "arm_cached_complete", arm_key=arm_key, epoch=start_ep)
-                sync_to_drive(work_root, drive_sync_dir, arm_tag, f"ablation_{arm_key}")
+                emit(work_root, arm_tag, "arm_cached_complete", arm_key=arm_key, ratio=ratio, epoch=start_ep)
+                sync_to_drive(work_root, drive_sync_dir, arm_tag, sync_tag)
                 return
         elif spec["use_ot"] or spec["use_ega"]:
             init_ablation_bank(arm_key, ccfg, bank, teacher, adapter)
@@ -819,7 +914,7 @@ def run_single_arm(
             done += int(not r["skipped"])
 
         ep_num = ep + 1
-        do_eval = (ep_num == 1) or (ep_num % eval_every == 0) or (ep_num == target_ep)
+        do_eval = (ep_num == 1) or (ep_num % eval_every == 0) or (ep_num == 38 and target_ep > 38) or (ep_num == target_ep)
         rec = dict(
             epoch=ep_num,
             step=done,
@@ -890,7 +985,7 @@ def run_single_arm(
                 ega=round(rec["metrics_train"]["ega"], 4),
                 elapsed_s=rec["elapsed"],
             )
-        sync_to_drive(work_root, drive_sync_dir, arm_tag, f"ablation_{arm_key}")
+        sync_to_drive(work_root, drive_sync_dir, arm_tag, sync_tag)
 
     # Bit-exact vanilla ThreeHeadModel replay audit
     ck = torch.load(last_pt, map_location="cpu", weights_only=False)
@@ -912,10 +1007,10 @@ def run_single_arm(
         status="PASS",
         arm=arm_tag,
         arm_key=arm_key,
-        ratio="1pct",
+        ratio=ratio,
         epoch=target_ep,
         w0_sha256=w0_sha,
-        split_sha=SPLIT_SHAS["1pct"],
+        split_sha=d.split_sha,
         adaptive_noise_used=False,
         aux_branch_sup_weight=0.0,
         extra_infer_params=0,
@@ -937,6 +1032,7 @@ def run_single_arm(
         dict(
             arm=arm_tag,
             arm_key=arm_key,
+            ratio=ratio,
             spec=spec,
             config=ccfg,
             binding=binding,
@@ -951,9 +1047,9 @@ def run_single_arm(
             elapsed_total=round(sum(x["elapsed"] for x in history), 1),
         ),
     )
-    sync_to_drive(work_root, drive_sync_dir, arm_tag, f"ablation_{arm_key}")
-    emit(work_root, arm_tag, "arm_complete", arm_key=arm_key, epoch=target_ep, val_ema_acc=round(ema_m["accuracy"] * 100, 2))
-    sync_to_drive(work_root, drive_sync_dir, arm_tag, f"ablation_{arm_key}")
+    sync_to_drive(work_root, drive_sync_dir, arm_tag, sync_tag)
+    emit(work_root, arm_tag, "arm_complete", arm_key=arm_key, ratio=ratio, epoch=target_ep, val_ema_acc=round(ema_m["accuracy"] * 100, 2))
+    sync_to_drive(work_root, drive_sync_dir, arm_tag, sync_tag)
 
 
 def _stream(tag: str, pipe) -> None:
@@ -1052,6 +1148,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arm", choices=list(ABLATION_ARMS.keys()), default=None)
     ap.add_argument("--arms", type=str, default=None, help="Comma-separated arms to run in parallel on one GPU")
+    ap.add_argument("--ratio", choices=("1pct", "2p5pct", "5pct", "10pct"), default="1pct")
     ap.add_argument("--passes", type=int, default=38)
     ap.add_argument("--batch-size", type=int, default=256)
     ap.add_argument("--project-root", type=str, default=os.environ.get("PROJECT_ROOT", "."))
@@ -1065,6 +1162,8 @@ def main() -> None:
     args = ap.parse_args()
 
     if args.arms:
+        if any("contrast" in ABLATION_ARMS.get(a.strip(), {}) for a in args.arms.split(",")):
+            ap.error("OT contrast is validation-only. Use --arm separately for each run.")
         run_parallel_supervisor(args)
         return
 
@@ -1080,13 +1179,13 @@ def main() -> None:
     torch.backends.cudnn.deterministic = True
     torch.use_deterministic_algorithms(False)
 
-    verify_nested_splits(project_root, args.splits_dir, work_root, f"ablation_{args.arm}")
+    verify_nested_splits(project_root, args.splits_dir, work_root, f"ablation_{args.ratio}_{args.arm}")
     data_path = resolve_data_dir(project_root, args.data_dir)
-    emit(work_root, f"ablation_1pct_{args.arm}", "loading_tensors", arm_key=args.arm, batch_size=args.batch_size)
+    emit(work_root, f"ablation_{args.ratio}_{args.arm}", "loading_tensors", arm_key=args.arm, ratio=args.ratio, batch_size=args.batch_size)
     base = load_base_tensors(data_path)
     run_single_arm(
         args.arm, work_root, project_root, base, ccfg, args.splits_dir, args.weights_dir, drive_sync_dir,
-        preflight_only=bool(args.preflight_only),
+        preflight_only=bool(args.preflight_only), ratio=str(args.ratio),
     )
 
 
