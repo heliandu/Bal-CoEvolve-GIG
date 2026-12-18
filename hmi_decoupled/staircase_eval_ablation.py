@@ -96,6 +96,7 @@ def main() -> None:
         ("ablation_1pct_m3_clean_soft", "M3-Clean: Dual-Scale OT + Bounded Soft-Core EGA + Token Mask (OT=v, EGA=v)"),
         ("ablation_1pct_m3_adapt_soft", "M3-AdaptSoft: Dual-Scale OT (h80) + Dual-Adaptive Soft-Core EGA-KL (bounded z_m)"),
         ("ablation_1pct_m3_adapt_soft_g0", "M3-AdaptSoft with gamma_u fixed to zero (unlabeled target Q_u)"),
+        ("ablation_1pct_m3_adapt_soft_g0_uonly", "Scheme C: M3-AdaptSoft (gamma_u=0) with unlabeled-only EGA distillation (labeled=0.0, unlabeled=0.1)"),
     )
     for arm_tag, desc in arm_specs:
         arm_dir = work_root / arm_tag
@@ -156,6 +157,9 @@ def main() -> None:
         ("ablation_1pct_m3_adapt_soft_g0", "ablation_1pct_m3_adapt_soft", "m3g0_minus_m3adapt"),
         ("ablation_1pct_m3_adapt_soft_g0", "ablation_1pct_m2_hmiot", "m3g0_minus_m2"),
         ("ablation_1pct_m3_adapt_soft_g0", "w0_sup_1pct", "m3g0_minus_w0"),
+        ("ablation_1pct_m3_adapt_soft_g0_uonly", "ablation_1pct_m3_adapt_soft_g0", "m3g0_c_minus_m3g0"),
+        ("ablation_1pct_m3_adapt_soft_g0_uonly", "ablation_1pct_m2_hmiot", "m3g0_c_minus_m2"),
+        ("ablation_1pct_m3_adapt_soft_g0_uonly", "w0_sup_1pct", "m3g0_c_minus_w0"),
     ):
         if a in probs_ema and b in probs_ema:
             paired[key] = paired_mcnemar(probs_ema[a], probs_ema[b], d)

@@ -205,6 +205,13 @@ ABLATION_ARMS["m3_adapt_soft_g0"] = {
     "desc": "M3-AdaptSoft with gamma_u fixed to zero (unlabeled target Q_u)",
 }
 
+ABLATION_ARMS["m3_adapt_soft_g0_uonly"] = {
+    **ABLATION_ARMS["m3_adapt_soft_g0"],
+    "ega_labeled_share": 0.0,
+    "ega_unlabeled_share": 0.5,
+    "desc": "Scheme C: M3-AdaptSoft (gamma_u=0) with unlabeled-only EGA distillation (labeled=0.0, unlabeled=0.1)",
+}
+
 
 def forward_ablation(
     net: nn.Module,
@@ -494,6 +501,8 @@ def step_ablation(
     if use_ega:
         ega_w = float(spec.get("ega_weight_override", ccfg["ega_weight"]))
         if adaptive_soft_core:
+            ega_l_share = float(spec.get("ega_labeled_share", 0.5))
+            ega_u_share = float(spec.get("ega_unlabeled_share", 0.5))
             raw_ega, _l, _u, gamma_mean, rel_target = adaptive_soft_core_ega_kl_loss(
                 out_s["z_m"],
                 anc_z_rel,
@@ -508,11 +517,18 @@ def step_ablation(
                 w_ega_vec,
                 num_classes=C,
                 temp=ccfg["ega_temp"],
+                labeled_share=ega_l_share,
+                unlabeled_share=ega_u_share,
             )
             if smoke and spec.get("zero_gamma_u", False):
                 assert torch.count_nonzero(gamma_u).item() == 0
                 torch.testing.assert_close(rel_target[n_l:], Q_u, atol=1e-6, rtol=1e-5)
                 torch.testing.assert_close(w_ega_vec, pi * agree_u)
+            if smoke and ega_l_share == 0.0 and ega_u_share > 0.0:
+                torch.testing.assert_close(raw_ega.detach(), _u * ega_u_share, atol=1e-6, rtol=1e-5)
+                g_zm = torch.autograd.grad(raw_ega, out_s["z_m"], retain_graph=True)[0]
+                assert float(g_zm[:n_l].abs().max().item()) == 0.0, "Labeled samples must receive zero EGA grad!"
+                assert torch.isfinite(g_zm[n_l:]).all() and g_zm[n_l:].count_nonzero() > 0, "Unlabeled EGA grad missing!"
             g_mean_val = float(gamma_mean.item())
         elif soft_core:
             raw_ega, _l, _u = soft_core_ega_kl_loss(

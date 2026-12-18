@@ -70,6 +70,8 @@ def balanced_single_space_ega_kl_loss(
     w_u_ega: torch.Tensor,
     num_classes: int = 17,
     temp: float = 0.12,
+    labeled_share: float = 0.5,
+    unlabeled_share: float = 0.5,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Symmetric 0.5/0.5 Labeled/Unlabeled Peer-Core Margin-Gated EGA-KL in single decoupled space z."""
     n_l = len(y_l)
@@ -105,7 +107,16 @@ def balanced_single_space_ega_kl_loss(
     kl_u = kl_all[n_l:]
     loss_l = (kl_l * wl).sum() / wl.sum().clamp_min(1e-6)
     loss_u = (kl_u * wu).sum() / wu.sum().clamp_min(1e-6)
-    loss = 0.5 * loss_l + 0.5 * loss_u
+    ls = float(labeled_share)
+    us = float(unlabeled_share)
+    if ls > 0.0 and us > 0.0:
+        loss = ls * loss_l + us * loss_u
+    elif ls > 0.0:
+        loss = ls * loss_l
+    elif us > 0.0:
+        loss = us * loss_u
+    else:
+        loss = z_s_all.sum() * 0.0
     return loss, loss_l.detach(), loss_u.detach(), gamma_u.squeeze(1).mean(), P_target
 
 
@@ -123,6 +134,8 @@ def adaptive_soft_core_ega_kl_loss(
     w_u_ega: torch.Tensor,
     num_classes: int = 17,
     temp: float = 0.12,
+    labeled_share: float = 0.5,
+    unlabeled_share: float = 0.5,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
     """Dual-Adaptive Soft-Core Relational Distillation (EGA-KL).
 
@@ -168,7 +181,16 @@ def adaptive_soft_core_ega_kl_loss(
     kl_u = kl_all[n_l:]
     loss_l = (kl_l * wl).sum() / wl.sum().clamp_min(1e-6)
     loss_u = (kl_u * wu).sum() / wu.sum().clamp_min(1e-6)
-    loss = 0.5 * loss_l + 0.5 * loss_u
+    ls = float(labeled_share)
+    us = float(unlabeled_share)
+    if ls > 0.0 and us > 0.0:
+        loss = ls * loss_l + us * loss_u
+    elif ls > 0.0:
+        loss = ls * loss_l
+    elif us > 0.0:
+        loss = us * loss_u
+    else:
+        loss = z_s_all.sum() * 0.0
     return loss, loss_l.detach(), loss_u.detach(), gamma_u.squeeze(1).mean(), P_target
 
 
