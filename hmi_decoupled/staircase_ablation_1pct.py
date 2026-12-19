@@ -44,6 +44,16 @@ from hmi_decoupled.data import (
     setup_cuda,
     sha,
 )
+from hmi_decoupled.clean_ot import CleanDualScaleOTBank, check_clean_ot
+from hmi_decoupled.cross_domain_distill import check_cross_domain_distill, cross_domain_submanifold_distill_loss
+from hmi_decoupled.cross_space_rd import (
+    CleanOTWithCrossSpaceQueue,
+    check_cross_space_rd,
+    cross_space_relational_distill_loss,
+)
+from hmi_decoupled.f32_relational import CleanOTWithF32Anchors, check_f32_relational, f32_adaptive_relational_loss
+from hmi_decoupled.manifold_extrap import check_manifold_extrap, dual_domain_manifold_extrap_loss
+from hmi_decoupled.manifold_supcon import check_manifold_supcon, consensus_cross_view_supcon_loss
 from hmi_decoupled.models import ThreeHeadModel, tfi
 from hmi_decoupled.ot_contrast import check_ot_contrast, ot_contrast_loss
 from hmi_decoupled.ot_mixup import check_ot_mixup, ot_manifold_mixup_loss
@@ -254,6 +264,172 @@ ABLATION_ARMS["m3_rand_mixup"] = {
     "desc": "M3-Rand-MixUp: Dual-Scale OT on h80 + Uniform Cross-Class Manifold MixUp ablation control",
 }
 
+ABLATION_ARMS["m2_ot_clean"] = {
+    **ABLATION_ARMS["m2_hmiot"],
+    "clean_ot": True,
+    "use_probe_sup_weight": False,
+    "desc": "M2-CleanOT: Pure Dual-Scale Column-Relaxed OT on h80 (equal-weight L_sup, tau_sem=0, no legacy post-proc)",
+}
+
+ABLATION_ARMS["m3_ot_clean_mixup_v2"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.20,
+    "mixup": dict(guided=True, explore=0.10, partner_power=2.0, class_balanced_partner=True, lam_min=0.75),
+    "desc": "M3-CleanOT-MixUp-v2: Pure Dual-Scale OT on h80 + Hierarchical Class-Balanced Local-Boundary MixUp",
+}
+
+ABLATION_ARMS["m3_ot_clean_mde"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.50,
+    "mde": dict(eta_max=2.0),
+    "desc": "M3-CleanOT-MDE: Pure Dual-Scale OT on h80 + Dual-Domain Feature-Manifold Noise-Drift Extrapolation (eta_max=2.0, w=0.50)",
+}
+
+ABLATION_ARMS["m3_ot_clean_mde_deep"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.35,
+    "mde": dict(eta_max=3.0),
+    "desc": "M3-CleanOT-MDE-Deep: Pure Dual-Scale OT on h80 + Dual-Domain Feature-Manifold Noise-Drift Extrapolation (eta_max=3.0, w=0.35)",
+}
+
+ABLATION_ARMS["m3_ot_clean_cd"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.35,
+    "cd": dict(),
+    "desc": "M3-CleanOT-CD: Pure Dual-Scale OT on h80 + Cross-Domain Sub-Manifold Distillation (w=0.35, 0 extra params)",
+}
+
+ABLATION_ARMS["m3_ot_clean_cd_u"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.30,
+    "cd": dict(unlabeled_only=True, other_keep=0.25),
+    "desc": "M3-CleanOT-CD-U: Pure Dual-Scale OT on h80 + Unlabeled Asymmetric Cross-Domain Masked Distillation (keep=0.25, w=0.30)",
+}
+
+ABLATION_ARMS["m3_ot_clean_supcon"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.08,
+    "supcon": dict(temp=0.15),
+    "desc": "M3-CleanOT-SupCon: Pure Dual-Scale OT on h80 + Consensus Cross-View Spherical Contrastive Learning on f32 (tau=0.15, w=0.08)",
+}
+
+ABLATION_ARMS["m3_ot_clean_supcon_g"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.03,
+    "supcon": dict(temp=0.20),
+    "desc": "M3-CleanOT-SupCon-Gentle: Pure Dual-Scale OT on h80 + Consensus Cross-View Spherical Contrastive Learning on f32 (tau=0.20, w=0.03)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_anc"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.15,
+    "rd_f32": dict(mode="anchor", temp=0.12),
+    "desc": "M3-CleanOT-RD-Anchor: Pure Dual-Scale OT on h80 + Unlabeled Anchor-Level Adaptive Relational Distillation on f32 (Q_u -> f32, tau=0.12, w=0.15)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_anc_t08"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.15,
+    "rd_f32": dict(mode="anchor", temp=0.08),
+    "desc": "M3-CleanOT-RD-Anchor-T08: Matched OT temperature tau=0.08, w=0.15 (Q_u -> f32, zero masking)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_anc_w25"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.25,
+    "rd_f32": dict(mode="anchor", temp=0.12),
+    "desc": "M3-CleanOT-RD-Anchor-W25: Stronger weight w=0.25, tau=0.12 (Q_u -> f32, zero masking)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_anc_w35"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.35,
+    "rd_f32": dict(mode="anchor", temp=0.12),
+    "desc": "M3-CleanOT-RD-Anchor-W35: Balanced-share pure Anchor Relational Distillation on f32 (Q_u -> f32, pi_u, tau=0.12, w=0.35)",
+}
+
+ABLATION_ARMS["m3_ot_clean_csrd"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.25,
+    "csrd": dict(temp_t=0.07, temp_s=0.12, queue_size=2048),
+    "desc": "M3-CleanOT-CSRD: Pure Dual-Scale OT on h80 + Cross-Space Relational Contrastive Distillation (h80 -> f32, queue=2048, tau_t=0.07, tau_s=0.12, w=0.25)",
+}
+
+ABLATION_ARMS["m3_ot_clean_csrd_w40"] = {
+    **ABLATION_ARMS["m3_ot_clean_csrd"],
+    "ega_weight_override": 0.40,
+    "desc": "M3-CleanOT-CSRD-W40: Cross-Space Relational Contrastive Distillation (h80 -> f32, queue=2048, tau_t=0.07, tau_s=0.12, w=0.40)",
+}
+
+ABLATION_ARMS["m3_ot_clean_csrd_t08"] = {
+    **ABLATION_ARMS["m3_ot_clean_csrd"],
+    "csrd": dict(temp_t=0.08, temp_s=0.12, queue_size=2048),
+    "desc": "M3-CleanOT-CSRD-T08: Cross-Space Relational Contrastive Distillation (h80 -> f32, queue=2048, tau_t=0.08, tau_s=0.12, w=0.25)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_proto"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.30,
+    "rd_f32": dict(mode="proto", temp=0.12),
+    "desc": "M3-CleanOT-RD-Proto: Pure Dual-Scale OT on h80 + Unlabeled Clean-Prototype Adaptive Relational Distillation on f32 (q_star -> P_c, zero masking)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_margin"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.20,
+    "rd_f32": dict(mode="anchor", temp=0.08, use_capacity_prior=True, gate="margin"),
+    "desc": "M3-CleanOT-RD-Margin: Prior-aligned (log c_a, T_g=0.08) + Margin-gated (q1-q2) Unlabeled Anchor Relational Distillation on f32 (w=0.20)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_cons"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.25,
+    "rd_f32": dict(mode="anchor", temp=0.08, use_capacity_prior=True, gate="margin_agree"),
+    "desc": "M3-CleanOT-RD-Cons: Prior-aligned (log c_a, T_g=0.08) + Margin*Consensus-gated Unlabeled Anchor Relational Distillation on f32 (w=0.25)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_ada_w25"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.25,
+    "rd_f32": dict(mode="anchor", temp=0.12, use_capacity_prior=False, gate="margin_agree"),
+    "desc": "M3-CleanOT-RD-Ada-W25: Margin*Consensus-gated Unlabeled Anchor Relational Distillation on f32 (no prior shortcut, tau=0.12, w=0.25)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_ada_w40"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.40,
+    "rd_f32": dict(mode="anchor", temp=0.10, use_capacity_prior=False, gate="margin_agree"),
+    "desc": "M3-CleanOT-RD-Ada-W40: Stronger Margin*Consensus-gated Unlabeled Anchor Relational Distillation on f32 (no prior shortcut, tau=0.10, w=0.40)",
+}
+
 
 def forward_ablation(
     net: nn.Module,
@@ -293,7 +469,7 @@ def forward_ablation(
         else:
             delta_z = torch.zeros_like(h80)
             z_m = h80
-        return dict(fusion=logits, h80=h80, f32=f32, z_m=z_m, delta_z=delta_z)
+        return dict(fusion=logits, h80=h80, f32=f32, z_m=z_m, delta_z=delta_z, a=a, b=b)
 
 
 @torch.inference_mode()
@@ -343,13 +519,33 @@ def build_ablation_ssl(arm_key: str, ccfg: dict, w0_weights: dict, n_l: int):
         param_groups = [{"params": base_params, "lr": ccfg["initial_lr"]}]
 
     opt = torch.optim.SGD(param_groups, momentum=0.9, weight_decay=2e-4, nesterov=True)
-    bank = SingleSpaceHMIOTBank(
-        n_l=n_l,
-        dim=80,
-        num_classes=C,
-        momentum=ccfg["bank_momentum"],
-        u_queue_size=ccfg["u_queue_size"],
-    )
+    if spec.get("clean_ot", False):
+        if "csrd" in spec:
+            bank = CleanOTWithCrossSpaceQueue(
+                n_l=n_l,
+                dim=80,
+                num_classes=C,
+                momentum=ccfg["bank_momentum"],
+                u_queue_size=ccfg["u_queue_size"],
+                cs_queue_size=int(spec["csrd"].get("queue_size", 2048)),
+            )
+        else:
+            bank_cls = CleanOTWithF32Anchors if "rd_f32" in spec else CleanDualScaleOTBank
+            bank = bank_cls(
+                n_l=n_l,
+                dim=80,
+                num_classes=C,
+                momentum=ccfg["bank_momentum"],
+                u_queue_size=ccfg["u_queue_size"],
+            )
+    else:
+        bank = SingleSpaceHMIOTBank(
+            n_l=n_l,
+            dim=80,
+            num_classes=C,
+            momentum=ccfg["bank_momentum"],
+            u_queue_size=ccfg["u_queue_size"],
+        )
     return model, teacher, opt, scaler, aug, noise, bank
 
 
@@ -425,6 +621,7 @@ def step_ablation(
         z_t_all = F.normalize(out_t[feat_key].float(), dim=1)
         p_u_raw = p_t_all[n_l:]
         anc_z = bank.z.detach().clone()
+        anc_f32 = bank.f_anc.detach().clone() if hasattr(bank, "f_anc") else None
         if use_separate_rel:
             z_rel_t_all = F.normalize(out_t[rel_feat_key].float(), dim=1)
             anc_z_rel = bank.z_rel.detach().clone()
@@ -441,9 +638,10 @@ def step_ablation(
                     if isinstance(m_t, (nn.BatchNorm1d, nn.BatchNorm2d))
                 ]
             x_l_probe = augment_radar(x_l, noise, ccfg["probe_noise_std"], ccfg["probe_noise_std"], 0)
-            p_l_probe = forward_ablation(
+            out_probe = forward_ablation(
                 teacher, x_l_probe, use_proj=use_proj, bounded_proj=bounded_proj, max_delta_ratio=max_dr
-            )["fusion"][:, :C].float().softmax(dim=1)
+            )
+            p_l_probe = out_probe["fusion"][:, :C].float().softmax(dim=1)
             u_l_probe = norm_entropy(p_l_probe, C)
             if smoke:
                 bn_after_probe = [
@@ -453,44 +651,70 @@ def step_ablation(
                 ]
                 assert all(torch.equal(a, b) for a, b in zip(bn_before_probe, bn_after_probe))
 
-            (
-                Q_u,
-                q_star,
-                _q_cls_u,
-                _p_u_aligned,
-                pi,
-                agree_u,
-                _w_cls,
-                w_ega_vec,
-                gamma_u,
-                c_cond,
-                u_anc,
-                ot_stats,
-            ) = bank.solve_hmi_ot(
-                z_t_all[n_l:],
-                p_u_raw,
-                T_g=ccfg["ot_T_g"],
-                tau_sem=ccfg["ot_tau_sem"],
-                alpha=ccfg["ot_alpha"],
-                rho_ot=ccfg["ot_rho"],
-                max_iters=ccfg["ot_max_iters"],
-                proj_tol=ccfg["ot_proj_tol"],
-                use_window=True,
-            )
-            if spec.get("zero_gamma_u", False):
-                gamma_u = torch.zeros_like(gamma_u)
-            elif adaptive_soft_core:
-                top2_q = q_star.topk(2, dim=1).values
-                gamma_u = (agree_u * (top2_q[:, 0] - top2_q[:, 1]).clamp(0.0, 1.0)).clamp(0.0, 1.0)
-            w_sup_l = within_class_mean1_probe_weights(bank, u_anc, beta=ccfg["sup_probe_beta"])[lidx].detach()
-            w_l_rel = torch.exp(-float(ccfg["ot_alpha"]) * u_anc[lidx])
-            q_pl_target = q_star
-            w_pl_vec = pi
-            q_cons_all = p_t_all
-            bank.update_labeled(lidx, z_t_all[:n_l], u_l_probe)
-            if use_separate_rel:
-                bank.update_labeled_rel(lidx, z_rel_t_all[:n_l])
-            bank.enqueue_unlabeled(z_t_all[n_l:], p_u_raw)
+            if spec.get("clean_ot", False):
+                Q_u, q_star, pi, c_cond, u_anc, ot_stats = bank.solve_clean_ot(
+                    z_t_all[n_l:],
+                    T_g=ccfg["ot_T_g"],
+                    alpha=ccfg["ot_alpha"],
+                    rho_ot=ccfg["ot_rho"],
+                    max_iters=ccfg["ot_max_iters"],
+                    proj_tol=ccfg["ot_proj_tol"],
+                    use_window=True,
+                )
+                agree_u = torch.ones_like(pi)
+                w_ega_vec = pi
+                gamma_u = torch.zeros_like(pi)
+                if spec.get("use_probe_sup_weight", False):
+                    w_sup_l = within_class_mean1_probe_weights(bank, u_anc, beta=ccfg["sup_probe_beta"])[lidx].detach()
+                else:
+                    w_sup_l = torch.ones((n_l,), device=x_l.device, dtype=torch.float32)
+                w_l_rel = torch.exp(-float(ccfg["ot_alpha"]) * u_anc[lidx])
+                q_pl_target = q_star
+                w_pl_vec = pi
+                q_cons_all = p_t_all
+                bank.update_labeled(lidx, z_t_all[:n_l], u_l_probe)
+                if hasattr(bank, "update_labeled_f32"):
+                    bank.update_labeled_f32(lidx, out_t["f32"][:n_l])
+                bank.enqueue_unlabeled(z_t_all[n_l:])
+            else:
+                (
+                    Q_u,
+                    q_star,
+                    _q_cls_u,
+                    _p_u_aligned,
+                    pi,
+                    agree_u,
+                    _w_cls,
+                    w_ega_vec,
+                    gamma_u,
+                    c_cond,
+                    u_anc,
+                    ot_stats,
+                ) = bank.solve_hmi_ot(
+                    z_t_all[n_l:],
+                    p_u_raw,
+                    T_g=ccfg["ot_T_g"],
+                    tau_sem=ccfg["ot_tau_sem"],
+                    alpha=ccfg["ot_alpha"],
+                    rho_ot=ccfg["ot_rho"],
+                    max_iters=ccfg["ot_max_iters"],
+                    proj_tol=ccfg["ot_proj_tol"],
+                    use_window=True,
+                )
+                if spec.get("zero_gamma_u", False):
+                    gamma_u = torch.zeros_like(gamma_u)
+                elif adaptive_soft_core:
+                    top2_q = q_star.topk(2, dim=1).values
+                    gamma_u = (agree_u * (top2_q[:, 0] - top2_q[:, 1]).clamp(0.0, 1.0)).clamp(0.0, 1.0)
+                w_sup_l = within_class_mean1_probe_weights(bank, u_anc, beta=ccfg["sup_probe_beta"])[lidx].detach()
+                w_l_rel = torch.exp(-float(ccfg["ot_alpha"]) * u_anc[lidx])
+                q_pl_target = q_star
+                w_pl_vec = pi
+                q_cons_all = p_t_all
+                bank.update_labeled(lidx, z_t_all[:n_l], u_l_probe)
+                if use_separate_rel:
+                    bank.update_labeled_rel(lidx, z_rel_t_all[:n_l])
+                bank.enqueue_unlabeled(z_t_all[n_l:], p_u_raw)
         else:
             w_sup_l = torch.ones((n_l,), device=x_l.device, dtype=torch.float32)
             q_pl_target = p_u_raw
@@ -543,7 +767,165 @@ def step_ablation(
     contrast_stats = {}
     if use_ega:
         ega_w = float(spec.get("ega_weight_override", ccfg["ega_weight"]))
-        if "mixup" in spec:
+        if "csrd" in spec:
+            raw_ega, diagnostic = cross_space_relational_distill_loss(
+                out_s["f32"],
+                n_l,
+                out_t["h80"][n_l:],
+                out_t["f32"][n_l:],
+                bank,
+                **spec["csrd"],
+            )
+            contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
+            g_mean_val = float(contrast_stats["csrd_self_mass"])
+            if smoke:
+                g_cs_f32 = torch.autograd.grad(raw_ega, out_s["f32"], retain_graph=True)[0]
+                g_cs_fp = torch.autograd.grad(raw_ega, model.fusion_projector[1].weight, retain_graph=True)[0]
+                g_cs_fus = torch.autograd.grad(raw_ega, model.fusion.fnn[0].weight, retain_graph=True)[0]
+                g_cs_cls = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].classifier.weight, retain_graph=True, allow_unused=True
+                )[0]
+                g_cs_cons = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].consistency.weight, retain_graph=True, allow_unused=True
+                )[0]
+                assert g_cs_f32[:n_l].count_nonzero() == 0, "CS-RD must not leak grad into labeled samples!"
+                assert torch.isfinite(g_cs_f32[n_l:]).all() and g_cs_f32[n_l:].count_nonzero() > 0
+                assert torch.isfinite(g_cs_fp).all() and g_cs_fp.count_nonzero() > 0
+                assert torch.isfinite(g_cs_fus).all() and g_cs_fus.count_nonzero() > 0
+                assert g_cs_cls is None and g_cs_cons is None, "CS-RD must not leak into classifier/consistency heads!"
+                assert not out_t["h80"].requires_grad and not out_t["f32"].requires_grad
+            bank.enqueue_cs_unlabeled(out_t["h80"][n_l:], out_t["f32"][n_l:])
+        elif "rd_f32" in spec:
+            raw_ega, diagnostic = f32_adaptive_relational_loss(
+                out_s["f32"],
+                n_l,
+                anc_f32,
+                bank.y_oh,
+                c_cond,
+                Q_u,
+                q_star,
+                pi,
+                p_u=p_u_raw,
+                **spec["rd_f32"],
+            )
+            contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
+            g_mean_val = float(contrast_stats["rd_w_mean"])
+            if smoke:
+                g_rd_f32 = torch.autograd.grad(raw_ega, out_s["f32"], retain_graph=True)[0]
+                g_rd_fp = torch.autograd.grad(raw_ega, model.fusion_projector[1].weight, retain_graph=True)[0]
+                g_rd_fus = torch.autograd.grad(raw_ega, model.fusion.fnn[0].weight, retain_graph=True)[0]
+                g_rd_cls = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].classifier.weight, retain_graph=True, allow_unused=True
+                )[0]
+                g_rd_cons = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].consistency.weight, retain_graph=True, allow_unused=True
+                )[0]
+                assert g_rd_f32[:n_l].count_nonzero() == 0, "RD-f32 must not leak grad into labeled samples!"
+                assert torch.isfinite(g_rd_f32[n_l:]).all() and g_rd_f32[n_l:].count_nonzero() > 0
+                assert torch.isfinite(g_rd_fp).all() and g_rd_fp.count_nonzero() > 0
+                assert torch.isfinite(g_rd_fus).all() and g_rd_fus.count_nonzero() > 0
+                assert g_rd_cls is None and g_rd_cons is None, "RD-f32 must not leak into classifier/consistency heads!"
+                assert not Q_u.requires_grad and not q_star.requires_grad and not pi.requires_grad and not anc_f32.requires_grad and not p_u_raw.requires_grad
+        elif "supcon" in spec:
+            raw_ega, diagnostic = consensus_cross_view_supcon_loss(
+                out_s["f32"],
+                out_t["f32"],
+                y_l,
+                p_u_raw,
+                q_star,
+                w_l_rel,
+                pi,
+                **spec["supcon"],
+            )
+            contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
+            g_mean_val = float(contrast_stats["sc_con_frac"])
+            if smoke:
+                g_sc_f32 = torch.autograd.grad(raw_ega, out_s["f32"], retain_graph=True)[0]
+                g_sc_fp = torch.autograd.grad(raw_ega, model.fusion_projector[1].weight, retain_graph=True)[0]
+                g_sc_fus = torch.autograd.grad(raw_ega, model.fusion.fnn[0].weight, retain_graph=True)[0]
+                g_sc_cls = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].classifier.weight, retain_graph=True, allow_unused=True
+                )[0]
+                g_sc_cons = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].consistency.weight, retain_graph=True, allow_unused=True
+                )[0]
+                assert torch.isfinite(g_sc_f32).all() and g_sc_f32.count_nonzero() > 0
+                assert torch.isfinite(g_sc_fp).all() and g_sc_fp.count_nonzero() > 0
+                assert torch.isfinite(g_sc_fus).all() and g_sc_fus.count_nonzero() > 0
+                assert g_sc_cls is None and g_sc_cons is None, "SupCon must not leak into classifier/consistency heads!"
+                assert not out_t["f32"].requires_grad and not q_star.requires_grad and not pi.requires_grad
+        elif "cd" in spec:
+            raw_ega, diagnostic = cross_domain_submanifold_distill_loss(
+                out_s["a"],
+                out_s["b"],
+                model,
+                y_l,
+                q_star,
+                pi,
+                num_classes=C,
+                label_smoothing=ls,
+                gen=noise,
+                **spec["cd"],
+            )
+            contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
+            g_mean_val = float(contrast_stats["cd_cos_ab"])
+            if smoke:
+                g_cd_a = torch.autograd.grad(raw_ega, out_s["a"], retain_graph=True)[0]
+                g_cd_b = torch.autograd.grad(raw_ega, out_s["b"], retain_graph=True)[0]
+                g_cd_fus = torch.autograd.grad(raw_ega, model.fusion.fnn[0].weight, retain_graph=True)[0]
+                g_cd_fp = torch.autograd.grad(raw_ega, model.fusion_projector[1].weight, retain_graph=True)[0]
+                g_cd_cls = torch.autograd.grad(raw_ega, model.heads["fusion"].classifier.weight, retain_graph=True)[0]
+                g_cd_cons = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].consistency.weight, retain_graph=True, allow_unused=True
+                )[0]
+                if spec["cd"].get("unlabeled_only", False):
+                    assert g_cd_a[:n_l].count_nonzero() == 0 and g_cd_b[:n_l].count_nonzero() == 0
+                    assert g_cd_a[n_l:].count_nonzero() > 0 and g_cd_b[n_l:].count_nonzero() > 0
+                else:
+                    assert g_cd_a.count_nonzero() > 0 and g_cd_b.count_nonzero() > 0
+                assert torch.isfinite(g_cd_a).all() and torch.isfinite(g_cd_b).all()
+                assert torch.isfinite(g_cd_fus).all() and g_cd_fus.count_nonzero() > 0
+                assert torch.isfinite(g_cd_fp).all() and g_cd_fp.count_nonzero() > 0
+                assert torch.isfinite(g_cd_cls).all() and g_cd_cls.count_nonzero() > 0
+                assert g_cd_cons is None, "CD loss must not leak into consistency head!"
+                assert not q_star.requires_grad and not pi.requires_grad
+        elif "mde" in spec:
+            raw_ega, diagnostic = dual_domain_manifold_extrap_loss(
+                out_s["a"],
+                out_s["b"],
+                out_t["a"],
+                out_t["b"],
+                out_probe["a"],
+                out_probe["b"],
+                model,
+                y_l,
+                q_star,
+                w_l_rel,
+                pi,
+                num_classes=C,
+                label_smoothing=ls,
+                gen=noise,
+                **spec["mde"],
+            )
+            contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
+            g_mean_val = float(contrast_stats["mde_eta_mean"])
+            if smoke:
+                g_mde_a = torch.autograd.grad(raw_ega, out_s["a"], retain_graph=True)[0]
+                g_mde_b = torch.autograd.grad(raw_ega, out_s["b"], retain_graph=True)[0]
+                g_mde_fus = torch.autograd.grad(raw_ega, model.fusion.fnn[0].weight, retain_graph=True)[0]
+                g_mde_fp = torch.autograd.grad(raw_ega, model.fusion_projector[1].weight, retain_graph=True)[0]
+                g_mde_cls = torch.autograd.grad(raw_ega, model.heads["fusion"].classifier.weight, retain_graph=True)[0]
+                g_mde_cons = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].consistency.weight, retain_graph=True, allow_unused=True
+                )[0]
+                assert torch.isfinite(g_mde_a).all() and g_mde_a.count_nonzero() > 0
+                assert torch.isfinite(g_mde_b).all() and g_mde_b.count_nonzero() > 0
+                assert torch.isfinite(g_mde_fus).all() and g_mde_fus.count_nonzero() > 0
+                assert torch.isfinite(g_mde_fp).all() and g_mde_fp.count_nonzero() > 0
+                assert torch.isfinite(g_mde_cls).all() and g_mde_cls.count_nonzero() > 0
+                assert g_mde_cons is None, "MDE loss must not leak into consistency head!"
+                assert not q_star.requires_grad and not pi.requires_grad and not out_t["a"].requires_grad
+        elif "mixup" in spec:
             raw_ega, diagnostic = ot_manifold_mixup_loss(
                 out_s["h80"],
                 model.fusion_projector,
@@ -750,10 +1132,22 @@ def run_single_arm(
     if not (arm_dir / "preflight.json").exists():
         emit(work_root, arm_tag, "preflight_start", arm_key=arm_key)
         ut = run_unit_tests("cuda")
+        if spec.get("clean_ot", False):
+            ut["clean_ot"] = check_clean_ot("cuda")
         if "contrast" in spec:
             ut["ot_contrast"] = check_ot_contrast("cuda")
         if "mixup" in spec:
             ut["ot_mixup"] = check_ot_mixup("cuda")
+        if "mde" in spec:
+            ut["manifold_extrap"] = check_manifold_extrap("cuda")
+        if "cd" in spec:
+            ut["cross_domain_distill"] = check_cross_domain_distill("cuda")
+        if "supcon" in spec:
+            ut["manifold_supcon"] = check_manifold_supcon("cuda")
+        if "rd_f32" in spec:
+            ut["f32_relational"] = check_f32_relational("cuda")
+        if "csrd" in spec:
+            ut["cross_space_rd"] = check_cross_space_rd("cuda")
         m_pf, t_pf, o_pf, sc_pf, a_pf, n_pf, b_pf = build_ablation_ssl(arm_key, ccfg, w0_weights, len(d.lrows))
         van = ThreeHeadModel(BASE_SEED).cuda()
         van.load_state_dict(strip_to_vanilla_decoupled(t_pf.state_dict()), strict=True)
@@ -810,7 +1204,13 @@ def run_single_arm(
         o_rt.load_state_dict(ck_rt["opt"])
         sc_rt.load_state_dict(ck_rt["scaler"])
         b_rt.load_state_dict(ck_rt["bank"])
-        assert torch.equal(b_rt.z, b_pf.z) and torch.equal(b_rt.z_rel, b_pf.z_rel), "bank round-trip mismatch!"
+        assert torch.equal(b_rt.z, b_pf.z), "bank z round-trip mismatch!"
+        if hasattr(b_pf, "z_rel"):
+            assert torch.equal(b_rt.z_rel, b_pf.z_rel), "bank z_rel round-trip mismatch!"
+        if hasattr(b_pf, "f_anc"):
+            assert torch.equal(b_rt.f_anc, b_pf.f_anc), "bank f_anc round-trip mismatch!"
+        if hasattr(b_pf, "cs_h_queue"):
+            assert torch.equal(b_rt.cs_h_queue, b_pf.cs_h_queue) and torch.equal(b_rt.cs_f_queue, b_pf.cs_f_queue), "bank cs_queue round-trip mismatch!"
         if use_proj:
             assert torch.equal(m_rt.metric_proj[-1].weight, m_pf.metric_proj[-1].weight), "proj round-trip mismatch!"
             assert len(o_rt.param_groups) == 2 and len(o_rt.state) > 0, "optimizer proj group missing!"
