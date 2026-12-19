@@ -390,6 +390,15 @@ ABLATION_ARMS["m3_ot_clean_csrd_t08"] = {
     "desc": "M3-CleanOT-CSRD-T08: Cross-Space Relational Contrastive Distillation (h80 -> f32, queue=2048, tau_t=0.08, tau_s=0.12, w=0.25)",
 }
 
+ABLATION_ARMS["m3_ot_clean_rd_unified"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.25,
+    "csrd": dict(temp_t=0.08, temp_s=0.12, queue_size=2048, use_pi_weight=True, include_anchors=True),
+    "desc": "M3-CleanOT-RD-Unified: Pure Dual-Scale OT + Unified Cross-Space Relational Distillation (OT anchors Q_u + 2048 dense h80->f32 queue, pi_u weighted, tau_t=0.08, tau_s=0.12, w=0.25)",
+}
+
 ABLATION_ARMS["m3_ot_clean_soft_supcon"] = {
     **ABLATION_ARMS["m2_ot_clean"],
     "use_ega": True,
@@ -832,6 +841,9 @@ def step_ablation(
                 out_t["h80"][n_l:],
                 out_t["f32"][n_l:],
                 bank,
+                anc_f32=anc_f32,
+                Q_u=Q_u,
+                pi_u=pi,
                 **spec["csrd"],
             )
             contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
@@ -852,6 +864,7 @@ def step_ablation(
                 assert torch.isfinite(g_cs_fus).all() and g_cs_fus.count_nonzero() > 0
                 assert g_cs_cls is None and g_cs_cons is None, "CS-RD must not leak into classifier/consistency heads!"
                 assert not out_t["h80"].requires_grad and not out_t["f32"].requires_grad
+                assert not Q_u.requires_grad and not pi.requires_grad and (anc_f32 is None or not anc_f32.requires_grad)
             bank.enqueue_cs_unlabeled(out_t["h80"][n_l:], out_t["f32"][n_l:])
         elif "rd_f32" in spec:
             raw_ega, diagnostic = f32_adaptive_relational_loss(
