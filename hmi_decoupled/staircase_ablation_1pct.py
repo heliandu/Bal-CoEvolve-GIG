@@ -57,6 +57,11 @@ from hmi_decoupled.manifold_supcon import check_manifold_supcon, consensus_cross
 from hmi_decoupled.models import ThreeHeadModel, tfi
 from hmi_decoupled.ot_contrast import check_ot_contrast, ot_contrast_loss
 from hmi_decoupled.ot_mixup import check_ot_mixup, ot_manifold_mixup_loss
+from hmi_decoupled.soft_ot_contrast import (
+    CleanOTWithSoftContrastQueue,
+    check_soft_ot_contrast,
+    soft_ot_contrastive_loss,
+)
 from hmi_decoupled.staircase_core import (
     SingleSpaceHMIOTBank,
     adaptive_soft_core_ega_kl_loss,
@@ -385,6 +390,21 @@ ABLATION_ARMS["m3_ot_clean_csrd_t08"] = {
     "desc": "M3-CleanOT-CSRD-T08: Cross-Space Relational Contrastive Distillation (h80 -> f32, queue=2048, tau_t=0.08, tau_s=0.12, w=0.25)",
 }
 
+ABLATION_ARMS["m3_ot_clean_soft_supcon"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.35,
+    "soft_ot_con": dict(temp_s=0.12, aff_power=2.0, queue_size=2048),
+    "desc": "M3-CleanOT-SoftSupCon: Pure Dual-Scale OT on h80 + OT-Guided Soft Multi-Positive Contrastive Learning on f32 (anchors + 2048 queue, tau=0.12, w=0.35)",
+}
+
+ABLATION_ARMS["m3_ot_clean_soft_supcon_w50"] = {
+    **ABLATION_ARMS["m3_ot_clean_soft_supcon"],
+    "ega_weight_override": 0.50,
+    "desc": "M3-CleanOT-SoftSupCon-W50: OT-Guided Soft Multi-Positive Contrastive Learning on f32 (anchors + 2048 queue, tau=0.12, w=0.50)",
+}
+
 ABLATION_ARMS["m3_ot_clean_rd_proto"] = {
     **ABLATION_ARMS["m2_ot_clean"],
     "use_ega": True,
@@ -520,7 +540,16 @@ def build_ablation_ssl(arm_key: str, ccfg: dict, w0_weights: dict, n_l: int):
 
     opt = torch.optim.SGD(param_groups, momentum=0.9, weight_decay=2e-4, nesterov=True)
     if spec.get("clean_ot", False):
-        if "csrd" in spec:
+        if "soft_ot_con" in spec:
+            bank = CleanOTWithSoftContrastQueue(
+                n_l=n_l,
+                dim=80,
+                num_classes=C,
+                momentum=ccfg["bank_momentum"],
+                u_queue_size=ccfg["u_queue_size"],
+                sc_queue_size=int(spec["soft_ot_con"].get("queue_size", 2048)),
+            )
+        elif "csrd" in spec:
             bank = CleanOTWithCrossSpaceQueue(
                 n_l=n_l,
                 dim=80,
@@ -767,7 +796,36 @@ def step_ablation(
     contrast_stats = {}
     if use_ega:
         ega_w = float(spec.get("ega_weight_override", ccfg["ega_weight"]))
-        if "csrd" in spec:
+        if "soft_ot_con" in spec:
+            raw_ega, diagnostic = soft_ot_contrastive_loss(
+                out_s["f32"],
+                n_l,
+                out_t["f32"][n_l:],
+                q_star,
+                pi,
+                bank,
+                **spec["soft_ot_con"],
+            )
+            contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
+            g_mean_val = float(contrast_stats["sot_pos_mass"])
+            if smoke:
+                g_so_f32 = torch.autograd.grad(raw_ega, out_s["f32"], retain_graph=True)[0]
+                g_so_fp = torch.autograd.grad(raw_ega, model.fusion_projector[1].weight, retain_graph=True)[0]
+                g_so_fus = torch.autograd.grad(raw_ega, model.fusion.fnn[0].weight, retain_graph=True)[0]
+                g_so_cls = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].classifier.weight, retain_graph=True, allow_unused=True
+                )[0]
+                g_so_cons = torch.autograd.grad(
+                    raw_ega, model.heads["fusion"].consistency.weight, retain_graph=True, allow_unused=True
+                )[0]
+                assert g_so_f32[:n_l].count_nonzero() == 0, "Soft-OT-SupCon must not leak grad into labeled samples!"
+                assert torch.isfinite(g_so_f32[n_l:]).all() and g_so_f32[n_l:].count_nonzero() > 0
+                assert torch.isfinite(g_so_fp).all() and g_so_fp.count_nonzero() > 0
+                assert torch.isfinite(g_so_fus).all() and g_so_fus.count_nonzero() > 0
+                assert g_so_cls is None and g_so_cons is None, "Soft-OT-SupCon must not leak into classifier/consistency heads!"
+                assert not out_t["f32"].requires_grad and not q_star.requires_grad and not pi.requires_grad
+            bank.enqueue_sc_unlabeled(out_t["f32"][n_l:], q_star)
+        elif "csrd" in spec:
             raw_ega, diagnostic = cross_space_relational_distill_loss(
                 out_s["f32"],
                 n_l,
@@ -1148,6 +1206,8 @@ def run_single_arm(
             ut["f32_relational"] = check_f32_relational("cuda")
         if "csrd" in spec:
             ut["cross_space_rd"] = check_cross_space_rd("cuda")
+        if "soft_ot_con" in spec:
+            ut["soft_ot_contrast"] = check_soft_ot_contrast("cuda")
         m_pf, t_pf, o_pf, sc_pf, a_pf, n_pf, b_pf = build_ablation_ssl(arm_key, ccfg, w0_weights, len(d.lrows))
         van = ThreeHeadModel(BASE_SEED).cuda()
         van.load_state_dict(strip_to_vanilla_decoupled(t_pf.state_dict()), strict=True)
@@ -1211,6 +1271,8 @@ def run_single_arm(
             assert torch.equal(b_rt.f_anc, b_pf.f_anc), "bank f_anc round-trip mismatch!"
         if hasattr(b_pf, "cs_h_queue"):
             assert torch.equal(b_rt.cs_h_queue, b_pf.cs_h_queue) and torch.equal(b_rt.cs_f_queue, b_pf.cs_f_queue), "bank cs_queue round-trip mismatch!"
+        if hasattr(b_pf, "sc_f_queue"):
+            assert torch.equal(b_rt.sc_f_queue, b_pf.sc_f_queue) and torch.equal(b_rt.sc_q_queue, b_pf.sc_q_queue), "bank sc_queue round-trip mismatch!"
         if use_proj:
             assert torch.equal(m_rt.metric_proj[-1].weight, m_pf.metric_proj[-1].weight), "proj round-trip mismatch!"
             assert len(o_rt.param_groups) == 2 and len(o_rt.state) > 0, "optimizer proj group missing!"
