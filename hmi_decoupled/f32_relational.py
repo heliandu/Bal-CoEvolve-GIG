@@ -29,6 +29,7 @@ class CleanOTWithF32Anchors(CleanDualScaleOTBank):
         super().__init__(*args, **kwargs)
         self.f32_dim = int(f32_dim)
         self.f_anc = torch.zeros((self.n_l, self.f32_dim), device=self.device, dtype=torch.float32)
+        self.p_ema = torch.full((self.num_classes,), 1.0 / float(self.num_classes), device=self.device, dtype=torch.float32)
 
     @torch.inference_mode()
     def init_from_labeled_probed(
@@ -68,6 +69,7 @@ class CleanOTWithF32Anchors(CleanDualScaleOTBank):
         self.z_queue.zero_()
         self.u_ptr = 0
         self.u_filled = 0
+        self.p_ema.fill_(1.0 / float(self.num_classes))
 
     @torch.no_grad()
     def update_labeled_f32(self, lidx: torch.Tensor, f_new: torch.Tensor) -> None:
@@ -75,14 +77,24 @@ class CleanOTWithF32Anchors(CleanDualScaleOTBank):
         fn = F.normalize(f_new.detach().float(), dim=1)
         self.f_anc[lidx] = F.normalize(m * self.f_anc[lidx] + (1.0 - m) * fn, dim=1)
 
+    @torch.no_grad()
+    def update_p_ema(self, p_batch_mean: torch.Tensor, alpha: float = 0.05) -> None:
+        a = float(alpha)
+        self.p_ema.mul_(1.0 - a).add_(p_batch_mean.detach().float(), alpha=a)
+
     def state_dict(self) -> dict:
         sd = super().state_dict()
         sd["f_anc"] = self.f_anc.detach().cpu()
+        sd["p_ema"] = self.p_ema.detach().cpu()
         return sd
 
     def load_state_dict(self, sd: dict) -> None:
         super().load_state_dict(sd)
         self.f_anc.copy_(sd["f_anc"].to(self.device))
+        if "p_ema" in sd:
+            self.p_ema.copy_(sd["p_ema"].to(self.device))
+        else:
+            self.p_ema.fill_(1.0 / float(self.num_classes))
 
 
 def f32_adaptive_relational_loss(
@@ -96,22 +108,40 @@ def f32_adaptive_relational_loss(
     pi_u: torch.Tensor,
     *,
     p_u: torch.Tensor | None = None,
+    logits_u: torch.Tensor | None = None,
+    p_ema: torch.Tensor | None = None,
     mode: str = "anchor",
     temp: float = 0.12,
+    target_temp: float = 1.0,
     use_capacity_prior: bool = False,
     gate: str = "pi",
+    symmetric: bool = False,
+    norm_mode: str = "l2",
+    marg_beta: float = 0.0,
+    marg_alpha: float = 0.05,
+    marg_weak_f32: bool = False,
 ) -> tuple[torch.Tensor, dict[str, torch.Tensor]]:
     """Compute unlabeled-only Adaptive Relational Distillation loss directly on f32."""
+    del marg_weak_f32
     n_u = int(len(q_star))
     if len(f_s) != int(n_l) + n_u:
         raise ValueError(f"Batch mismatch: f_s={f_s.shape}, n_l={n_l}, n_u={n_u}")
 
-    f_u = F.normalize(f_s[n_l:].float(), dim=1)
+    f_raw = f_s[n_l:].float()
+    if norm_mode == "l2":
+        f_u = F.normalize(f_raw, dim=1)
+    elif norm_mode == "batch_rms":
+        rms = f_raw.pow(2).sum(dim=1).mean().sqrt().clamp_min(1e-6)
+        f_u = f_raw / rms
+    else:
+        raise ValueError(f"Unknown norm_mode: {norm_mode}")
     anc = F.normalize(f_anc.detach().float(), dim=1)
     qs = q_star.detach().float()
 
     if gate == "pi":
         w = pi_u.detach().float().clamp(0.0, 1.0)
+    elif gate == "pi2":
+        w = pi_u.detach().float().clamp(0.0, 1.0).square()
     elif gate == "margin":
         top2 = qs.topk(2, dim=1).values
         w = (top2[:, 0] - top2[:, 1]).clamp(0.0, 1.0)
@@ -133,10 +163,40 @@ def f32_adaptive_relational_loss(
             logits_s = logits_s + log_prior
         log_s = F.log_softmax(logits_s, dim=1)
         target = Q_u.detach().float()
-        log_t = torch.log(target.clamp_min(1e-8))
+        if float(target_temp) != 1.0:
+            log_t = F.log_softmax(torch.log(target.clamp_min(1e-12)) / float(target_temp), dim=1)
+            target = log_t.exp()
+        else:
+            log_t = torch.log(target.clamp_min(1e-8))
         kl = (target * (log_t - log_s)).sum(dim=1)
+        loss_row = (kl * w).sum() / float(n_u)
+        if symmetric:
+            q_w = target * w.unsqueeze(1)
+            col_mass = q_w.sum(dim=0)
+            q_col = q_w / col_mass.clamp_min(1e-12).unsqueeze(0)
+            log_s_col = F.log_softmax(logits_s, dim=0)
+            kl_col = (q_col * (torch.log(q_col.clamp_min(1e-12)) - log_s_col)).sum(dim=0)
+            loss_col = (kl_col * (col_mass / float(n_u))).sum()
+            loss = 0.5 * (loss_row + loss_col)
+            kl_col_mean = (kl_col * (col_mass / col_mass.sum().clamp_min(1e-12))).sum()
+        else:
+            loss = loss_row
+            kl_col_mean = torch.zeros((), device=f_s.device, dtype=torch.float32)
         with torch.no_grad():
             s_cls = log_s.detach().exp() @ y_oh.detach().float()
+            cls_agree = (s_cls.argmax(dim=1) == qs.argmax(dim=1)).float().mean()
+            top1_sim = sim.detach().max(dim=1).values.mean()
+    elif mode == "log_ot_mse":
+        sim = f_u @ anc.T
+        psi = sim - sim.mean(dim=1, keepdim=True)
+        log_q = torch.log(Q_u.detach().float().clamp_min(1e-12))
+        phi = float(temp) * (log_q - log_q.mean(dim=1, keepdim=True))
+        mse = (psi - phi).pow(2).mean(dim=1)
+        loss = (mse * w).sum() / float(n_u)
+        kl = mse
+        kl_col_mean = torch.zeros((), device=f_s.device, dtype=torch.float32)
+        with torch.no_grad():
+            s_cls = F.softmax(sim.detach() / float(temp), dim=1) @ y_oh.detach().float()
             cls_agree = (s_cls.argmax(dim=1) == qs.argmax(dim=1)).float().mean()
             top1_sim = sim.detach().max(dim=1).values.mean()
     elif mode == "proto":
@@ -147,16 +207,33 @@ def f32_adaptive_relational_loss(
         target = qs
         log_t = torch.log(target.clamp_min(1e-8))
         kl = (target * (log_t - log_s)).sum(dim=1)
+        loss = (kl * w).sum() / float(n_u)
+        kl_col_mean = torch.zeros((), device=f_s.device, dtype=torch.float32)
         with torch.no_grad():
             cls_agree = (sim.detach().argmax(dim=1) == target.argmax(dim=1)).float().mean()
             top1_sim = sim.detach().max(dim=1).values.mean()
     else:
         raise ValueError(f"Unknown mode: {mode}")
 
-    loss = (kl * w).sum() / float(n_u)
+    if float(marg_beta) > 0.0:
+        if logits_u is None:
+            raise ValueError("marg_beta > 0 requires student unlabeled logits_u")
+        p_u_s = F.softmax(logits_u.float(), dim=1)
+        pb = p_u_s.mean(dim=0)
+        p_ref = p_ema.detach().float() if p_ema is not None else pb.detach()
+        a = float(marg_alpha)
+        p_hat = a * pb + (1.0 - a) * p_ref
+        c_float = float(p_u_s.shape[1])
+        kl_marg = (p_hat * torch.log(p_hat.clamp_min(1e-6) * c_float)).sum()
+        loss = loss + (float(marg_beta) / a) * kl_marg
+    else:
+        kl_marg = torch.zeros((), device=f_s.device, dtype=torch.float32)
+
     with torch.no_grad():
         stats = dict(
             rd_kl_raw=kl.detach().mean(),
+            rd_kl_col=kl_col_mean.detach(),
+            rd_marg_kl=kl_marg.detach(),
             rd_w_mean=w.detach().mean(),
             rd_cls_agree=cls_agree,
             rd_top1_sim=top1_sim,
@@ -181,6 +258,11 @@ def check_f32_relational(device: torch.device | str = "cpu") -> str:
 
     configs = [
         dict(mode="anchor", temp=0.12, use_capacity_prior=False, gate="pi"),
+        dict(mode="anchor", temp=0.12, target_temp=1.5, use_capacity_prior=False, gate="pi"),
+        dict(mode="log_ot_mse", temp=0.08, use_capacity_prior=False, gate="pi"),
+        dict(mode="anchor", temp=0.12, use_capacity_prior=False, gate="pi", norm_mode="batch_rms"),
+        dict(mode="anchor", temp=0.12, use_capacity_prior=False, gate="pi", symmetric=True),
+        dict(mode="anchor", temp=0.12, use_capacity_prior=False, gate="pi2"),
         dict(mode="anchor", temp=0.08, use_capacity_prior=True, gate="margin"),
         dict(mode="anchor", temp=0.08, use_capacity_prior=True, gate="margin_agree"),
         dict(mode="proto", temp=0.12, use_capacity_prior=False, gate="pi"),
@@ -194,10 +276,25 @@ def check_f32_relational(device: torch.device | str = "cpu") -> str:
         g_fs = torch.autograd.grad(loss, f_s, retain_graph=True)[0]
         assert g_fs[:n_l].count_nonzero() == 0, f"{cfg}: labeled slice received grad!"
         assert torch.isfinite(g_fs[n_l:]).all() and g_fs[n_l:].count_nonzero() > 0, f"{cfg}: unlabeled grad missing!"
+        if cfg.get("norm_mode") == "batch_rms":
+            scale_dot = float((g_fs[n_l:] * f_s[n_l:].detach()).sum().abs().item())
+            assert scale_dot < 1e-4, f"batch_rms must be globally scale-invariant, got <g,f>={scale_dot}"
         for name, t in [
             ("f_anc", f_anc), ("c_cond", c_cond), ("Q_u", Q_u),
             ("q_star", q_star), ("pi_u", pi_u), ("p_u", p_u),
         ]:
             grad = torch.autograd.grad(loss, t, retain_graph=True, allow_unused=True)[0]
             assert grad is None, f"{cfg}: leaked grad into {name}!"
+    logits_u = torch.randn((n_u, c), device=dev, generator=g, requires_grad=True)
+    p_ema = F.softmax(torch.randn((c,), device=dev, generator=g), dim=0).requires_grad_(True)
+    loss_b, stats_b = f32_adaptive_relational_loss(
+        f_s, n_l, f_anc, y_oh, c_cond, Q_u, q_star, pi_u, p_u=p_u,
+        logits_u=logits_u, p_ema=p_ema, mode="anchor", temp=0.12, marg_beta=4.5, marg_alpha=0.05,
+    )
+    assert torch.isfinite(loss_b) and float(stats_b["rd_marg_kl"].item()) >= 0.0
+    g_fsb, g_lgb = torch.autograd.grad(loss_b, (f_s, logits_u), retain_graph=True)
+    assert g_fsb[:n_l].count_nonzero() == 0 and g_fsb[n_l:].count_nonzero() > 0
+    assert torch.isfinite(g_lgb).all() and g_lgb.count_nonzero() > 0
+    assert torch.autograd.grad(loss_b, p_ema, retain_graph=True, allow_unused=True)[0] is None
+
     return "PASS"

@@ -369,6 +369,70 @@ ABLATION_ARMS["m3_ot_clean_rd_anc_w35"] = {
     "desc": "M3-CleanOT-RD-Anchor-W35: Balanced-share pure Anchor Relational Distillation on f32 (Q_u -> f32, pi_u, tau=0.12, w=0.35)",
 }
 
+ABLATION_ARMS["m3_ot_clean_rd_rms_w40"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.40,
+    "rd_f32": dict(mode="anchor", temp=0.12, norm_mode="batch_rms"),
+    "desc": "M3-CleanOT-RD-RMS-W40: Norm-Preserving Batch-RMS Anchor Relational Distillation on f32 (Q_u -> f32/rms, pi_u, tau=0.12, w=0.40)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_logot_w45"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 4.5,
+    "rd_f32": dict(mode="log_ot_mse", temp=0.08),
+    "desc": "M3-CleanOT-RD-LogOT-W45: Centered Log-OT Potential Relational Isometry on f32 (mean((S_bar - T_g*logQ_bar)^2), pi_u, T_g=0.08, w=4.5)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_anc_t15_w48"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.48,
+    "rd_f32": dict(mode="anchor", temp=0.12, target_temp=1.5),
+    "desc": "M3-CleanOT-RD-Anchor-T15-W48: Temperature-Matched Dark-Knowledge Anchor Relational Distillation on f32 (Q_u^(1/1.5) -> f32, tau_eff=0.12=tau_s, pi_u, w=0.48)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_anc_w35_bal"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.35,
+    "rd_f32": dict(mode="anchor", temp=0.12, marg_beta=4.5, marg_alpha=0.05),
+    "desc": "M3-CleanOT-RD-Anchor-W35-Bal: Dual-Scale Anchor Relational Distillation on f32 + EMA-Smoothed Class-Marginal Alignment on classifier (Q_u -> f32, pi_u, w=0.35, beta_eff=1.575)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_w35_balw"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.35,
+    "rd_f32": dict(mode="anchor", temp=0.12, marg_beta=3.5, marg_alpha=0.05, marg_weak_f32=True),
+    "desc": "M3-CleanOT-RD-Anchor-W35-BalW: Pure Anchor Relational Distillation on f32 (Q_u -> f32, pi_u, w=0.35) + Decoupled Weak-View Marginal Alignment on classifier (out_t.f32 -> classifier, beta_eff=1.225)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_anc_w50"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.50,
+    "rd_f32": dict(mode="anchor", temp=0.12),
+    "desc": "M3-CleanOT-RD-Anchor-W50: Pure Anchor Relational Distillation on f32 (Q_u -> f32, pi_u, tau=0.12, w=0.50)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_sym_w35"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.35,
+    "rd_f32": dict(mode="anchor", temp=0.12, symmetric=True),
+    "desc": "M3-CleanOT-RD-Sym-W35: Symmetric Bidirectional OT Relational Distillation on f32 (0.5*row + 0.5*col of Q_u, pi_u, tau=0.12, w=0.35)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_anc_pi2_w65"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.65,
+    "rd_f32": dict(mode="anchor", temp=0.12, gate="pi2"),
+    "desc": "M3-CleanOT-RD-Anchor-Pi2-W65: Quadratic-reliability pure Anchor Relational Distillation on f32 (Q_u -> f32, pi_u^2, tau=0.12, w=0.65)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_anc_pi2_cos"] = {
+    **ABLATION_ARMS["m3_ot_clean_rd_anc"],
+    "ega_weight_override": 0.65,
+    "ega_weight_min": 0.30,
+    "rd_f32": dict(mode="anchor", temp=0.12, gate="pi2"),
+    "desc": "M3-CleanOT-RD-Anchor-Pi2-Cos: Cosine-annealed quadratic-reliability pure Anchor Relational Distillation on f32 (Q_u -> f32, pi_u^2, tau=0.12, w: 0.65->0.30)",
+}
+
 ABLATION_ARMS["m3_ot_clean_csrd"] = {
     **ABLATION_ARMS["m2_ot_clean"],
     "use_ega": True,
@@ -397,6 +461,101 @@ ABLATION_ARMS["m3_ot_clean_rd_unified"] = {
     "ega_weight_override": 0.25,
     "csrd": dict(temp_t=0.08, temp_s=0.12, queue_size=2048, use_pi_weight=True, include_anchors=True),
     "desc": "M3-CleanOT-RD-Unified: Pure Dual-Scale OT + Unified Cross-Space Relational Distillation (OT anchors Q_u + 2048 dense h80->f32 queue, pi_u weighted, tau_t=0.08, tau_s=0.12, w=0.25)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_uni_pi2"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.38,
+    "csrd": dict(
+        temp_t=0.07,
+        temp_s=0.12,
+        queue_size=2048,
+        use_pi_weight=True,
+        pi_power=2.0,
+        include_anchors=True,
+        avg_anchor_queue=True,
+    ),
+    "desc": "M3-CleanOT-RD-UniPi2: Balanced-budget Unified Adaptive Relational Distillation (0.5*KL(Q_u||S_anc) + 0.5*KL(P_t||S_mem), pi_u^2 weighted, tau_t=0.07, tau_s=0.12, w=0.38)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_uni_pi_w35"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.35,
+    "csrd": dict(
+        temp_t=0.07,
+        temp_s=0.12,
+        queue_size=2048,
+        use_pi_weight=True,
+        pi_power=1.0,
+        include_anchors=True,
+        avg_anchor_queue=True,
+    ),
+    "desc": "M3-CleanOT-RD-UniPi-W35: Linear-pi Unified Cross-Space Relational Distillation (0.5*KL(Q_u||S_anc) + 0.5*KL(P_t||S_mem), pi_u, tau_t=0.07, tau_s=0.12, w=0.35)",
+}
+
+ABLATION_ARMS["m3_ot_clean_ot_csrd"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.30,
+    "csrd": dict(
+        temp_t=0.07,
+        temp_s=0.12,
+        queue_size=2048,
+        use_pi_weight=True,
+        pi_power=1.0,
+        ot_guided=True,
+        aff_power=1.0,
+    ),
+    "desc": "M3-CleanOT-OTCSRD: Single-Softmax OT-Purified Cross-Space Relational Distillation on f32 (anchors+2048q, <q*_i,q_k>*exp(h_i^T h_k/0.07), pi_u, tau_s=0.12, w=0.30)",
+}
+
+ABLATION_ARMS["m3_ot_clean_ot_csrd_unw"] = {
+    **ABLATION_ARMS["m3_ot_clean_ot_csrd"],
+    "ega_weight_override": 0.25,
+    "csrd": dict(
+        temp_t=0.07,
+        temp_s=0.12,
+        queue_size=2048,
+        use_pi_weight=False,
+        ot_guided=True,
+        aff_power=1.0,
+    ),
+    "desc": "M3-CleanOT-OTCSRD-Unw: Unweighted Single-Softmax OT-Purified Cross-Space Relational Distillation on f32 (anchors+2048q, tau_t=0.07, tau_s=0.12, w=0.25)",
+}
+
+ABLATION_ARMS["m3_ot_clean_csrd_uni_w28"] = {
+    **ABLATION_ARMS["m3_ot_clean_ot_csrd"],
+    "ega_weight_override": 0.28,
+    "csrd": dict(
+        temp_t=0.07,
+        temp_s=0.12,
+        queue_size=2048,
+        use_pi_weight=False,
+        ot_guided=True,
+        aff_power=0.0,
+    ),
+    "desc": "M3-CleanOT-CSRD-Uni-W28: Pure Unified Cross-Space Relational Distillation on f32 (1122 anchors + 2048 queue, pure h80->f32, tau_t=0.07, tau_s=0.12, w=0.28)",
+}
+
+ABLATION_ARMS["m3_ot_clean_rd_joint"] = {
+    **ABLATION_ARMS["m2_ot_clean"],
+    "use_ega": True,
+    "use_proj": False,
+    "ega_weight_override": 0.26,
+    "csrd": dict(
+        temp_t=0.07,
+        temp_s=0.12,
+        queue_size=1024,
+        use_pi_weight=False,
+        joint_ot_peer=True,
+        peer_gamma=0.50,
+    ),
+    "desc": "M3-CleanOT-RD-Joint: Single-Softmax Joint OT-Anchor + Dense-Peer Adaptive Relational Distillation on f32 ([0.5*Q_u | 0.5*P_t], 1122 anchors + 1024 queue, w_u=1, tau_t=0.07, tau_s=0.12, w=0.26)",
 }
 
 ABLATION_ARMS["m3_ot_clean_soft_supcon"] = {
@@ -625,6 +784,7 @@ def step_ablation(
     done_steps: int,
     bank: SingleSpaceHMIOTBank,
     smoke: bool = False,
+    ega_scale: float = 1.0,
 ) -> dict:
     spec = ABLATION_ARMS[arm_key]
     use_ot = bool(spec["use_ot"])
@@ -841,8 +1001,10 @@ def step_ablation(
                 out_t["h80"][n_l:],
                 out_t["f32"][n_l:],
                 bank,
+                anc_h80=anc_z,
                 anc_f32=anc_f32,
                 Q_u=Q_u,
+                q_star=q_star,
                 pi_u=pi,
                 **spec["csrd"],
             )
@@ -864,9 +1026,20 @@ def step_ablation(
                 assert torch.isfinite(g_cs_fus).all() and g_cs_fus.count_nonzero() > 0
                 assert g_cs_cls is None and g_cs_cons is None, "CS-RD must not leak into classifier/consistency heads!"
                 assert not out_t["h80"].requires_grad and not out_t["f32"].requires_grad
-                assert not Q_u.requires_grad and not pi.requires_grad and (anc_f32 is None or not anc_f32.requires_grad)
-            bank.enqueue_cs_unlabeled(out_t["h80"][n_l:], out_t["f32"][n_l:])
+                assert not Q_u.requires_grad and not q_star.requires_grad and not pi.requires_grad
+                assert not anc_z.requires_grad and (anc_f32 is None or not anc_f32.requires_grad)
+            bank.enqueue_cs_unlabeled(out_t["h80"][n_l:], out_t["f32"][n_l:], q_star)
         elif "rd_f32" in spec:
+            use_marg = float(spec["rd_f32"].get("marg_beta", 0.0)) > 0.0
+            marg_weak = bool(spec["rd_f32"].get("marg_weak_f32", False))
+            if use_marg:
+                logits_marg = (
+                    model.heads["fusion"].classifier(out_t["f32"][n_l:].detach().float())
+                    if marg_weak
+                    else logits[n_l:]
+                )
+            else:
+                logits_marg = None
             raw_ega, diagnostic = f32_adaptive_relational_loss(
                 out_s["f32"],
                 n_l,
@@ -877,6 +1050,8 @@ def step_ablation(
                 q_star,
                 pi,
                 p_u=p_u_raw,
+                logits_u=logits_marg,
+                p_ema=getattr(bank, "p_ema", None) if use_marg else None,
                 **spec["rd_f32"],
             )
             contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
@@ -895,8 +1070,17 @@ def step_ablation(
                 assert torch.isfinite(g_rd_f32[n_l:]).all() and g_rd_f32[n_l:].count_nonzero() > 0
                 assert torch.isfinite(g_rd_fp).all() and g_rd_fp.count_nonzero() > 0
                 assert torch.isfinite(g_rd_fus).all() and g_rd_fus.count_nonzero() > 0
-                assert g_rd_cls is None and g_rd_cons is None, "RD-f32 must not leak into classifier/consistency heads!"
+                if use_marg:
+                    assert g_rd_cls is not None and torch.isfinite(g_rd_cls).all() and g_rd_cls.count_nonzero() > 0
+                    assert g_rd_cons is None or float(g_rd_cons.abs().max().item()) == 0.0, "RD-f32-Bal must not leak into consistency head!"
+                    if marg_weak:
+                        g_mw_f32 = torch.autograd.grad(logits_marg.sum(), out_s["f32"], retain_graph=True, allow_unused=True)[0]
+                        assert g_mw_f32 is None, "Decoupled weak-view marginal must not backprop into student f32!"
+                else:
+                    assert g_rd_cls is None and g_rd_cons is None, "RD-f32 must not leak into classifier/consistency heads!"
                 assert not Q_u.requires_grad and not q_star.requires_grad and not pi.requires_grad and not anc_f32.requires_grad and not p_u_raw.requires_grad
+            if use_marg and hasattr(bank, "update_p_ema"):
+                bank.update_p_ema(F.softmax(logits_marg.detach().float(), dim=1).mean(dim=0), alpha=float(spec["rd_f32"].get("marg_alpha", 0.05)))
         elif "supcon" in spec:
             raw_ega, diagnostic = consensus_cross_view_supcon_loss(
                 out_s["f32"],
@@ -1100,7 +1284,7 @@ def step_ablation(
                 temp=ccfg["ega_temp"],
             )
             g_mean_val = float(gamma_mean.item())
-        ega = ega_w * float(ramp) * raw_ega
+        ega = ega_w * float(ega_scale) * float(ramp) * raw_ega
     else:
         ega = logits.sum() * 0.0
         g_mean_val = 0.0
@@ -1282,8 +1466,10 @@ def run_single_arm(
             assert torch.equal(b_rt.z_rel, b_pf.z_rel), "bank z_rel round-trip mismatch!"
         if hasattr(b_pf, "f_anc"):
             assert torch.equal(b_rt.f_anc, b_pf.f_anc), "bank f_anc round-trip mismatch!"
+        if hasattr(b_pf, "p_ema"):
+            assert torch.equal(b_rt.p_ema, b_pf.p_ema), "bank p_ema round-trip mismatch!"
         if hasattr(b_pf, "cs_h_queue"):
-            assert torch.equal(b_rt.cs_h_queue, b_pf.cs_h_queue) and torch.equal(b_rt.cs_f_queue, b_pf.cs_f_queue), "bank cs_queue round-trip mismatch!"
+            assert torch.equal(b_rt.cs_h_queue, b_pf.cs_h_queue) and torch.equal(b_rt.cs_f_queue, b_pf.cs_f_queue) and torch.equal(b_rt.cs_q_queue, b_pf.cs_q_queue), "bank cs_queue round-trip mismatch!"
         if hasattr(b_pf, "sc_f_queue"):
             assert torch.equal(b_rt.sc_f_queue, b_pf.sc_f_queue) and torch.equal(b_rt.sc_q_queue, b_pf.sc_q_queue), "bank sc_queue round-trip mismatch!"
         if use_proj:
@@ -1372,6 +1558,14 @@ def run_single_arm(
         teacher.eval()
         ramp = math.exp(-5.0 * (1.0 - min(ep / float(ccfg["ramp_epochs"]), 1.0)) ** 2)
         cons_w = float(ccfg["cons_weight"]) * ramp
+        if "ega_weight_min" in spec:
+            w_max = float(spec.get("ega_weight_override", ccfg["ega_weight"]))
+            w_min = float(spec["ega_weight_min"])
+            r_ep = float(ccfg["ramp_epochs"])
+            prog_e = min(max((float(ep) - r_ep) / max(float(target_ep - 1) - r_ep, 1.0), 0.0), 1.0)
+            ega_scale = (w_min + 0.5 * (w_max - w_min) * (1.0 + math.cos(math.pi * prog_e))) / max(w_max, 1e-12)
+        else:
+            ega_scale = 1.0
         ema_d = ccfg["ema_decay_tail"] if (ep + 1) > (target_ep - int(ccfg["tail_epochs"])) else ccfg["ema_decay_base"]
 
         rows = []
@@ -1384,6 +1578,7 @@ def run_single_arm(
             r = step_ablation(
                 arm_key, ccfg, model, teacher, opt, scaler, aug, noise, adapter,
                 l_batches[g_step], u_batches[g_step], cons_w, ramp, ema_d, done, bank,
+                ega_scale=ega_scale,
             )
             rows.append(r)
             done += int(not r["skipped"])
@@ -1558,6 +1753,8 @@ def run_parallel_supervisor(args) -> None:
             str(Path(__file__).resolve()),
             "--arm",
             a,
+            "--ratio",
+            str(args.ratio),
             "--passes",
             str(args.passes),
             "--batch-size",
@@ -1567,6 +1764,16 @@ def run_parallel_supervisor(args) -> None:
             "--work-dir",
             str(work_dir),
         ]
+        if args.strong_noise_min is not None:
+            cmd.extend(["--strong-noise-min", str(args.strong_noise_min)])
+        if args.strong_noise_max is not None:
+            cmd.extend(["--strong-noise-max", str(args.strong_noise_max)])
+        if args.data_dir:
+            cmd.extend(["--data-dir", str(args.data_dir)])
+        if args.splits_dir:
+            cmd.extend(["--splits-dir", str(args.splits_dir)])
+        if args.weights_dir:
+            cmd.extend(["--weights-dir", str(args.weights_dir)])
         if drive_sync is not None:
             cmd.extend(["--drive-sync-dir", str(drive_sync)])
         p = subprocess.Popen(cmd, cwd=str(repo_root), env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, bufsize=1)
@@ -1594,9 +1801,35 @@ def run_parallel_supervisor(args) -> None:
     for t in threads:
         t.join(timeout=5.0)
     codes = {a: p.returncode for a, p in procs.items()}
-    print(f"=== All 1% ablation processes exited: {codes} ===", flush=True)
+    print(f"=== All {args.ratio} ablation processes exited: {codes} ===", flush=True)
     if any(c != 0 for c in codes.values()):
         raise SystemExit(f"Ablation arm failed: {codes}")
+
+    if args.plot_val_curve:
+        plot_cmd = [
+            sys.executable,
+            "-u",
+            str(repo_root / "hmi_decoupled" / "plot_ablation_pair_curve.py"),
+            "--arms",
+            ",".join(arms),
+            "--ratio",
+            str(args.ratio),
+            "--expect-epoch",
+            str(args.passes),
+            "--project-root",
+            str(args.project_root),
+            "--work-dir",
+            str(work_dir),
+        ]
+        if args.data_dir:
+            plot_cmd.extend(["--data-dir", str(args.data_dir)])
+        if drive_sync is not None:
+            plot_cmd.extend(["--drive-sync-dir", str(drive_sync)])
+        subprocess.run(plot_cmd, cwd=str(repo_root), env=env, check=True)
+
+    if args.skip_test_eval:
+        print("=== ABLATION_PARALLEL_VAL_COMPLETE (test_opened=False) ===", flush=True)
+        return
 
     # Run unseen test evaluation for all 1% ablation arms + M0 + M3(clean_1pct)
     from hmi_decoupled.staircase_parallel_a100 import stage_test_files
@@ -1626,6 +1859,10 @@ def main() -> None:
     ap.add_argument("--ratio", choices=("1pct", "2p5pct", "5pct", "10pct"), default="1pct")
     ap.add_argument("--passes", type=int, default=38)
     ap.add_argument("--batch-size", type=int, default=256)
+    ap.add_argument("--strong-noise-min", type=float, default=None, help="Override strong_noise_min (default: CLEAN_STAIR_CFG=0.40)")
+    ap.add_argument("--strong-noise-max", type=float, default=None, help="Override strong_noise_max (default: CLEAN_STAIR_CFG=0.55)")
+    ap.add_argument("--skip-test-eval", action="store_true", help="Skip unseen test evaluation after parallel arms (keeps test_opened=False)")
+    ap.add_argument("--plot-val-curve", action="store_true", help="Summarize validation metrics and plot per-SNR accuracy curve after parallel arms")
     ap.add_argument("--project-root", type=str, default=os.environ.get("PROJECT_ROOT", "."))
     ap.add_argument("--data-dir", type=str, default=None)
     ap.add_argument("--splits-dir", type=str, default=None)
@@ -1644,6 +1881,12 @@ def main() -> None:
 
     assert args.arm is not None, "Specify --arm <m1_base|m2_hmiot|m2b_only_ega> or --arms ..."
     ccfg = apply_batch_size_scaling(dict(CLEAN_STAIR_CFG, passes=int(args.passes)), batch_size=int(args.batch_size))
+    if args.strong_noise_min is not None:
+        ccfg["strong_noise_min"] = float(args.strong_noise_min)
+    if args.strong_noise_max is not None:
+        ccfg["strong_noise_max"] = float(args.strong_noise_max)
+    if not (0.0 <= float(ccfg["strong_noise_min"]) <= float(ccfg["strong_noise_max"]) <= 1.0):
+        raise ValueError(f"Invalid strong noise range: [{ccfg['strong_noise_min']}, {ccfg['strong_noise_max']}]")
     project_root = Path(args.project_root).resolve()
     work_root = Path(args.work_dir).resolve()
     work_root.mkdir(parents=True, exist_ok=True)

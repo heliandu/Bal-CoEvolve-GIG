@@ -97,6 +97,10 @@ def main() -> None:
         ("ablation_1pct_m3_adapt_soft", "M3-AdaptSoft: Dual-Scale OT (h80) + Dual-Adaptive Soft-Core EGA-KL (bounded z_m)"),
         ("ablation_1pct_m3_adapt_soft_g0", "M3-AdaptSoft with gamma_u fixed to zero (unlabeled target Q_u)"),
         ("ablation_1pct_m3_adapt_soft_g0_uonly", "Scheme C: M3-AdaptSoft (gamma_u=0) with unlabeled-only EGA distillation (labeled=0.0, unlabeled=0.1)"),
+        ("ablation_1pct_m2_ot_clean", "M2-CleanOT: Pure Dual-Scale Column-Relaxed OT on h80 (OT=v, RD=x)"),
+        ("ablation_1pct_m3_ot_clean_rd_anc", "M3-w15: Pure Dual-Scale OT + Unlabeled Anchor RD on f32 (w=0.15)"),
+        ("ablation_1pct_m3_ot_clean_rd_anc_w35", "M3-w35: Pure Dual-Scale OT + Unlabeled Anchor RD on f32 (w=0.35)"),
+        ("ablation_1pct_m3_ot_clean_rd_w35_balw", "M3-Full: Pure Dual-Scale OT + Anchor RD on f32 (w=0.35) + Decoupled Weak-View Marginal Alignment"),
     )
     for arm_tag, desc in arm_specs:
         arm_dir = work_root / arm_tag
@@ -160,6 +164,9 @@ def main() -> None:
         ("ablation_1pct_m3_adapt_soft_g0_uonly", "ablation_1pct_m3_adapt_soft_g0", "m3g0_c_minus_m3g0"),
         ("ablation_1pct_m3_adapt_soft_g0_uonly", "ablation_1pct_m2_hmiot", "m3g0_c_minus_m2"),
         ("ablation_1pct_m3_adapt_soft_g0_uonly", "w0_sup_1pct", "m3g0_c_minus_w0"),
+        ("ablation_1pct_m2_ot_clean", "w0_sup_1pct", "m2clean_minus_w0"),
+        ("ablation_1pct_m3_ot_clean_rd_w35_balw", "w0_sup_1pct", "m3balw_minus_w0"),
+        ("ablation_1pct_m3_ot_clean_rd_w35_balw", "ablation_1pct_m2_ot_clean", "m3balw_minus_m2clean"),
     ):
         if a in probs_ema and b in probs_ema:
             paired[key] = paired_mcnemar(probs_ema[a], probs_ema[b], d)
