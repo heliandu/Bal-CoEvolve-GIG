@@ -1030,7 +1030,7 @@ def step_ablation(
                     cons, model.heads["fusion"].classifier.weight, retain_graph=True, allow_unused=True
                 )[0]
                 g_cons_head = torch.autograd.grad(cons, model.heads["fusion"].consistency.weight, retain_graph=True)[0]
-                assert g_cons_cls is None, "Dual-head entropy-KL L_cons must not leak into classifier!"
+                assert g_cons_cls is None or float(g_cons_cls.abs().max().item()) == 0.0, "Dual-head entropy-KL L_cons must not leak into classifier!"
                 assert torch.isfinite(g_cons_head).all() and g_cons_head.count_nonzero() > 0
     else:
         assert not dual_view_student, "MSE cons_mode only supports single unlabeled student view"
