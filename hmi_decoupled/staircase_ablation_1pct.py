@@ -618,6 +618,49 @@ ABLATION_ARMS["m3_ot_clean_rd_ada_w40"] = {
     "desc": "M3-CleanOT-RD-Ada-W40: Stronger Margin*Consensus-gated Unlabeled Anchor Relational Distillation on f32 (no prior shortcut, tau=0.10, w=0.40)",
 }
 
+# Clean Dual-View Entropy-Gated KL Consistency Staircase (M1 -> M2 -> M3)
+# Unified standard augment_radar (weak [0.05, 0.15], labeled [0.05, 0.20], strong [0.40, 0.55],
+# zero cutout, zero shift, zero adaptive noise, zero extra infer params):
+#   - Student feeds (s_l, w_u, s_u) in one batched forward so 56 BN layers & backbone stay anchored
+#     to both clean high-SNR and cross-SNR noisy distributions.
+#   - M1 (`m1_ekl_dv`)    : Pure L_sup + 2.0*L_cons_ekl (use_pl=False, dual-head `consistency`,
+#                           teacher entropy gate omega = 1 - H(p_t)/log(C), T=1.0 unsharpened KL).
+#   - M2 (`m2_ot_ekl_dv`) : M1 + Dual-Scale Column-Relaxed OT on teacher h80 (L_pl on strong view
+#                           logits_u_s with entropy-gated OT weight pi = 1 - H(q*)/log(C)).
+#   - M3 (`m3_rd_ekl_dv`) : M2 + Dual-View Adaptive Relational Distillation on projected f32
+#                           (h80 Q_u -> 0.5*KL(f32(w_u)) + 0.5*KL(f32(s_u)), marg_beta=0.0).
+ABLATION_ARMS["m1_ekl_dv"] = dict(
+    use_ot=False,
+    use_ega=False,
+    use_proj=False,
+    use_pl=False,
+    single_head_cons=False,
+    sym_weak_u=False,
+    dual_view_student=True,
+    cons_mode="entropy_kl",
+    cons_kl_weight=2.0,
+    feat_key="h80",
+    desc="M1-EKL-DV: Pure Entropy-Gated Dual-View KL Mean-Teacher (L_sup + 2.0*L_cons_ekl on w_u+s_u, use_pl=False)",
+)
+
+ABLATION_ARMS["m2_ot_ekl_dv"] = {
+    **ABLATION_ARMS["m1_ekl_dv"],
+    "use_ot": True,
+    "use_pl": True,
+    "clean_ot": True,
+    "use_probe_sup_weight": False,
+    "ot_pi_mode": "entropy",
+    "desc": "M2-OT-EKL-DV: M1-EKL-DV + Dual-Scale Column-Relaxed OT on h80 (entropy-gated pi, L_pl on s_u)",
+}
+
+ABLATION_ARMS["m3_rd_ekl_dv"] = {
+    **ABLATION_ARMS["m2_ot_ekl_dv"],
+    "use_ega": True,
+    "ega_weight_override": 0.35,
+    "rd_f32": dict(mode="anchor", temp=0.12, marg_beta=0.0, dual_view=True),
+    "desc": "M3-RD-EKL-DV: M2-OT-EKL-DV + Dual-View Anchor Adaptive Relational Distillation on f32 (Q_u -> f32(w_u, s_u), marg_beta=0, w=0.35)",
+}
+
 
 def forward_ablation(
     net: nn.Module,
@@ -793,6 +836,8 @@ def step_ablation(
     use_pl = bool(spec.get("use_pl", True))
     single_head_cons = bool(spec.get("single_head_cons", False))
     sym_weak_u = bool(spec.get("sym_weak_u", False))
+    dual_view_student = bool(spec.get("dual_view_student", False))
+    cons_mode = str(spec.get("cons_mode", "mse"))
     soft_core = bool(spec.get("soft_core_ega", False))
     adaptive_soft_core = bool(spec.get("adaptive_soft_core_ega", False))
     bounded_proj = bool(spec.get("bounded_proj", False))
@@ -806,7 +851,8 @@ def step_ablation(
     x_l, y_l, lidx = adapter.labeled_batch(l_ids)
     x_u = adapter.unlabeled_batch(u_ids)
     n_l = len(y_l)
-    n_all = float(n_l + len(x_u))
+    n_u = len(x_u)
+    n_all = float(n_l + n_u)
     sup_denom = float(ccfg["sup_denom"])
 
     s_l = augment_radar(x_l, aug, ccfg["labeled_noise_min"], ccfg["labeled_noise_max"], 0)
@@ -859,6 +905,8 @@ def step_ablation(
                     proj_tol=ccfg["ot_proj_tol"],
                     use_window=True,
                 )
+                if spec.get("ot_pi_mode", "max") == "entropy":
+                    pi = (1.0 - norm_entropy(q_star, C)).clamp(0.0, 1.0)
                 agree_u = torch.ones_like(pi)
                 w_ega_vec = pi
                 gamma_u = torch.zeros_like(pi)
@@ -938,9 +986,15 @@ def step_ablation(
     else:
         strong_u = augment_radar(x_u, noise, ccfg["strong_noise_min"], ccfg["strong_noise_max"], 0)
 
+    if dual_view_student:
+        weak_u = augment_radar(x_u, aug, ccfg["tview_noise_min"], ccfg["tview_noise_max"], 0)
+        student_in = torch.cat((s_l, weak_u, strong_u), dim=0)
+    else:
+        student_in = torch.cat((s_l, strong_u), dim=0)
+
     out_s = forward_ablation(
         model,
-        torch.cat((s_l, strong_u), dim=0),
+        student_in,
         use_proj=use_proj,
         bounded_proj=bounded_proj,
         max_delta_ratio=max_dr,
@@ -954,10 +1008,37 @@ def step_ablation(
     sup = (ce_l * w_sup_l).sum() / sup_denom
 
     cons_logits = logits if single_head_cons else other
-    cons = float(cons_w) * (cons_logits.float().softmax(dim=1) - q_cons_all.detach()).square().mean()
+    if cons_mode == "entropy_kl":
+        p_t_u = q_cons_all[n_l:].detach().float().clamp_min(1e-8)
+        log_pt_u = torch.log(p_t_u)
+        omega_u = (1.0 - norm_entropy(p_t_u, C)).clamp(0.0, 1.0)
+        cons_kl_w = float(spec.get("cons_kl_weight", 2.0))
+        if dual_view_student:
+            kl_w = (p_t_u * (log_pt_u - F.log_softmax(cons_logits[n_l : n_l + n_u].float(), dim=1))).sum(dim=1)
+            kl_s = (p_t_u * (log_pt_u - F.log_softmax(cons_logits[n_l + n_u :].float(), dim=1))).sum(dim=1)
+            cons_per_sample = 0.5 * kl_w + 0.5 * kl_s
+        else:
+            cons_per_sample = (p_t_u * (log_pt_u - F.log_softmax(cons_logits[n_l:].float(), dim=1))).sum(dim=1)
+        cons = cons_kl_w * float(ramp) * ((cons_per_sample * omega_u).sum() / n_all)
+        if smoke:
+            assert not p_t_u.requires_grad and not omega_u.requires_grad
+            assert torch.isfinite(cons) and float(cons.item()) >= -1e-5
+            g_cons_fp = torch.autograd.grad(cons, model.fusion_projector[1].weight, retain_graph=True)[0]
+            assert torch.isfinite(g_cons_fp).all() and g_cons_fp.count_nonzero() > 0
+            if not single_head_cons:
+                g_cons_cls = torch.autograd.grad(
+                    cons, model.heads["fusion"].classifier.weight, retain_graph=True, allow_unused=True
+                )[0]
+                g_cons_head = torch.autograd.grad(cons, model.heads["fusion"].consistency.weight, retain_graph=True)[0]
+                assert g_cons_cls is None, "Dual-head entropy-KL L_cons must not leak into classifier!"
+                assert torch.isfinite(g_cons_head).all() and g_cons_head.count_nonzero() > 0
+    else:
+        assert not dual_view_student, "MSE cons_mode only supports single unlabeled student view"
+        cons = float(cons_w) * (cons_logits.float().softmax(dim=1) - q_cons_all.detach()).square().mean()
 
     if use_pl:
-        ce_u = -(q_pl_target.detach() * F.log_softmax(logits[n_l:].float(), dim=1)).sum(dim=1)
+        logits_pl = logits[n_l + n_u :] if dual_view_student else logits[n_l:]
+        ce_u = -(q_pl_target.detach() * F.log_softmax(logits_pl.float(), dim=1)).sum(dim=1)
         pl = float(ccfg["pl_weight"]) * float(ramp) * ((ce_u * w_pl_vec.detach()).sum() / n_all)
     else:
         pl = logits.sum() * 0.0
@@ -1030,30 +1111,73 @@ def step_ablation(
                 assert not anc_z.requires_grad and (anc_f32 is None or not anc_f32.requires_grad)
             bank.enqueue_cs_unlabeled(out_t["h80"][n_l:], out_t["f32"][n_l:], q_star)
         elif "rd_f32" in spec:
-            use_marg = float(spec["rd_f32"].get("marg_beta", 0.0)) > 0.0
-            marg_weak = bool(spec["rd_f32"].get("marg_weak_f32", False))
+            rd_spec = spec["rd_f32"]
+            rd_dual = bool(rd_spec.get("dual_view", False))
+            rd_kwargs = {k: v for k, v in rd_spec.items() if k != "dual_view"}
+            use_marg = float(rd_kwargs.get("marg_beta", 0.0)) > 0.0
+            marg_weak = bool(rd_kwargs.get("marg_weak_f32", False))
             if use_marg:
+                logits_u_main = logits[n_l + n_u :] if dual_view_student else logits[n_l:]
                 logits_marg = (
                     model.heads["fusion"].classifier(out_t["f32"][n_l:].detach().float())
                     if marg_weak
-                    else logits[n_l:]
+                    else logits_u_main
                 )
             else:
                 logits_marg = None
-            raw_ega, diagnostic = f32_adaptive_relational_loss(
-                out_s["f32"],
-                n_l,
-                anc_f32,
-                bank.y_oh,
-                c_cond,
-                Q_u,
-                q_star,
-                pi,
-                p_u=p_u_raw,
-                logits_u=logits_marg,
-                p_ema=getattr(bank, "p_ema", None) if use_marg else None,
-                **spec["rd_f32"],
-            )
+            if rd_dual and dual_view_student:
+                assert not use_marg, "Dual-view RD-f32 requires marg_beta == 0.0"
+                raw_ega_w, diag_w = f32_adaptive_relational_loss(
+                    out_s["f32"][: n_l + n_u],
+                    n_l,
+                    anc_f32,
+                    bank.y_oh,
+                    c_cond,
+                    Q_u,
+                    q_star,
+                    pi,
+                    p_u=p_u_raw,
+                    logits_u=None,
+                    p_ema=None,
+                    **rd_kwargs,
+                )
+                f32_ls = torch.cat((out_s["f32"][:n_l], out_s["f32"][n_l + n_u :]), dim=0)
+                raw_ega_s, diag_s = f32_adaptive_relational_loss(
+                    f32_ls,
+                    n_l,
+                    anc_f32,
+                    bank.y_oh,
+                    c_cond,
+                    Q_u,
+                    q_star,
+                    pi,
+                    p_u=p_u_raw,
+                    logits_u=None,
+                    p_ema=None,
+                    **rd_kwargs,
+                )
+                raw_ega = 0.5 * raw_ega_w + 0.5 * raw_ega_s
+                diagnostic = {k: 0.5 * (diag_w[k] + diag_s[k]) for k in diag_s}
+            else:
+                f32_for_rd = (
+                    torch.cat((out_s["f32"][:n_l], out_s["f32"][n_l + n_u :]), dim=0)
+                    if dual_view_student
+                    else out_s["f32"]
+                )
+                raw_ega, diagnostic = f32_adaptive_relational_loss(
+                    f32_for_rd,
+                    n_l,
+                    anc_f32,
+                    bank.y_oh,
+                    c_cond,
+                    Q_u,
+                    q_star,
+                    pi,
+                    p_u=p_u_raw,
+                    logits_u=logits_marg,
+                    p_ema=getattr(bank, "p_ema", None) if use_marg else None,
+                    **rd_kwargs,
+                )
             contrast_stats = dict(zip(diagnostic, torch.stack(list(diagnostic.values())).tolist()))
             g_mean_val = float(contrast_stats["rd_w_mean"])
             if smoke:
@@ -1067,7 +1191,11 @@ def step_ablation(
                     raw_ega, model.heads["fusion"].consistency.weight, retain_graph=True, allow_unused=True
                 )[0]
                 assert g_rd_f32[:n_l].count_nonzero() == 0, "RD-f32 must not leak grad into labeled samples!"
-                assert torch.isfinite(g_rd_f32[n_l:]).all() and g_rd_f32[n_l:].count_nonzero() > 0
+                if rd_dual and dual_view_student:
+                    assert torch.isfinite(g_rd_f32[n_l : n_l + n_u]).all() and g_rd_f32[n_l : n_l + n_u].count_nonzero() > 0
+                    assert torch.isfinite(g_rd_f32[n_l + n_u :]).all() and g_rd_f32[n_l + n_u :].count_nonzero() > 0
+                else:
+                    assert torch.isfinite(g_rd_f32[n_l:]).all() and g_rd_f32[n_l:].count_nonzero() > 0
                 assert torch.isfinite(g_rd_fp).all() and g_rd_fp.count_nonzero() > 0
                 assert torch.isfinite(g_rd_fus).all() and g_rd_fus.count_nonzero() > 0
                 if use_marg:
@@ -1080,7 +1208,7 @@ def step_ablation(
                     assert g_rd_cls is None and g_rd_cons is None, "RD-f32 must not leak into classifier/consistency heads!"
                 assert not Q_u.requires_grad and not q_star.requires_grad and not pi.requires_grad and not anc_f32.requires_grad and not p_u_raw.requires_grad
             if use_marg and hasattr(bank, "update_p_ema"):
-                bank.update_p_ema(F.softmax(logits_marg.detach().float(), dim=1).mean(dim=0), alpha=float(spec["rd_f32"].get("marg_alpha", 0.05)))
+                bank.update_p_ema(F.softmax(logits_marg.detach().float(), dim=1).mean(dim=0), alpha=float(rd_kwargs.get("marg_alpha", 0.05)))
         elif "supcon" in spec:
             raw_ega, diagnostic = consensus_cross_view_supcon_loss(
                 out_s["f32"],
@@ -1821,6 +1949,8 @@ def run_parallel_supervisor(args) -> None:
             "--work-dir",
             str(work_dir),
         ]
+        if args.plot_prefix:
+            plot_cmd.extend(["--prefix", str(args.plot_prefix)])
         if args.data_dir:
             plot_cmd.extend(["--data-dir", str(args.data_dir)])
         if drive_sync is not None:
@@ -1863,6 +1993,7 @@ def main() -> None:
     ap.add_argument("--strong-noise-max", type=float, default=None, help="Override strong_noise_max (default: CLEAN_STAIR_CFG=0.55)")
     ap.add_argument("--skip-test-eval", action="store_true", help="Skip unseen test evaluation after parallel arms (keeps test_opened=False)")
     ap.add_argument("--plot-val-curve", action="store_true", help="Summarize validation metrics and plot per-SNR accuracy curve after parallel arms")
+    ap.add_argument("--plot-prefix", type=str, default=None, help="Output file prefix passed to plot_ablation_pair_curve.py")
     ap.add_argument("--project-root", type=str, default=os.environ.get("PROJECT_ROOT", "."))
     ap.add_argument("--data-dir", type=str, default=None)
     ap.add_argument("--splits-dir", type=str, default=None)

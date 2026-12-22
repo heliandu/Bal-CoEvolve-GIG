@@ -29,10 +29,13 @@ from hmi_decoupled.metrics import paired_mcnemar
 
 DEFAULT_LABELS = {
     "m1_base": "M1 (Base Teacher-Student)",
+    "m1_ekl_dv": "M1 (Entropy-KL Dual-View)",
     "m2_ot_clean": "M2 (Dual-Scale OT)",
+    "m2_ot_ekl_dv": "M2 (+ Dual-Scale OT)",
     "m3_ot_clean_rd_anc": "M3-w15 (OT + Anchor RD)",
     "m3_ot_clean_rd_anc_w35": "M3-w35 (OT + Anchor RD)",
     "m3_ot_clean_rd_w35_balw": "M3 (Dual-Scale OT + Adaptive RD)",
+    "m3_rd_ekl_dv": "M3 (+ Adaptive RD)",
 }
 
 PALETTE = [
@@ -119,7 +122,25 @@ def main() -> None:
         if npz_path.exists():
             probs_map[arm] = np.load(npz_path)["probability"]
 
-        records.append(dict(arm=arm, arm_tag=arm_tag, label=DEFAULT_LABELS.get(arm, arm), res=res, aud=aud))
+        hist_path = arm_dir / "history.json"
+        hist_traj = []
+        if hist_path.exists():
+            for hrow in json.loads(hist_path.read_text(encoding="utf-8")):
+                if "ema" in hrow:
+                    em = hrow["ema"]
+                    hist_traj.append(
+                        dict(
+                            epoch=int(hrow["epoch"]),
+                            acc=round(em["accuracy"] * 100, 2),
+                            low=round(em["low_accuracy"] * 100, 2),
+                            high=round(em["high_accuracy"] * 100, 2),
+                            sfm_hi=round(em.get("sfm_hi", 0.0) * 100, 1),
+                            fsk2_hi=round(em.get("fsk2_hi", 0.0) * 100, 1),
+                            fsk4_hi=round(em.get("fsk4_hi", 0.0) * 100, 1),
+                        )
+                    )
+
+        records.append(dict(arm=arm, arm_tag=arm_tag, label=DEFAULT_LABELS.get(arm, arm), res=res, aud=aud, traj=hist_traj))
 
     # Optional paired McNemar on validation set (never opens test set)
     paired = {}
@@ -137,6 +158,10 @@ def main() -> None:
                 for r in records[1:]:
                     cur_arm = r["arm"]
                     paired[f"{cur_arm}_minus_{base_arm}"] = paired_mcnemar(probs_map[cur_arm], probs_map[base_arm], d_val)
+                for prev_r, cur_r in zip(records[:-1], records[1:]):
+                    key_step = f"{cur_r['arm']}_minus_{prev_r['arm']}"
+                    if key_step not in paired:
+                        paired[key_step] = paired_mcnemar(probs_map[cur_r["arm"]], probs_map[prev_r["arm"]], d_val)
         except Exception as exc:
             print(f"[warn] Skipped validation paired McNemar: {exc}", flush=True)
 
@@ -265,8 +290,9 @@ def main() -> None:
         ax.tick_params(axis="both", labelsize=9.8)
         ax.set_xlabel("SNR (dB)", fontsize=11.0)
         ax.set_ylabel("Validation Accuracy (%)", fontsize=11.0)
+        bs_val = int(round(float(records[0]["res"].get("config", {}).get("sup_denom", 256))))
         ax.set_title(
-            f"1% Semi-Supervised Ablation ({args.expect_epoch} ep, BS=256, Strong Aug [{s_min:.2f}, {s_max:.2f}])",
+            f"1% Semi-Supervised Ablation ({args.expect_epoch} ep, BS={bs_val}, Strong Aug [{s_min:.2f}, {s_max:.2f}])",
             fontsize=11.2,
             pad=8,
         )
@@ -329,6 +355,9 @@ def main() -> None:
         )
         snr_line = "  per-SNR: " + " ".join(f"{k}:{m['per_snr'][k]['accuracy']*100:5.2f}" for k in snr_keys)
         print(snr_line, flush=True)
+        if r.get("traj"):
+            t_str = " -> ".join(f"Ep{t['epoch']}(All={t['acc']:.2f},Lo={t['low']:.2f},Hi={t['high']:.2f})" for t in r["traj"])
+            print(f"  traj   : {t_str}", flush=True)
 
     if paired:
         print("\n=== Paired McNemar (Validation 37,400 pulses) ===", flush=True)
