@@ -67,7 +67,8 @@ from hmi_decoupled.unified_experiment import forward_vanilla, resolve_split_file
 
 C = NUM_CLASSES
 NOISE_SEED = BASE_SEED + 68000  # 20329121 (exact match to historical.base.NOISE_SEED)
-SPLIT_2P5PCT_EXPECTED_SHA = "380b042b973f2d188624dd46b1b90878b13320e26a985f2146d562f2170ba454"
+SPLIT_2P5PCT_LABELED_CONTENT_SHA = "f6d09d4a899783bb4dff036a0fe5bbc446309014809bfc0ac136608c1f77cae8"
+SPLIT_2P5PCT_UNLABELED_CONTENT_SHA = "b2bb5b008a7fb0bbe7d054a29d245bc6b72958462da10145ff80e9b8c7d5a3ca"
 
 RATIO_META = {
     "1pct": dict(fraction=0.01, per_class=66, labeled_n=1122, unlabeled_n=111078),
@@ -668,7 +669,6 @@ def load_ratio_data(
         sp_path, sp_sha = ensure_split_2p5pct(
             base_meta, project_root, splits_dir, work_root, drive_sync_dir=drive_sync_dir
         )
-        assert sp_sha == SPLIT_2P5PCT_EXPECTED_SHA, f"2.5% split SHA mismatch: {sp_sha}"
     else:
         sp_path = resolve_split_file(project_root, ratio, splits_dir)
         sp_sha = sha(sp_path)
@@ -676,6 +676,11 @@ def load_ratio_data(
 
     with np.load(sp_path, allow_pickle=False) as f:
         lids, uids = f["labeled_id"].copy(), f["unlabeled_id"].copy()
+    if ratio == "2p5pct":
+        lid_sha = hashlib.sha256(np.ascontiguousarray(lids, dtype="<u8").tobytes()).hexdigest()
+        uid_sha = hashlib.sha256(np.ascontiguousarray(uids, dtype="<u8").tobytes()).hexdigest()
+        assert lid_sha == SPLIT_2P5PCT_LABELED_CONTENT_SHA, f"2.5% labeled_id content SHA mismatch: {lid_sha}"
+        assert uid_sha == SPLIT_2P5PCT_UNLABELED_CONTENT_SHA, f"2.5% unlabeled_id content SHA mismatch: {uid_sha}"
     lrows = np.array([index[int(v)] for v in lids], dtype=np.int64)
     urows = np.array([index[int(v)] for v in uids], dtype=np.int64)
     yl = train_labels[lrows].copy()
