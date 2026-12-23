@@ -61,14 +61,17 @@ from hmi_decoupled.f32_relational import f32_adaptive_relational_loss
 from hmi_decoupled.hmi_ot_decoupled import SingleSpaceHMIOTBank, norm_entropy, run_unit_tests
 from hmi_decoupled.metrics import rich_metrics
 from hmi_decoupled.models import FusionLogits, ThreeHeadModel, tfi
+from hmi_decoupled.staircase_experiment import ensure_split_2p5pct, ensure_w0_for_ratio
 from hmi_decoupled.unified_config import BASE_SEED, MANIFEST_SHA, NUM_CLASSES, SPLIT_SHAS, W0_SHAS
 from hmi_decoupled.unified_experiment import forward_vanilla, resolve_split_file, resolve_w0_file
 
 C = NUM_CLASSES
 NOISE_SEED = BASE_SEED + 68000  # 20329121 (exact match to historical.base.NOISE_SEED)
+SPLIT_2P5PCT_EXPECTED_SHA = "380b042b973f2d188624dd46b1b90878b13320e26a985f2146d562f2170ba454"
 
 RATIO_META = {
     "1pct": dict(fraction=0.01, per_class=66, labeled_n=1122, unlabeled_n=111078),
+    "2p5pct": dict(fraction=0.025, per_class=165, labeled_n=2805, unlabeled_n=109395),
     "5pct": dict(fraction=0.05, per_class=330, labeled_n=5610, unlabeled_n=106590),
     "10pct": dict(fraction=0.10, per_class=660, labeled_n=11220, unlabeled_n=100980),
 }
@@ -629,7 +632,14 @@ def verify_nested_splits(project_root: Path, splits_dir: str | None, work_root: 
     return aud
 
 
-def load_ratio_data(project_root: Path, ratio: str, data_dir: str | None, splits_dir: str | None):
+def load_ratio_data(
+    project_root: Path,
+    ratio: str,
+    data_dir: str | None,
+    splits_dir: str | None,
+    work_root: Path | None = None,
+    drive_sync_dir: Path | None = None,
+):
     rspec = RATIO_META[ratio]
     data_path = resolve_data_dir(project_root, data_dir)
     manifest_path = data_path / "manifest.json"
@@ -646,19 +656,29 @@ def load_ratio_data(project_root: Path, ratio: str, data_dir: str | None, splits
             assert h == manifest["files"][name]["sha256"], name
             hashes[name] = h
 
-    sp_path = resolve_split_file(project_root, ratio, splits_dir)
-    sp_sha = sha(sp_path)
-    assert sp_sha == SPLIT_SHAS[ratio], f"Split SHA mismatch for {ratio}: {sp_sha}"
-    with np.load(sp_path, allow_pickle=False) as f:
-        lids, uids = f["labeled_id"].copy(), f["unlabeled_id"].copy()
-
     with np.load(data_path / "Metadata_train.npz", allow_pickle=False) as f:
         train_ids = f["sample_id"].ravel().copy()
+        train_labels = f["Label"].ravel().astype(np.int64).copy()
         train_keys = f["clean_hash"].ravel().copy()
         index = {int(v): i for i, v in enumerate(train_ids)}
-        lrows = np.array([index[int(v)] for v in lids], dtype=np.int64)
-        urows = np.array([index[int(v)] for v in uids], dtype=np.int64)
-        yl = f["Label"].ravel()[lrows].astype(np.int64).copy()
+
+    if ratio == "2p5pct":
+        assert work_root is not None, "work_root required for 2p5pct split generation"
+        base_meta = dict(train_ids=train_ids, train_labels=train_labels, id_to_row=index)
+        sp_path, sp_sha = ensure_split_2p5pct(
+            base_meta, project_root, splits_dir, work_root, drive_sync_dir=drive_sync_dir
+        )
+        assert sp_sha == SPLIT_2P5PCT_EXPECTED_SHA, f"2.5% split SHA mismatch: {sp_sha}"
+    else:
+        sp_path = resolve_split_file(project_root, ratio, splits_dir)
+        sp_sha = sha(sp_path)
+        assert sp_sha == SPLIT_SHAS[ratio], f"Split SHA mismatch for {ratio}: {sp_sha}"
+
+    with np.load(sp_path, allow_pickle=False) as f:
+        lids, uids = f["labeled_id"].copy(), f["unlabeled_id"].copy()
+    lrows = np.array([index[int(v)] for v in lids], dtype=np.int64)
+    urows = np.array([index[int(v)] for v in uids], dtype=np.int64)
+    yl = train_labels[lrows].copy()
 
     assert len(lrows) == rspec["labeled_n"] and len(urows) == rspec["unlabeled_n"]
     assert np.unique(lrows).size == rspec["labeled_n"] and np.unique(urows).size == rspec["unlabeled_n"]
@@ -756,14 +776,24 @@ def run_single_ratio(
     sync_from_drive(work_root, drive_sync_dir, arm)
 
     verify_nested_splits(project_root, splits_dir, work_root, ratio)
-    w0_ckpt = resolve_w0_file(project_root, ratio, weights_dir)
-    w0_sha = sha(w0_ckpt)
-    assert w0_sha == W0_SHAS[ratio], f"W0 SHA mismatch on {ratio}: {w0_sha} != {W0_SHAS[ratio]}"
-    weights = torch.load(w0_ckpt, map_location="cpu", weights_only=False)["model"]
-
-    emit(work_root, arm, "loading_tensors", ratio=ratio, w0_sha256=w0_sha)
-    d = load_ratio_data(project_root, ratio, data_dir, splits_dir)
+    emit(work_root, arm, "loading_tensors", ratio=ratio)
+    d = load_ratio_data(project_root, ratio, data_dir, splits_dir, work_root=work_root, drive_sync_dir=drive_sync_dir)
     adapter = GpuStrictBatchAdapter(d)
+
+    if ratio == "2p5pct":
+        # Check if cached w0_sup_2p5pct already exists in sibling Drive folder to avoid recomputing
+        if drive_sync_dir is not None and not (work_root / "w0_sup_2p5pct" / "initialization_w0_2p5pct.pt").exists():
+            for sibling in (drive_sync_dir / "w0_sup_2p5pct", drive_sync_dir.parent / "results_clean_staircase_38ep" / "w0_sup_2p5pct"):
+                if (sibling / "initialization_w0_2p5pct.pt").exists() and (sibling / "result_w0_2p5pct.json").exists():
+                    atomic_copy_file(sibling / "initialization_w0_2p5pct.pt", work_root / "w0_sup_2p5pct" / "initialization_w0_2p5pct.pt")
+                    atomic_copy_file(sibling / "result_w0_2p5pct.json", work_root / "w0_sup_2p5pct" / "result_w0_2p5pct.json")
+                    break
+        w0_ckpt, w0_sha = ensure_w0_for_ratio(work_root, ratio, adapter, d, d.split_sha, drive_sync_dir=drive_sync_dir)
+    else:
+        w0_ckpt = resolve_w0_file(project_root, ratio, weights_dir)
+        w0_sha = sha(w0_ckpt)
+        assert w0_sha == W0_SHAS[ratio], f"W0 SHA mismatch on {ratio}: {w0_sha} != {W0_SHAS[ratio]}"
+    weights = torch.load(w0_ckpt, map_location="cpu", weights_only=False)["model"]
     del d.x
 
     passes = int(CONFIG["passes"])
@@ -1050,7 +1080,12 @@ def summarize_and_plot(work_root: Path, drive_sync: Path | None, ratios: list[st
 
     snr_keys = ["-16", "-14", "-12", "-10", "-8", "-6", "-4", "-2", "0", "2", "4"]
     snrs = np.array([int(k) for k in snr_keys], dtype=np.int32)
-    palette = {"1pct": ("#0072B2", "^"), "5pct": ("#D55E00", "s"), "10pct": ("#009E73", "o")}
+    palette = {
+        "1pct": ("#0072B2", "^"),
+        "2p5pct": ("#CC79A7", "D"),
+        "5pct": ("#D55E00", "s"),
+        "10pct": ("#009E73", "o"),
+    }
 
     summary = dict(split="val", test_opened=False, model="LOO-M3 [0.30, 0.50]", epoch=expect_ep, ratios={})
     rows_csv = []
@@ -1123,7 +1158,7 @@ def summarize_and_plot(work_root: Path, drive_sync: Path | None, ratios: list[st
             hi_vals.append(y_snr[snrs >= -4])
             ax.plot(
                 snrs, y_snr, color=col, linestyle="-", linewidth=2.2, marker=mk, markersize=6.2,
-                label=f"LOO-M3 {r.replace('pct', '%')} (Val {rec['val_ema_pct']:.2f}%)", zorder=4,
+                label=f"LOO-M3 {r.replace('2p5pct', '2.5%').replace('pct', '%')} (Val {rec['val_ema_pct']:.2f}%)", zorder=4,
             )
         ax.set_xlim(-16.7, 4.7)
         ax.set_ylim(0.0, 102.0)
@@ -1253,8 +1288,9 @@ def run_parallel(args) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--ratio", choices=("1pct", "5pct", "10pct"), default=None)
+    ap.add_argument("--ratio", choices=("1pct", "2p5pct", "5pct", "10pct"), default=None)
     ap.add_argument("--ratios", type=str, default=None, help="Comma-separated ratios to run in parallel (e.g. 5pct,10pct)")
+    ap.add_argument("--summarize-ratios", type=str, default=None, help="Optional comma-separated ratios to include in final summary/plot after --ratio completes")
     ap.add_argument("--project-root", type=str, default=os.environ.get("PROJECT_ROOT", "."))
     ap.add_argument("--data-dir", type=str, default=None)
     ap.add_argument("--splits-dir", type=str, default=None)
@@ -1268,7 +1304,7 @@ def main() -> None:
         run_parallel(args)
         return
 
-    assert args.ratio is not None, "Specify --ratio <1pct|5pct|10pct> or --ratios 5pct,10pct"
+    assert args.ratio is not None, "Specify --ratio <1pct|2p5pct|5pct|10pct> or --ratios 5pct,10pct"
     os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
     setup_cuda()
     torch.backends.cudnn.deterministic = True
@@ -1284,6 +1320,14 @@ def main() -> None:
         args.data_dir, args.splits_dir, args.weights_dir, drive_sync_dir,
         preflight_only=bool(args.preflight_only),
     )
+    if not args.preflight_only:
+        sum_ratios = (
+            [r.strip() for r in args.summarize_ratios.split(",") if r.strip()]
+            if args.summarize_ratios
+            else [args.ratio]
+        )
+        summarize_and_plot(work_root, drive_sync_dir, sum_ratios, expect_ep=int(CONFIG["passes"]))
+        print("=== LOO_M3_SINGLE_VAL_COMPLETE (test_opened=False) ===", flush=True)
 
 
 if __name__ == "__main__":
